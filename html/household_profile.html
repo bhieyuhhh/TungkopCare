@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BHCMIS - Household Profile</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Page & Modal Styles -->
+  <link rel="stylesheet" href="../css/household_profile.css" />
+  <link rel="stylesheet" href="../css/profile.css" />
+  <link rel="stylesheet" href="../css/logout.css" />
+</head>
+<body>
+
+  <div class="app-wrapper d-flex">
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside id="sidebar" class="sidebar d-flex flex-column justify-content-between position-relative">
+      <!-- Floating Edge Collapse Toggle Button -->
+      <button type="button" id="sidebarToggleBtn" class="sidebar-edge-toggle" aria-label="Toggle sidebar" title="Collapse / Expand sidebar">
+        <svg class="toggle-double-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="11 17 6 12 11 7"></polyline>
+          <polyline points="18 17 13 12 18 7"></polyline>
+        </svg>
+      </button>
+
+      <div>
+        <!-- Brand Header -->
+        <div class="brand-box d-flex align-items-center">
+          <div class="d-flex align-items-center brand-identity">
+            <div class="brand-logo">
+              <img src="../images/BHCMIS_Logo.svg" alt="BHCMIS Logo" class="img-fluid" />
+            </div>
+            <div class="brand-text">
+              <h1 class="brand-title mb-0">BHCMIS</h1>
+              <p class="brand-subtitle mb-0">Barangay Health Center<br>Management Inventory System</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="nav flex-column sidebar-nav mt-4">
+          <a href="dashboard.html" class="nav-link d-flex align-items-center gap-3" title="Dashboard" data-icon-base="dashboard" data-icon-select="dashboard_select">
+            <img src="../images/dashboard.svg" alt="" class="nav-icon" />
+            <span class="nav-label">Dashboard</span>
+          </a>
+          <a href="patient_management.html" class="nav-link d-flex align-items-center gap-3" title="Patient Management" data-icon-base="patient_management" data-icon-select="patient_management_select">
+            <img src="../images/patient_management.svg" alt="" class="nav-icon" />
+            <span class="nav-label">Patient Management</span>
+          </a>
+          <a href="household_profile.html" class="nav-link active d-flex align-items-center justify-content-between" title="Household Profile" data-icon-base="patient_management" data-icon-select="patient_management_select">
+            <div class="d-flex align-items-center gap-3">
+              <img src="../images/patient_management_select.svg" alt="" class="nav-icon" />
+              <span class="nav-label">Household Profile</span>
+            </div>
+            <span class="active-indicator"></span>
+          </a>
+          <a href="medicine_inventory.html" class="nav-link d-flex align-items-center gap-3" title="Medicine Inventory" data-icon-base="medicine_inventory" data-icon-select="medicine_management_select">
+            <img src="../images/medicine_inventory.svg" alt="" class="nav-icon" />
+            <span class="nav-label">Medicine Inventory</span>
+          </a>
+          <a href="transactions.html" class="nav-link d-flex align-items-center gap-3" title="Transactions" data-icon-base="transactions" data-icon-select="transactions_select">
+            <img src="../images/transactions.svg" alt="" class="nav-icon" />
+            <span class="nav-label">Transactions</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom User Profile & Logout -->
+      <div class="sidebar-footer">
+        <div id="openProfileTrigger" class="user-card d-flex align-items-center gap-3 mb-3" role="button" title="View Staff Profile">
+          <div class="user-avatar-wrap position-relative">
+            <div class="user-avatar" id="sidebarAvatar">MS</div>
+            <span class="online-dot"></span>
+          </div>
+          <div class="overflow-hidden user-meta">
+            <div class="user-name text-truncate" id="sidebarStaffName">Maria Flores Santos</div>
+            <div class="user-id text-truncate" id="sidebarStaffId">STF-00024</div>
+          </div>
+        </div>
+        <button type="button" id="openLogoutTrigger" class="logout-btn d-flex align-items-center gap-2 w-100 border-0 bg-transparent" title="Logout">
+          <img src="../images/logout.svg" alt="" class="ui-icon ui-icon-danger" />
+          <span class="logout-label">Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="main-content flex-grow-1 is-page-entering">
+      <!-- Top Header -->
+      <header class="page-header d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+          <h2 class="page-title mb-1">Household Profile</h2>
+          <p class="page-subtitle mb-0">Saved Household Profile Version 2 &amp; Harmonized Family / Household Profile records.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" id="openHouseholdFormBtn" class="btn btn-teal-primary d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#householdFormModal">
+            <img src="../images/add_patient_medicine.svg" alt="" class="ui-icon ui-icon-white" />
+            <span>Household Profile Form</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Data Card (Saved Profiles List) -->
+      <section class="table-card">
+        <div class="table-card-accent"></div>
+
+        <!-- Filter & Search Controls -->
+        <div class="filter-bar row g-2 align-items-center">
+          <div class="col-12 col-lg-7">
+            <div class="search-input-group">
+              <img src="../images/search.svg" alt="" class="search-icon ui-icon-muted" />
+              <input type="search" id="searchInput" class="form-control search-field" placeholder="Search record ID, household no., respondent name, or purok..." />
+              <button type="button" id="clearSearchBtn" class="search-clear-btn d-none" aria-label="Clear search">
+                <img src="../images/x_search.svg" alt="" class="ui-icon-sm ui-icon-muted" />
+              </button>
+            </div>
+          </div>
+          <div class="col-6 col-md-6 col-lg-3">
+            <select id="purokFilter" class="form-select custom-select purok-select">
+              <option value="">All Puroks</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-6 col-lg-2 d-flex justify-content-lg-end">
+            <span class="badge-soft-green" id="savedCountBadge">0 Saved Profiles</span>
+          </div>
+        </div>
+
+        <!-- Saved Profiles Table -->
+        <div class="table-responsive">
+          <table class="table patient-table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>RECORD ID</th>
+                <th>HOUSEHOLD NO.</th>
+                <th>RESPONDENT NAME</th>
+                <th>BARANGAY</th>
+                <th>PUROK / SITIO</th>
+                <th>MEMBERS</th>
+                <th>DATE SAVED</th>
+                <th class="text-end">ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody id="savedProfilesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== HOUSEHOLD PROFILE FORM MODAL (1 OF 2 & 2 OF 2) ==================== -->
+  <div class="modal fade bhcmis-modal" id="householdFormModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+      <div class="modal-content hp-modal-shell">
+        <div class="hp-modal-topbar d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div class="d-flex align-items-center gap-3">
+            <div class="modal-icon-box">
+              <img src="../images/record_transaction.svg" alt="" class="ui-icon ui-icon-white" />
+            </div>
+            <div>
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <h5 class="modal-title fw-bold mb-0">Household Profile Form</h5>
+                <span class="id-pill" id="activeHouseholdPill">HH-NEW</span>
+                <span class="badge-soft-green" id="formModeBadge">New Entry</span>
+              </div>
+              <p class="modal-subtitle mb-0">Fill out Page 1 (Form 1. Household Profile Version 2) and Page 2 (Harmonized Family / Household Profile) and save.</p>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <div class="hp-sheet-tabs" role="tablist" aria-label="Household Profile Form Pages">
+              <button type="button" class="hp-sheet-tab active" data-sheet="sheet1" id="tabSheet1">
+                1 of 2 &bull; Form 1. Household Profile Version 2
+              </button>
+              <button type="button" class="hp-sheet-tab" data-sheet="sheet2" id="tabSheet2">
+                2 of 2 &bull; Harmonized Family / Household Profile
+              </button>
+            </div>
+
+            <button type="button" id="printFormBtn" class="btn btn-light-cancel d-inline-flex align-items-center gap-1">
+              <span>Print</span>
+            </button>
+            <button type="button" id="resetModalFormBtn" class="btn btn-light-cancel d-inline-flex align-items-center gap-1">
+              <img src="../images/x_search.svg" alt="" class="ui-icon-sm ui-icon-muted" />
+              <span>Reset</span>
+            </button>
+            <button type="submit" form="householdProfileForm" class="btn btn-teal-primary d-inline-flex align-items-center gap-2">
+              <img src="../images/save.svg" alt="" class="ui-icon ui-icon-white" />
+              <span>Save Profile</span>
+            </button>
+            <button type="button" class="btn btn-light-cancel" data-bs-dismiss="modal">Close</button>
+          </div>
+        </div>
+
+        <div class="hp-modal-body">
+          <form id="householdProfileForm" autocomplete="off">
+
+            <!-- ==================== PAGE 1 OF 2: FORM 1. HOUSEHOLD PROFILE VERSION 2 ==================== -->
+            <div id="sheet1" class="hp-sheet-panel active">
+              <div class="hp-form-paper">
+                <!-- Top Header Banner -->
+                <div class="hp-p1-top-grid">
+                  <div class="hp-p1-brand-banner">
+                    <div class="hp-emblem-circle">
+                      <img src="../images/BHCMIS_Logo.svg" alt="Health Emblem" />
+                    </div>
+                    <h3 class="hp-p1-main-title mb-0">Form 1. Household Profile Version 2</h3>
+                    <div class="hp-emblem-circle">
+                      <img src="../images/BHCMIS_Logo.svg" alt="Barangay Seal" />
+                    </div>
+                  </div>
+                  <div class="hp-p1-loc-box">
+                    <div class="hp-inline-field border-bottom">
+                      <label for="p1Barangay">Barangay:</label>
+                      <input type="text" id="p1Barangay" name="p1Barangay" class="hp-line-input" placeholder="Enter barangay" />
+                    </div>
+                    <div class="hp-inline-field">
+                      <label for="p1PurokSitio">Purok/Sitio:</label>
+                      <select id="p1PurokSitio" name="p1PurokSitio" class="hp-line-select purok-select">
+                        <option value="">Select Purok/Sitio</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Quarters 1a - 1d -->
+                <div class="hp-p1-quarters-grid">
+                  <div class="hp-quarter-cell">
+                    <div class="hp-cell-label">1a. First Quarter: Date of Visit</div>
+                    <div class="hp-date-boxes">
+                      <div class="hp-date-group">
+                        <div class="hp-box-pair">
+                          <input type="text" maxlength="1" class="hp-digit-box" data-group="q1m1" aria-label="Q1 month digit 1" />
+                          <input type="text" maxlength="1" class="hp-digit-box" data-group="q1m2" aria-label="Q1 month digit 2" />
+                        </div>
+                        <span class="hp-sub-caption">mm</span>
+                      </div>
+                      <span class="hp-dash">-</span>
+                      <div class="hp-date-group">
+                        <div class="hp-box-pair">
+                          <input type="text" maxlength="1" class="hp-digit-box" data-group="q1d1" aria-label="Q1 day digit 1" />
+                          <input type="text" maxlength="1" class="hp-digit-box" data-group="q1d2" aria-label="Q1 day digit 2" />
+                        </div>
+                        <span class="hp-sub-caption">dd</span>
+                      </div>
+                      <span class="hp-dash">-</span>
+                      <div class="hp-date-group">
+                        <div class="hp-box-pair">
+                          <input type="text" maxlength="1" class="hp-digit-box" data-group="q1y1" aria-label="Q1 year digit 1" />
+                          <input type="text" maxlength="1" class="hp-digit-box" data-group="q1y2" aria-label="Q1 year digit 2" />
+                        </div>
+                        <span class="hp-sub-caption">yy</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="hp-quarter-cell">
+                    <div class="hp-cell-label">1b. Second Quarter: Date of Visit</div>
+                    <div class="hp-date-boxes">
+                      <div class="hp-date-group">
+                        <div class="hp-box-pair">
+                          <input type="text" maxlength="1" class="hp-digit-box" data-group="q2m1" aria-label="Q2 month digit 1" />
+                          <input type="text" maxlength="1" class="hp-digit-box" data-group="q2m2" aria-label="Q2 month digit 2" />
+                        </div>
+                        <span class="hp-sub-caption">mm</span>
+                      </div>
+                      <span class="hp-dash">-</span>
+                      <div class="hp-date-group">
+                        <div class="hp-box-pair">
+                          <input type="text" maxlength="1" class="hp-digit-box" data-group="q2d1" aria-label="Q2 day digit 1" />
+                          <input type="text" maxlength="1" class="hp-digit-box" data-group="q2d2" aria-label="Q2 day digit 2" />
+                        </div>
+                        <span class="hp-sub-caption">dd</span>
+                      </div>
+                      <span class="hp-dash">-</span>
+                      <div class="hp-date-group">
+                        <div class="hp-box-pair">
+                          <input type="text" maxlength="1" class="hp-digit-box" data-group="q2y1" aria-label="Q2 year digit 1" />
+                          <input type="text" maxlength="1" class="hp-digit-box" data-group="q2y2" aria-label="Q2 year digit 2" />
+                        </div>
+                        <span class="hp-sub-caption">yy</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="hp-quarter-cell">
+                    <div class="hp-cell-label">1c. Third Quarter: Date of Visit</div>
+                    <div class="hp-date-boxes">
+                      <div class="hp-date-group">
+                        <div class="hp-box-pair">
+                          <input type="text" maxlength="1" class="hp-digit-box" data-group="q3m1" aria-label="Q3 month digit 1" />
+                          <input type="text" maxlength="1" class="hp-digit-box" data-group="q3m2" aria-label="Q3 month digit 2" />
+                        </div>
+                        <span class="hp-sub-caption">mm</span>
+                      </div>
+                      <span class="hp-dash">-</span>
+                      <div class="hp-date-group">
+                        <div class="hp-box-pair">
+                          <input type="text" maxlength="1" class="hp-digit-box" data-group="q3d1" aria-label="Q3 day digit 1" />
+                          <input type="text" maxlength="1" class="hp-digit-box" data-group="q3d2" aria-label="Q3 day digit 2" />
+                        </div>
+                        <span class="hp-sub-caption">dd</span>
+                      </div>
+                      <span class="hp-dash">-</span>
+                      <div class="hp-date-group">
+                        <div class="hp-box-pair">
+                          <input type="text" maxlength="1" class="hp-digit-box" data-group="q3y1" aria-label="Q3 year digit 1" />
+                          <input type="text" maxlength="1" class="hp-digit-box" data-group="q3y2" aria-label="Q3 year digit 2" />
+                        </div>
+                        <span class="hp-sub-caption">yy</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="hp-quarter-cell">
+                    <div class="hp-cell-label">1d. Fourth Quarter: Date of Visit</div>
+                    <div class="hp-date-boxes">
+                      <div class="hp-date-group">
+                        <div class="hp-box-pair">
+                          <input type="checkbox" class="hp-sq-check me-1" data-group="q4check" title="Fourth Quarter visited" />
+                          <input type="text" maxlength="1" class="hp-digit-box" data-group="q4m1" aria-label="Q4 month digit 1" />
+                          <input type="text" maxlength="1" class="hp-digit-box" data-group="q4m2" aria-label="Q4 month digit 2" />
+                        </div>
+                        <span class="hp-sub-caption">mm</span>
+                      </div>
+                      <span class="hp-dash">-</span>
+                      <div class="hp-date-group">
+                        <div class="hp-box-pair">
+                          <input type="text" maxlength="1" class="hp-digit-box" data-group="q4d1" aria-label="Q4 day digit 1" />
+                          <input type="text" maxlength="1" class="hp-digit-box" data-group="q4d2" aria-label="Q4 day digit 2" />
+                        </div>
+                        <span class="hp-sub-caption">dd</span>
+                      </div>
+                      <span class="hp-dash">-</span>
+                      <div class="hp-date-group">
+                        <div class="hp-box-pair">
+                          <input type="text" maxlength="1" class="hp-digit-box" data-group="q4y1" aria-label="Q4 year digit 1" />
+                          <input type="text" maxlength="1" class="hp-digit-box" data-group="q4y2" aria-label="Q4 year digit 2" />
+                        </div>
+                        <span class="hp-sub-caption">yy</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Item 2: Name of Respondent & Household Number -->
+                <div class="hp-p1-respondent-row">
+                  <div class="hp-p1-resp-main">
+                    <div class="hp-cell-label mb-1">2. Name of Respondent:</div>
+                    <div class="row g-2">
+                      <div class="col-4">
+                        <input type="text" id="respFirstName" name="respFirstName" class="hp-cell-input" placeholder="First name" />
+                      </div>
+                      <div class="col-4">
+                        <input type="text" id="respMiddleName" name="respMiddleName" class="hp-cell-input" placeholder="Middle name" />
+                      </div>
+                      <div class="col-4">
+                        <input type="text" id="respLastName" name="respLastName" class="hp-cell-input" placeholder="Surname/Apelyido" />
+                      </div>
+                    </div>
+                  </div>
+                  <div class="hp-p1-hhnum-box">
+                    <label for="householdNumber" class="hp-cell-label d-block mb-1">Household Number:</label>
+                    <input type="text" id="householdNumber" name="householdNumber" class="hp-cell-input" placeholder="e.g. HH-0001" />
+                  </div>
+                </div>
+
+                <!-- Sub-labels: FIRST NAME | MIDDLE NAME | SURNAME/APELYIDO | Family Monthly Income -->
+                <div class="hp-p1-name-subbar">
+                  <div class="hp-subbar-col">FIRST NAME</div>
+                  <div class="hp-subbar-col">MIDDLE NAME</div>
+                  <div class="hp-subbar-col">SURNAME/APELYIDO</div>
+                  <div class="hp-subbar-income">
+                    <label for="familyMonthlyIncome">Family Monthly Income:</label>
+                    <input type="text" id="familyMonthlyIncome" name="familyMonthlyIncome" class="hp-line-input" placeholder="Code A-G / Refused / Php" />
+                  </div>
+                </div>
+
+                <!-- Items 3, 4, 5 -->
+                <div class="hp-p1-meta-row">
+                  <div class="hp-meta-col-3">
+                    <div class="hp-cell-label mb-1">3. NHTS Household:</div>
+                    <div class="d-flex flex-wrap gap-3 align-items-center">
+                      <label class="hp-check-label">
+                        <input type="checkbox" name="nhtsStatus" value="NHTS" class="hp-sq-check" />
+                        <span>NHTS</span>
+                      </label>
+                      <label class="hp-check-label">
+                        <input type="checkbox" name="nhtsStatus" value="Non-NHTS" class="hp-sq-check" />
+                        <span>Non-NHTS</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="hp-meta-col-4">
+                    <div class="hp-cell-label mb-1">4. Indigenous:</div>
+                    <div class="d-flex flex-wrap gap-3 align-items-center">
+                      <label class="hp-check-label">
+                        <input type="checkbox" name="indigenousStatus" value="IP" class="hp-sq-check" />
+                        <span>IP</span>
+                      </label>
+                      <label class="hp-check-label">
+                        <input type="checkbox" name="indigenousStatus" value="Non-IP" class="hp-sq-check" />
+                        <span>Non-IP</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="hp-meta-col-5">
+                    <div class="hp-cell-label mb-1">5. HH Head Philhealth Member and Registered?</div>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                      <label class="hp-check-label">
+                        <input type="checkbox" id="philhealthNo" name="philhealthRegistered" value="No" class="hp-sq-check" />
+                        <span>No</span>
+                      </label>
+                      <label class="hp-check-label">
+                        <input type="checkbox" id="philhealthYes" name="philhealthRegistered" value="Yes" class="hp-sq-check" />
+                        <span>Yes, PhilHealth ID No.</span>
+                      </label>
+                      <input type="text" id="philhealthIdNo" name="philhealthIdNo" class="hp-line-input hp-short-line" placeholder="ID No." />
+                      <label for="philhealthCategory" class="hp-cell-label ms-1">Category</label>
+                      <input type="text" id="philhealthCategory" name="philhealthCategory" class="hp-line-input hp-short-line" placeholder="Category" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Main Member Table (Columns 6 to 18) -->
+                <div class="table-responsive hp-grid-scroll">
+                  <table class="hp-matrix-table" id="p1MembersTable">
+                    <thead>
+                      <tr class="hp-th-main">
+                        <th class="col-6-name">
+                          <div class="hp-th-title">6. Name of household member</div>
+                          <div class="hp-th-sub fw-bold">Last Name, First Name, Middle Name</div>
+                          <div class="hp-th-note">Please provide the names of the members of the household starting from the household head followed by spouse, son/daughter (eldest to youngest), and other members of the household</div>
+                        </th>
+                        <th class="col-7-rel">
+                          <div class="hp-th-title">7. Relationship of Member to HH Head</div>
+                          <div class="hp-th-note">M - Male<br>F - Female<br>1 - Head<br>2 - Spouse<br>3 - Son<br>4 - Daughter<br>5 - Other, specify relation</div>
+                        </th>
+                        <th class="col-8-sex">
+                          <div class="hp-th-title">8. Sex</div>
+                        </th>
+                        <th class="col-9-age">
+                          <div class="hp-th-title">9. Age (A), Height (Ht), in cm, Weight (Wt) in kg</div>
+                          <div class="hp-th-sub-split">
+                            <span>A</span>
+                            <span>Ht</span>
+                            <span>Wt</span>
+                          </div>
+                        </th>
+                        <th class="col-10-bday">
+                          <div class="hp-th-title">10. Birthday</div>
+                          <div class="hp-th-note">(mm-dd-yy)</div>
+                        </th>
+                        <th class="col-11-bplace">
+                          <div class="hp-th-title">11. Birth place</div>
+                          <div class="hp-th-note">(Town, Province)</div>
+                        </th>
+                        <th class="col-12-class">
+                          <div class="hp-th-title">12. Classification by Age/ Health/ Risk Group</div>
+                          <div class="hp-th-sub-split">
+                            <span>1<sup>st</sup>Qtr</span>
+                            <span>2<sup>nd</sup>Qtr</span>
+                            <span>3<sup>rd</sup>Qtr</span>
+                            <span>4<sup>th</sup>Qtr</span>
+                          </div>
+                        </th>
+                        <th class="col-13-relig">
+                          <div class="hp-vert-label">13. Religion</div>
+                        </th>
+                        <th class="col-14-civ">
+                          <div class="hp-vert-label">14. Civil Status</div>
+                        </th>
+                        <th class="col-15-educ">
+                          <div class="hp-vert-label">15. Education</div>
+                        </th>
+                        <th class="col-16-nip">
+                          <div class="hp-vert-label">16. NIP Vaccination Status</div>
+                          <div class="hp-th-note mt-1">For &lt;1 year old</div>
+                        </th>
+                        <th class="col-17-covid">
+                          <div class="hp-vert-label">17. COVID 19 Vaccination</div>
+                        </th>
+                        <th class="col-18-rem">
+                          <div class="hp-th-title">18. Remarks</div>
+                          <div class="hp-th-note">(e.g. Transfer out, transfer in, deceased, etc.)</div>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody id="p1MembersBody"></tbody>
+                  </table>
+                </div>
+
+                <!-- Page 1 Footnotes & Page Indicator -->
+                <div class="hp-p1-footnotes">
+                  <p class="mb-1"><strong>MONTHLY Family Income:</strong> A (&lt;Php7,890); B (Php7,890-15,780); C (Php15,781-31,560); D (Php31,561-78,900); E (Php78,901-118,350); F (Php118,351-157,800); G (Php157,801 &amp; above), REFUSED</p>
+                  <p class="mb-1"><strong>12. Classification:</strong> N - Newborn (0-28 days); P - Pregnant; I - Infant (29 days-11 mos old); AP - Adolescent Pregnant (10-19 y/o); U - Under-five (1-4 years old); PP - Post-partum; S - School-Aged Children (5-9 y/o); AB - Adult 20-59 y/o; A - Adolescents (10-19 years old); SC - Senior Citizen; PWD - Person with Disability; WRA - 15-49 years old female, not pregnant and non-PP</p>
+                  <p class="mb-1"><strong>13. Religion:</strong> 1 - Roman Catholic; 2 - Christian; 3 - Iglesia ni Cristo; 4 - Islam; 5 - Jehova's Witness; 6 - Others (specify in the box)</p>
+                  <p class="mb-1"><strong>14. Civil Status:</strong> M - Married; S - Single; W - Widow; SP - separated; L - live-in/cohabitation</p>
+                  <p class="mb-1"><strong>15. Education:</strong> N - None; EL - Elementary Level; EG - Elementary Graduate; JHSL - Junior High School Level; JHSC - Junior High School Completer; SHSL - Senior High School Level; SHSG - Senior High School Graduate; V - Vocational; ALS - Alternative Learning System; CL - College Level; CG - College Graduate; PG - Post Graduate</p>
+                  <p class="mb-1"><strong>16. National Immunization Program:</strong> 1 - BCG; 2 - HEP B; 3 - PENTA1; 4 - PENTA2; 5 - PENTA3; 6 - OPV1; 7 - OPV2; 8 - OPV3; 9 - PCV1; 10 - PCV2; 11 - PCV3; 12 - IPV1; 13 - IPV2; 14 - MCV1; FIC-MCV2</p>
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span><strong>17. COVID19 Vaccination status:</strong> N - none; I - incomplete; F - fully vaccinated; B1 - 1st booster; B2 - 2nd booster</span>
+                    <strong class="hp-page-num">1 of 2</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ==================== PAGE 2 OF 2: HARMONIZED FAMILY / HOUSEHOLD PROFILE ==================== -->
+            <div id="sheet2" class="hp-sheet-panel">
+              <div class="hp-form-paper">
+                <!-- Header Block -->
+                <div class="hp-p2-header-top">
+                  <div class="hp-p2-republic">
+                    <div class="hp-emblem-circle">
+                      <img src="../images/BHCMIS_Logo.svg" alt="Republic Emblem" />
+                    </div>
+                    <div>
+                      <div class="fw-bold">Republic of the Philippines</div>
+                      <div class="fw-bold">Province of Cebu</div>
+                      <div class="fw-bold">Municipality of Minglanilla</div>
+                    </div>
+                  </div>
+
+                  <div class="hp-p2-sign-grid">
+                    <div class="hp-sign-item">
+                      <span class="hp-sign-label">Interview by:</span>
+                      <input type="text" id="p2InterviewBy" name="p2InterviewBy" class="hp-line-input" placeholder="Signature over Printed name of BHW" />
+                      <div class="hp-sign-caption">Signature over Printed name of BHW</div>
+                    </div>
+                    <div class="hp-sign-item">
+                      <span class="hp-sign-label">Reviewed by:</span>
+                      <input type="text" id="p2ReviewedBy" name="p2ReviewedBy" class="hp-line-input" placeholder="Signature over printed name of RHM/NDP" />
+                      <div class="hp-sign-caption">Signature over printed name of RHM/NDP</div>
+                    </div>
+                    <div class="hp-sign-item">
+                      <span class="hp-sign-label">Encoded by:</span>
+                      <input type="text" id="p2EncodedBy" name="p2EncodedBy" class="hp-line-input" placeholder="Signature over printed name of Encoder/Designation" />
+                      <div class="hp-sign-caption">Signature over printed name of Encoder/Designation</div>
+                    </div>
+                    <div class="hp-sign-item">
+                      <span class="hp-sign-label">Date Encoded:</span>
+                      <input type="text" id="p2DateEncoded" name="p2DateEncoded" class="hp-line-input" placeholder="(mm - dd - yyyy)" />
+                      <div class="hp-sign-caption text-end">(mm - dd - yyyy)</div>
+                    </div>
+                  </div>
+                </div>
+
+                <h3 class="hp-p2-banner-title">HARMONIZED FAMILY / HOUSEHOLD PROFILE</h3>
+
+                <!-- Top 4-Column Info Box -->
+                <div class="hp-p2-info-grid">
+                  <!-- Household Information -->
+                  <div class="hp-p2-info-col">
+                    <div class="hp-p2-col-heading">HOUSEHOLD INFORMATION</div>
+                    <div class="hp-p2-kv-row">
+                      <label for="p2SitioPurok">Sitio/Purok:</label>
+                      <input type="text" id="p2SitioPurok" name="p2SitioPurok" class="hp-line-input" />
+                    </div>
+                    <div class="hp-p2-kv-row">
+                      <label for="p2Barangay">Barangay:</label>
+                      <input type="text" id="p2Barangay" name="p2Barangay" class="hp-line-input" />
+                    </div>
+                    <div class="hp-p2-kv-row">
+                      <label for="p2HouseholdNumber">Household Number:</label>
+                      <input type="text" id="p2HouseholdNumber" name="p2HouseholdNumber" class="hp-line-input" />
+                    </div>
+                    <div class="hp-p2-kv-row">
+                      <span class="hp-p2-inline-lbl">Renter</span>
+                      <label class="hp-check-label"><input type="checkbox" name="p2Renter" value="YES" class="hp-sq-check" /> YES</label>
+                      <label class="hp-check-label"><input type="checkbox" name="p2Renter" value="NO" class="hp-sq-check" /> NO</label>
+                      <label for="p2RenterMonths" class="hp-p2-inline-lbl">If Yes, No. of Months:</label>
+                      <input type="text" id="p2RenterMonths" name="p2RenterMonths" class="hp-line-input hp-tiny-line" />
+                    </div>
+                  </div>
+
+                  <!-- Please tick one of the options below -->
+                  <div class="hp-p2-info-col">
+                    <div class="hp-p2-col-heading">Please tick one of the options below:</div>
+                    <div class="row g-1">
+                      <div class="col-6 d-flex flex-column gap-1">
+                        <label class="hp-check-label"><input type="checkbox" name="p2SocioOption" value="NHTS 4Ps" class="hp-sq-check" /> NHTS 4Ps</label>
+                        <label class="hp-check-label"><input type="checkbox" name="p2SocioOption" value="NHTS Non 4Ps" class="hp-sq-check" /> NHTS Non 4Ps</label>
+                        <label class="hp-check-label"><input type="checkbox" name="p2SocioOption" value="Non-NHTS" class="hp-sq-check" /> Non-NHTS</label>
+                      </div>
+                      <div class="col-6 d-flex flex-column gap-1">
+                        <label class="hp-check-label"><input type="checkbox" name="p2IpOption" value="IP Household" class="hp-sq-check" /> IP Household</label>
+                        <label class="hp-check-label"><input type="checkbox" name="p2IpOption" value="Non-IP" class="hp-sq-check" /> Non-IP</label>
+                      </div>
+                    </div>
+                    <div class="hp-p2-kv-row mt-2">
+                      <label for="p2IpTribe" class="hp-p2-inline-lbl">IF IP Household Indicate TRIBE:</label>
+                      <input type="text" id="p2IpTribe" name="p2IpTribe" class="hp-line-input" />
+                    </div>
+                  </div>
+
+                  <!-- Name of Respondent -->
+                  <div class="hp-p2-info-col">
+                    <div class="hp-p2-col-heading">NAME OF RESPONDENT</div>
+                    <div class="hp-p2-kv-row">
+                      <label for="p2RespLastName">Last Name:</label>
+                      <input type="text" id="p2RespLastName" name="p2RespLastName" class="hp-line-input" />
+                    </div>
+                    <div class="hp-p2-kv-row">
+                      <label for="p2RespFirstName">First Name:</label>
+                      <input type="text" id="p2RespFirstName" name="p2RespFirstName" class="hp-line-input" />
+                    </div>
+                    <div class="hp-p2-kv-row">
+                      <label for="p2RespMiddleName">Middle Name:</label>
+                      <input type="text" id="p2RespMiddleName" name="p2RespMiddleName" class="hp-line-input" />
+                    </div>
+                    <div class="hp-p2-kv-row">
+                      <label for="p2RespRelHead">Relationship of HH Head:</label>
+                      <input type="text" id="p2RespRelHead" name="p2RespRelHead" class="hp-line-input" />
+                    </div>
+                  </div>
+
+                  <!-- Date of Visit (mm-dd-yyyy) -->
+                  <div class="hp-p2-info-col">
+                    <div class="hp-p2-col-heading">DATE OF VISIT (mm-dd-yyyy)</div>
+                    <div class="hp-p2-kv-row">
+                      <label for="p2VisitQ1">First Quarter:</label>
+                      <input type="text" id="p2VisitQ1" name="p2VisitQ1" class="hp-line-input" placeholder="mm-dd-yyyy" />
+                    </div>
+                    <div class="hp-p2-kv-row">
+                      <label for="p2VisitQ2">Second Quarter:</label>
+                      <input type="text" id="p2VisitQ2" name="p2VisitQ2" class="hp-line-input" placeholder="mm-dd-yyyy" />
+                    </div>
+                    <div class="hp-p2-kv-row">
+                      <label for="p2VisitQ3">Third Quarter:</label>
+                      <input type="text" id="p2VisitQ3" name="p2VisitQ3" class="hp-line-input" placeholder="mm-dd-yyyy" />
+                    </div>
+                    <div class="hp-p2-kv-row">
+                      <label for="p2VisitQ4">Fourth Quarter:</label>
+                      <input type="text" id="p2VisitQ4" name="p2VisitQ4" class="hp-line-input" placeholder="mm-dd-yyyy" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Sanitation & Environment Row -->
+                <div class="hp-p2-sanitation-grid">
+                  <div class="hp-p2-san-col">
+                    <div class="hp-p2-kv-row mb-1">
+                      <label for="p2WaterSource" class="fw-bold">Type of Water Source:</label>
+                      <input type="text" id="p2WaterSource" name="p2WaterSource" class="hp-line-input" placeholder="Level I / II / III / Others" />
+                    </div>
+                    <div class="hp-p2-legend-text">
+                      <div><strong>Level I</strong> - Point Source</div>
+                      <div><strong>Level II</strong> - Communal Faucet <strong>Level III</strong> - Individual Connection</div>
+                      <div><strong>Others</strong> - For Doubtful sources, open dug well, etc.</div>
+                    </div>
+                  </div>
+
+                  <div class="hp-p2-san-col">
+                    <div class="hp-p2-kv-row mb-1">
+                      <label for="p2ToiletType" class="fw-bold">Type of Toilet:</label>
+                      <input type="text" id="p2ToiletType" name="p2ToiletType" class="hp-line-input" placeholder="A - G" />
+                    </div>
+                    <div class="row g-1 hp-p2-legend-text">
+                      <div class="col-6">
+                        <div><strong>A</strong> - Pour/flush type connected to septic tank</div>
+                        <div><strong>B</strong> - Pour/flush Toilet connected to septic tank and to sewerage system</div>
+                        <div><strong>C</strong> - Ventilated Pit (VIP) Latrine</div>
+                      </div>
+                      <div class="col-6">
+                        <div><strong>D</strong> - Water-sealed toilet</div>
+                        <div><strong>E</strong> - Over hung Latrine</div>
+                        <div><strong>F</strong> - Open Pit Latrine</div>
+                        <div><strong>G</strong> - No Toilet</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="hp-p2-san-col">
+                    <div class="hp-p2-kv-row mb-1">
+                      <label for="p2WasteSeg" class="fw-bold">Type of Waste Segregation:</label>
+                      <input type="text" id="p2WasteSeg" name="p2WasteSeg" class="hp-line-input" placeholder="A - E" />
+                    </div>
+                    <div class="row g-1 hp-p2-legend-text">
+                      <div class="col-6">
+                        <div><strong>A</strong> - Proper waste segregation</div>
+                        <div><strong>B</strong> - Backyard Composting</div>
+                        <div><strong>C</strong> - Recycling/Reuse</div>
+                      </div>
+                      <div class="col-6">
+                        <div><strong>D</strong> - Collected by City/Municipality Collection and Disposal System</div>
+                        <div><strong>E</strong> - Others (Burning/burying, not satisfactory method)</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Drainage & Hazardous Area Row -->
+                <div class="hp-p2-hazard-row">
+                  <div class="hp-p2-drainage-box d-flex flex-wrap align-items-center gap-3">
+                    <span class="fw-bold">With blind drainage?</span>
+                    <label class="hp-check-label"><input type="checkbox" name="p2BlindDrainage" value="YES" class="hp-sq-check" /> YES</label>
+                    <label class="hp-check-label"><input type="checkbox" name="p2BlindDrainage" value="NO" class="hp-sq-check" /> NO</label>
+                  </div>
+                  <div class="hp-p2-hazard-box d-flex flex-wrap align-items-center gap-2">
+                    <span class="fw-bold">In Hazardous Area</span>
+                    <label class="hp-check-label"><input type="checkbox" name="p2HazardousArea" value="NO" class="hp-sq-check" /> NO</label>
+                    <label class="hp-check-label"><input type="checkbox" name="p2HazardousArea" value="YES" class="hp-sq-check" /> YES, check all that apply:</label>
+                    <label class="hp-check-label"><input type="checkbox" name="p2HazardType" value="Storm Surge" class="hp-sq-check" /> O - Storm Surge</label>
+                    <label class="hp-check-label"><input type="checkbox" name="p2HazardType" value="Flood" class="hp-sq-check" /> O - Flood</label>
+                    <label class="hp-check-label"><input type="checkbox" name="p2HazardType" value="Flooding" class="hp-sq-check" /> O - Flooding</label>
+                    <label class="hp-check-label"><input type="checkbox" name="p2HazardType" value="Landing" class="hp-sq-check" /> O - Landing</label>
+                    <label class="hp-check-label"><input type="checkbox" name="p2HazardType" value="Others" class="hp-sq-check" /> O - Others</label>
+                  </div>
+                </div>
+
+                <!-- Page 2 Member Health Matrix (A to E + E1-E3 + NCDs + Remarks) -->
+                <div class="table-responsive hp-grid-scroll">
+                  <table class="hp-matrix-table hp-p2-table" id="p2MembersTable">
+                    <thead>
+                      <tr class="hp-th-main">
+                        <th class="p2-col-a">
+                          <div class="hp-th-title">A. Household Members</div>
+                          <div class="hp-th-note">(Last Name, First Name, Middle Name)</div>
+                        </th>
+                        <th class="p2-col-b">
+                          <div class="hp-th-title">B. PhilHealth ID Number</div>
+                          <div class="hp-th-note">(put N/A if not applicable)</div>
+                        </th>
+                        <th class="p2-col-c">
+                          <div class="hp-th-title">C. Membership Type</div>
+                        </th>
+                        <th class="p2-col-d">
+                          <div class="hp-th-title">D. Nutritional Status for 0-59 months</div>
+                        </th>
+                        <th class="p2-col-e">
+                          <div class="hp-th-title">E. Reproduction Health</div>
+                          <div class="hp-th-note">If answer to E1 below is YES, PROCEED to E2 and E3.<br>If answer to E1 below is NO, SKIP B and C, put N/A.</div>
+                          <div class="hp-th-sub-split mt-1">
+                            <span>E1-Sexually Active? Y/N</span>
+                            <span>E2. Last Menstrual Period (mm/dd/yyyy)</span>
+                            <span>E3. Family planning method used</span>
+                          </div>
+                        </th>
+                        <th class="p2-col-ncd">
+                          <div class="hp-vert-label">Cancer</div>
+                        </th>
+                        <th class="p2-col-ncd">
+                          <div class="hp-vert-label">Mental Health Condition</div>
+                        </th>
+                        <th class="p2-col-ncd">
+                          <div class="hp-vert-label">Hypertension</div>
+                        </th>
+                        <th class="p2-col-ncd">
+                          <div class="hp-vert-label">Diabetes Mellitus</div>
+                        </th>
+                        <th class="p2-col-ncd">
+                          <div class="hp-vert-label">TB-DOTS</div>
+                        </th>
+                        <th class="p2-col-rem">
+                          <div class="hp-th-title">Remarks</div>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody id="p2MembersBody"></tbody>
+                  </table>
+                </div>
+
+                <!-- Page 2 Footnotes & Page Indicator -->
+                <div class="hp-p2-footnotes">
+                  <p class="mb-1"><strong>C. PhilHealth Membership Type:</strong> NR - Not registered/No PhilHealth member; V - Voluntary Paying; SI - Sponsored Indigent; SS - Sponsored Senior Citizen; SPWD - Sponsored PWD; SP - Sponsored 4Ps; D - Dependent (children &le;21 y/o)</p>
+                  <p class="mb-1"><strong>D. Nutrition Status of 0-59 months:</strong> SAM - severely malnourished; MAM - Moderately malnourished; SST - Severely Stunded; ST - stunded; N - Normal; <strong>Remarks:</strong> Note if transferred residence, &amp; other details that needs noting.</p>
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span><strong>E3. Family Planning Method Used:</strong> N - None; P - Pills; DMPA - DMPA/Injectables; C - Condom; IUD - Intrauterine device; IMP - Implanon/subdermal implants; BTL - Bilateral Tubal Ligation</span>
+                    <strong class="hp-page-num">2 of 2</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HOUSEHOLD RECORD DETAILS MODAL ==================== -->
+  <div class="modal fade bhcmis-modal" id="householdRecordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+      <div class="modal-content modal-card">
+        <div class="modal-header border-0 pb-2">
+          <div class="d-flex align-items-center gap-3">
+            <div class="modal-icon-box">
+              <img src="../images/record_transaction.svg" alt="" class="ui-icon ui-icon-white" />
+            </div>
+            <div>
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <h5 class="modal-title fw-bold mb-0">Household Profile Record</h5>
+                <span class="id-pill" id="recModalId">--</span>
+                <span class="badge-soft-green" id="recModalHhNo">--</span>
+              </div>
+              <p class="modal-subtitle mb-0">Saved Household Profile Version 2 &amp; Harmonized Family / Household Profile record.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-body">
+          <div class="patient-summary-box mb-4">
+            <div class="patient-summary-row">
+              <div class="flex-grow-1 min-w-0">
+                <div class="fw-bold fs-6 text-dark mb-1" id="recModalRespondent">--</div>
+                <div class="patient-meta-grid">
+                  <span><strong>Barangay:</strong> <span id="recModalBarangay">--</span></span>
+                  <span><strong>Purok/Sitio:</strong> <span id="recModalPurok">--</span></span>
+                  <span><strong>Income:</strong> <span id="recModalIncome">--</span></span>
+                  <span><strong>PhilHealth:</strong> <span id="recModalPhilhealth">--</span></span>
+                  <span><strong>Saved:</strong> <span id="recModalSavedAt">--</span></span>
+                </div>
+              </div>
+              <div class="patient-summary-actions">
+                <button type="button" id="recModalEditBtn" class="btn btn-teal-primary d-inline-flex align-items-center gap-1">
+                  <span>Edit Form</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="fw-bold small text-uppercase text-dark mb-2">RECORDED HOUSEHOLD MEMBERS</div>
+          <div class="table-responsive border rounded-3">
+            <table class="table patient-table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>MEMBER NAME</th>
+                  <th>REL.</th>
+                  <th>SEX</th>
+                  <th>AGE / HT / WT</th>
+                  <th>BIRTHDAY</th>
+                  <th>PHILHEALTH ID</th>
+                  <th>REMARKS</th>
+                </tr>
+              </thead>
+              <tbody id="recModalMembersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="modal-footer border-0 pt-2 d-flex justify-content-end gap-2">
+          <button type="button" id="recModalDeleteBtn" class="btn btn-archive-outline">Delete Record</button>
+          <button type="button" class="btn btn-teal-primary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Container where profile.html and logout.html are injected -->
+  <div id="externalModalsContainer"></div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Page Scripts -->
+  <script src="../js/household_profile.js"></script>
+  <script src="../js/profile.js"></script>
+  <script src="../js/logout.js"></script>
+</body>
+</html>
