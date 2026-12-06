@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TungkopCare - Dashboard Overview</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Page Styles -->
+  <link rel="stylesheet" href="../css/dashboard.css" />
+</head>
+<body>
+
+  <div class="app-wrapper d-flex">
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside id="sidebar" class="sidebar d-flex flex-column justify-content-between position-relative">
+      <script>
+        (function () {
+          if (window.innerWidth <= 991.98) return;
+          try {
+            var saved = localStorage.getItem("tungkopcare_sidebar_collapsed");
+            var sb = document.getElementById("sidebar");
+            if (!sb) return;
+            if (saved === "true") {
+              sb.classList.add("no-sidebar-transition", "is-collapsed");
+            } else if (saved === "false") {
+              sb.classList.add("no-sidebar-transition");
+              sb.classList.remove("is-collapsed");
+            }
+          } catch (_) {}
+        })();
+      </script>
+      <!-- Floating Edge Collapse Toggle Button -->
+      <button type="button" id="sidebarToggleBtn" class="sidebar-edge-toggle" aria-label="Toggle sidebar" title="Collapse / Expand sidebar">
+        <svg class="toggle-double-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="11 17 6 12 11 7"></polyline>
+          <polyline points="18 17 13 12 18 7"></polyline>
+        </svg>
+      </button>
+
+      <div>
+        <!-- Brand Header -->
+        <div class="brand-box d-flex align-items-center">
+          <div class="d-flex align-items-center brand-identity">
+            <div class="brand-logo">
+              <img src="../images/BHCMIS_Logo.svg" alt="TungkopCare Logo" class="img-fluid" />
+            </div>
+            <div class="brand-text">
+              <h1 class="brand-title mb-0">TungkopCare</h1>
+              <p class="brand-subtitle mb-0">Barangay Health Center<br>Management Inventory System</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="nav flex-column sidebar-nav mt-4">
+          <a href="dashboard.html" class="nav-link active d-flex align-items-center justify-content-between" title="Dashboard" data-icon-base="dashboard" data-icon-select="dashboard_select">
+            <div class="d-flex align-items-center gap-3">
+              <img src="../images/dashboard_select.svg" alt="" class="nav-icon" />
+              <span class="nav-label">Dashboard</span>
+            </div>
+            <span class="active-indicator"></span>
+          </a>
+          <a href="household_profile.html" class="nav-link d-flex align-items-center gap-3" title="Household Profile" data-icon-base="household_profile" data-icon-select="household_profile_select">
+            <img src="../images/household_profile.svg" alt="" class="nav-icon" />
+            <span class="nav-label">Household Profile</span>
+          </a>
+          <a href="risk_assessment.html" class="nav-link d-flex align-items-center gap-3" title="Risk Assessment" data-icon-base="risk_assessment" data-icon-select="risk_assessment_select">
+            <img src="../images/risk_assessment.svg" alt="" class="nav-icon" />
+            <span class="nav-label">Risk Assessment</span>
+          </a>
+          <a href="patient_management.html" class="nav-link d-flex align-items-center gap-3" title="Patient Management" data-icon-base="patient_management" data-icon-select="patient_management_select">
+            <img src="../images/patient_management.svg" alt="" class="nav-icon" />
+            <span class="nav-label">Patient Management</span>
+          </a>
+          <a href="medicine_inventory.html" class="nav-link d-flex align-items-center gap-3" title="Medicine Inventory" data-icon-base="medicine_inventory" data-icon-select="medicine_management_select">
+            <img src="../images/medicine_inventory.svg" alt="" class="nav-icon" />
+            <span class="nav-label">Medicine Inventory</span>
+          </a>
+          <a href="transactions.html" class="nav-link d-flex align-items-center gap-3" title="Transactions" data-icon-base="transactions" data-icon-select="transactions_select">
+            <img src="../images/transactions.svg" alt="" class="nav-icon" />
+            <span class="nav-label">Transactions</span>
+          </a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="main-content flex-grow-1 is-page-entering">
+      <!-- Top Header -->
+      <header class="page-header d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+          <h2 class="page-title mb-1">Dashboard Overview</h2>
+          <p class="page-subtitle mb-0">Operational inventory monitoring, active formulations, and patient medicine dispensation logs.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" id="openRecordStockBtn" class="btn btn-secondary-action d-flex align-items-center gap-2">
+            <img src="../images/record_transaction.svg" alt="" class="ui-icon ui-icon-teal" />
+            <span>Record Transaction</span>
+          </button>
+          <button type="button" id="openDispenseBtn" class="btn btn-teal-primary d-flex align-items-center gap-2">
+            <img src="../images/dispense_medicine.svg" alt="" class="ui-icon ui-icon-white" />
+            <span>Dispense Medicine</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 5 KPI Summary Cards -->
+      <section class="row g-3 mb-4">
+        <div class="col-6 col-md-4 col-xl">
+          <div class="kpi-card kpi-cyan">
+            <div>
+              <div class="kpi-label">TOTAL PATIENTS</div>
+              <div class="kpi-value" id="kpiTotalPatients">1,428</div>
+            </div>
+            <div class="kpi-icon-badge kpi-icon-cyan">
+              <img src="../images/patient_management.svg" alt="" class="ui-icon ui-icon-white" />
+            </div>
+          </div>
+        </div>
+
+        <div class="col-6 col-md-4 col-xl">
+          <div class="kpi-card kpi-teal">
+            <div>
+              <div class="kpi-label">TOTAL MEDICINES</div>
+              <div class="kpi-value" id="kpiTotalMedicines">86</div>
+            </div>
+            <div class="kpi-icon-badge kpi-icon-teal">
+              <img src="../images/dispense_medicine.svg" alt="" class="ui-icon ui-icon-white" />
+            </div>
+          </div>
+        </div>
+
+        <div class="col-6 col-md-4 col-xl">
+          <div class="kpi-card kpi-blue">
+            <div>
+              <div class="kpi-label">MEDICINE STOCK QUANTITY</div>
+              <div class="kpi-value" id="kpiStockQuantity">14,250</div>
+            </div>
+            <div class="kpi-icon-badge kpi-icon-blue">
+              <img src="../images/medicine_stk_qty.svg" alt="" class="ui-icon ui-icon-white" />
+            </div>
+          </div>
+        </div>
+
+        <div class="col-6 col-md-6 col-xl">
+          <div class="kpi-card kpi-rose">
+            <div>
+              <div class="kpi-label">LOW STOCK MEDICINES</div>
+              <div class="kpi-value kpi-value-rose" id="kpiLowStock">7</div>
+            </div>
+            <div class="kpi-icon-badge kpi-icon-rose">
+              <img src="../images/low_stock_medicine.svg" alt="" class="ui-icon ui-icon-white" />
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-xl">
+          <div class="kpi-card kpi-amber">
+            <div>
+              <div class="kpi-label">NEAR EXPIRATION</div>
+              <div class="kpi-value kpi-value-amber" id="kpiNearExpiration">12</div>
+            </div>
+            <div class="kpi-icon-badge kpi-icon-amber">
+              <img src="../images/near_expiration.svg" alt="" class="ui-icon ui-icon-white" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent Transactions Card -->
+      <section class="table-card">
+        <div class="table-card-accent"></div>
+
+        <!-- Section Header + Search & Type Filter -->
+        <div class="recent-toolbar d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div class="d-flex align-items-center gap-3">
+            <div class="recent-icon-box">
+              <img src="../images/record_transaction.svg" alt="" class="ui-icon ui-icon-white" />
+            </div>
+            <div>
+              <h3 class="recent-title mb-0">Recent Transactions</h3>
+              <p class="recent-subtitle mb-0">Showing the 5 most recent medicine releases and deliveries</p>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap align-items-center gap-2 recent-controls">
+            <div class="search-input-group recent-search-wrap">
+              <img src="../images/search.svg" alt="" class="search-icon ui-icon-muted" />
+              <input type="search" id="recentSearchInput" class="form-control search-field" placeholder="Search transaction or patient..." />
+              <button type="button" id="clearRecentSearchBtn" class="search-clear-btn d-none" aria-label="Clear search">
+                <img src="../images/x_search.svg" alt="" class="ui-icon-sm ui-icon-muted" />
+              </button>
+            </div>
+            <select id="recentTypeFilter" class="form-select custom-select recent-type-select" aria-label="Filter by transaction type">
+              <option value="">Type: All Types</option>
+              <option value="Medicine Dispensing">Medicine Dispensing</option>
+              <option value="Stock Received">Stock Received</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Recent Transactions Table -->
+        <div class="table-responsive">
+          <table class="table txn-table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>TRANSACTION ID</th>
+                <th>PATIENT / SUPPLIER DETAILS</th>
+                <th>ATTENDING PERSONNEL</th>
+                <th>DATE &amp; TIME</th>
+                <th>TRANSACTION TYPE</th>
+              </tr>
+            </thead>
+            <tbody id="recentTransactionsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== 1. TRANSACTION DETAILS MODAL (DISPENSE & STOCK RECEIVED) ==================== -->
+  <div class="modal fade bhcmis-modal" id="transactionDetailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content modal-card">
+        <div class="modal-header border-0 pb-2">
+          <div class="d-flex align-items-center gap-3">
+            <div class="modal-icon-box" id="detailHeaderIconBox">
+              <img src="../images/record_transaction.svg" alt="" class="ui-icon ui-icon-white" />
+            </div>
+            <div>
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <h5 class="modal-title fw-bold mb-0">Transaction Details</h5>
+                <span class="id-pill" id="detailTxnId">TXN-00000</span>
+                <span class="type-pill" id="detailTxnTypeBadge">
+                  <span class="type-dot"></span>
+                  <span id="detailTxnTypeLabel">--</span>
+                </span>
+              </div>
+              <p class="modal-subtitle mb-0" id="detailTxnSubtitle">--</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-body pt-2">
+          <div class="row g-3 mb-4" id="detailInfoCardsRow"></div>
+
+          <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+            <div class="fw-bold small text-uppercase tracking-wide text-dark d-inline-flex align-items-center gap-2" id="detailItemsHeading">
+              <img src="../images/medicine.svg" alt="" class="ui-icon-sm ui-icon-teal" />
+              <span id="detailItemsTitle">DISPENSED MEDICINES</span>
+            </div>
+            <span class="badge-soft-green" id="detailItemsCountBadge">0 Items</span>
+          </div>
+
+          <div class="table-responsive border rounded-3">
+            <table class="table items-ledger-table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>BATCH ID</th>
+                  <th>MEDICINE NAME</th>
+                  <th>DOSAGE</th>
+                  <th>UNIT</th>
+                  <th id="detailQtyColHeader">QTY</th>
+                  <th>EXPIRATION DATE</th>
+                </tr>
+              </thead>
+              <tbody id="detailItemsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="modal-footer border-0 pt-2 d-flex justify-content-between align-items-center">
+          <span class="small text-muted d-inline-flex align-items-center gap-1" id="detailFooterNote">
+            <img src="../images/approved.svg" alt="" class="ui-icon-sm ui-icon-teal" />
+            <span>Verified Barangay Health Center Log</span>
+          </span>
+          <button type="button" class="btn btn-teal-primary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. RECORD STOCK RECEIVED MODAL ==================== -->
+  <div class="modal fade bhcmis-modal" id="recordStockModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content modal-card">
+        <div class="modal-header border-0 pb-2">
+          <div class="d-flex align-items-center gap-3">
+            <div class="modal-icon-box">
+              <img src="../images/record_transaction.svg" alt="" class="ui-icon ui-icon-white" />
+            </div>
+            <div>
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <h5 class="modal-title fw-bold mb-0">Record Stock Received</h5>
+                <span class="id-pill" id="stockNextTxnBadge">TXN-00343</span>
+                <span class="badge-soft-green">Stock In</span>
+              </div>
+              <p class="modal-subtitle mb-0">Log incoming medicine stock batches and supplier deliveries into inventory.</p>
+            </div>
+          </div>
+        </div>
+
+        <form id="recordStockForm">
+          <div class="modal-body pt-2">
+            <div class="row g-3 mb-4">
+              <div class="col-md-4">
+                <label class="form-label field-label">Supplier / Source Name <span class="text-danger">*</span></label>
+                <select id="stockSupplierInput" class="form-select custom-select custom-input" required>
+                  <option value="" selected disabled>Select supplier / source</option>
+                  <option value="DNC Drug Store">DNC Drug Store</option>
+                  <option value="Cebu Surgical">Cebu Surgical</option>
+                  <option value="West point">West point</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label field-label">Date Received <span class="text-danger">*</span></label>
+                <input type="date" id="stockDateReceived" class="form-control custom-input" required />
+              </div>
+              <div class="col-md-4">
+                <label for="stockReceivedByInput" class="form-label field-label">Received By <span class="text-danger">*</span></label>
+                <input type="text" id="stockReceivedByInput" class="form-control custom-input" placeholder="Enter personnel name" required />
+              </div>
+            </div>
+
+            <div class="fw-bold small text-uppercase text-dark mb-2 d-flex align-items-center gap-2">
+              <img src="../images/dispense_medicine.svg" alt="" class="ui-icon-sm ui-icon-teal" />
+              <span>RECEIVED MEDICINE ITEMS</span>
+            </div>
+
+            <div class="items-builder-box rounded-3 border p-3 mb-2">
+              <div id="stockItemsList" class="d-flex flex-column gap-2 mb-3"></div>
+              <button type="button" id="openAddStockItemBtn" class="btn btn-add-dashed w-100 py-2 d-inline-flex align-items-center justify-content-center gap-2">
+                <img src="../images/add_patient_medicine.svg" alt="" class="ui-icon-sm ui-icon-teal" />
+                <span>Add Another Medicine Item</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="modal-footer border-0 pt-2 d-flex justify-content-between align-items-center">
+            <span class="small text-muted"><span class="text-danger">*</span> All required fields must be completed.</span>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-light-cancel" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-teal-primary d-inline-flex align-items-center gap-2">
+                <img src="../images/save.svg" alt="" class="ui-icon ui-icon-white" />
+                <span>Save &amp; Receive Stock</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. ADD RECEIVED MEDICINE ITEM SUB-MODAL ==================== -->
+  <div class="modal fade bhcmis-modal" id="addStockItemModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content modal-card">
+        <div class="modal-header border-0 pb-2">
+          <div class="d-flex align-items-center gap-3">
+            <div class="modal-icon-box">
+              <img src="../images/medicine.svg" alt="" class="ui-icon ui-icon-white" />
+            </div>
+            <div>
+              <h5 class="modal-title fw-bold mb-0">Add Received Medicine Item</h5>
+              <p class="modal-subtitle mb-0">Enter incoming medicine details, lot batch code, and package quantity.</p>
+            </div>
+          </div>
+        </div>
+
+        <form id="addStockItemForm">
+          <div class="modal-body pt-2">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label class="form-label field-label mb-0">Select Medicine <span class="text-danger">*</span></label>
+              <span class="badge-soft-green" id="stockFormulationCountBadge">0 formulations found</span>
+            </div>
+
+            <div class="search-input-group mb-2">
+              <img src="../images/search.svg" alt="" class="search-icon ui-icon-muted" />
+              <input type="search" id="stockMedicineSearchInput" class="form-control search-field" placeholder="Type medicine name (e.g. Paracetamol)..." autocomplete="off" />
+              <button type="button" id="clearStockMedSearchBtn" class="search-clear-btn d-none" aria-label="Clear medicine search">
+                <img src="../images/x_search.svg" alt="" class="ui-icon-sm ui-icon-muted" />
+              </button>
+            </div>
+
+            <div id="stockFormulationSection" class="mb-3">
+              <div class="small fw-semibold text-muted mb-2">Select Formulation / Packaging</div>
+              <div id="stockFormulationList" class="formulation-picker-list d-flex flex-column gap-2"></div>
+            </div>
+
+            <div class="row g-3 mt-1">
+              <div class="col-6">
+                <label class="form-label field-label">Quantity <span class="text-danger">*</span></label>
+                <input type="number" id="stockItemQty" class="form-control custom-input" placeholder="e.g. 500" min="1" required />
+              </div>
+              <div class="col-6">
+                <label class="form-label field-label">Expiration Date <span class="text-danger">*</span></label>
+                <input type="date" id="stockItemExpiry" class="form-control custom-input" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer border-0 pt-2 d-flex justify-content-end align-items-center gap-2">
+            <button type="button" class="btn btn-light-cancel" id="cancelStockItemBtn">Cancel</button>
+            <button type="submit" class="btn btn-teal-primary d-inline-flex align-items-center gap-2">
+              <img src="../images/add_patient_medicine.svg" alt="" class="ui-icon ui-icon-white" />
+              <span>Add Item to Received Stock</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. RECORD DISPENSE MEDICINE MODAL ==================== -->
+  <div class="modal fade bhcmis-modal" id="recordDispenseModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content modal-card">
+        <div class="modal-header border-0 pb-2">
+          <div class="d-flex align-items-center gap-3">
+            <div class="modal-icon-box">
+              <img src="../images/dispense_medicine.svg" alt="" class="ui-icon ui-icon-white" />
+            </div>
+            <div>
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <h5 class="modal-title fw-bold mb-0">Record Dispense Medicine</h5>
+                <span class="id-pill" id="dispenseNextTxnBadge">TXN-00344</span>
+                <span class="badge-soft-blue">Dispense / Outflow</span>
+              </div>
+              <p class="modal-subtitle mb-0">Log patient prescription dispensation and deduct medicines from active inventory.</p>
+            </div>
+          </div>
+        </div>
+
+        <form id="recordDispenseForm">
+          <div class="modal-body pt-2">
+            <div class="row g-3 mb-4">
+              <div class="col-md-4">
+                <label class="form-label field-label">Patient / Recipient <span class="text-danger">*</span></label>
+                <div class="position-relative">
+                  <div class="search-input-group">
+                    <img src="../images/search.svg" alt="" class="search-icon ui-icon-muted" />
+                    <input
+                      type="text"
+                      id="dispensePatientSearchInput"
+                      class="form-control search-field"
+                      placeholder="Search or select patient..."
+                      autocomplete="off"
+                    />
+                    <button type="button" id="clearDispensePatientBtn" class="search-clear-btn d-none" aria-label="Clear patient">
+                      <img src="../images/x_search.svg" alt="" class="ui-icon-sm ui-icon-muted" />
+                    </button>
+                  </div>
+                  <input type="hidden" id="dispensePatientSelect" required />
+                  <div id="dispensePatientDropdown" class="patient-picker-menu d-none"></div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label field-label">Date Dispensed <span class="text-danger">*</span></label>
+                <input type="date" id="dispenseDateInput" class="form-control custom-input" required />
+              </div>
+              <div class="col-md-4">
+                <label for="dispenseByInput" class="form-label field-label">Dispensed By <span class="text-danger">*</span></label>
+                <input type="text" id="dispenseByInput" class="form-control custom-input" placeholder="Enter personnel name" required />
+              </div>
+            </div>
+
+            <div class="fw-bold small text-uppercase text-dark mb-2 d-flex align-items-center gap-2">
+              <img src="../images/dispense_medicine.svg" alt="" class="ui-icon-sm ui-icon-teal" />
+              <span>DISPENSED MEDICINE ITEMS</span>
+            </div>
+
+            <div class="items-builder-box rounded-3 border p-3 mb-2">
+              <div id="dispenseItemsList" class="d-flex flex-column gap-2 mb-3"></div>
+              <button type="button" id="openAddDispenseItemBtn" class="btn btn-add-dashed w-100 py-2 d-inline-flex align-items-center justify-content-center gap-2">
+                <img src="../images/add_patient_medicine.svg" alt="" class="ui-icon-sm ui-icon-teal" />
+                <span>Add Another Medicine Item</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="modal-footer border-0 pt-2 d-flex justify-content-between align-items-center">
+            <span class="small text-muted"><span class="text-danger">*</span> All required fields must be completed.</span>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-light-cancel" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-teal-primary d-inline-flex align-items-center gap-2">
+                <img src="../images/save.svg" alt="" class="ui-icon ui-icon-white" />
+                <span>Save &amp; Dispense Medicine</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 5. ADD DISPENSE MEDICINE ITEM SUB-MODAL ==================== -->
+  <div class="modal fade bhcmis-modal" id="addDispenseItemModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content modal-card">
+        <div class="modal-header border-0 pb-2">
+          <div class="d-flex align-items-center gap-3">
+            <div class="modal-icon-box">
+              <img src="../images/dispense_medicine.svg" alt="" class="ui-icon ui-icon-white" />
+            </div>
+            <div>
+              <h5 class="modal-title fw-bold mb-0">Add Medicine Item</h5>
+              <p class="modal-subtitle mb-0">Select from available pharmaceutical stock and specify quantity.</p>
+            </div>
+          </div>
+        </div>
+
+        <form id="addDispenseItemForm">
+          <div class="modal-body pt-2">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label class="form-label field-label mb-0">Search Medicine <span class="text-danger">*</span></label>
+              <span class="badge-soft-green" id="dispenseStockCountBadge">0 medicines found</span>
+            </div>
+
+            <div class="search-input-group mb-2">
+              <img src="../images/search.svg" alt="" class="search-icon ui-icon-muted" />
+              <input type="search" id="dispenseMedicineSearchInput" class="form-control search-field" placeholder="Type medicine name (e.g. Amoxicillin)..." autocomplete="off" />
+              <button type="button" id="clearDispenseMedSearchBtn" class="search-clear-btn d-none" aria-label="Clear medicine search">
+                <img src="../images/x_search.svg" alt="" class="ui-icon-sm ui-icon-muted" />
+              </button>
+            </div>
+
+            <div id="dispenseStockSection" class="mb-3">
+              <div class="small fw-semibold text-muted mb-2">Select Available Stock</div>
+              <div id="dispenseStockList" class="formulation-picker-list d-flex flex-column gap-2"></div>
+            </div>
+
+            <div class="mb-3 mt-1">
+              <label class="form-label field-label">Quantity to Dispense <span class="text-danger">*</span></label>
+              <input type="number" id="dispenseItemQty" class="form-control custom-input" placeholder="# 21" min="1" required />
+            </div>
+
+            <div class="fefo-notice-box d-flex align-items-start gap-2">
+              <img src="../images/approved.svg" alt="" class="ui-icon-sm ui-icon-teal mt-1" />
+              <div class="small text-muted">
+                <strong class="text-dark">FEFO Automated Protocol:</strong> Dispensary inventory is strictly depleted by earliest expiration date first. Individual batches are auto-deducted upon saving this record.
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer border-0 pt-2 d-flex justify-content-end align-items-center gap-2">
+            <button type="button" class="btn btn-light-cancel" id="cancelDispenseItemBtn">Cancel</button>
+            <button type="submit" class="btn btn-teal-primary d-inline-flex align-items-center gap-2">
+              <img src="../images/add_patient_medicine.svg" alt="" class="ui-icon ui-icon-white" />
+              <span>Add Item to Dispensation</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Page Script -->
+  <script src="../js/dashboard.js"></script>
+</body>
+</html>
+
+
+
+
+

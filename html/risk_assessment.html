@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TungkopCare - Risk Assessment (20+)</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Page Styles -->
+  <link rel="stylesheet" href="../css/risk_assessment.css" />
+</head>
+<body>
+
+  <div class="app-wrapper d-flex">
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside id="sidebar" class="sidebar d-flex flex-column justify-content-between position-relative">
+      <script>
+        (function () {
+          if (window.innerWidth <= 991.98) return;
+          try {
+            var saved = localStorage.getItem("tungkopcare_sidebar_collapsed");
+            var sb = document.getElementById("sidebar");
+            if (!sb) return;
+            if (saved === "true") {
+              sb.classList.add("no-sidebar-transition", "is-collapsed");
+            } else if (saved === "false") {
+              sb.classList.add("no-sidebar-transition");
+              sb.classList.remove("is-collapsed");
+            }
+          } catch (_) {}
+        })();
+      </script>
+      <!-- Floating Edge Collapse Toggle Button -->
+      <button type="button" id="sidebarToggleBtn" class="sidebar-edge-toggle" aria-label="Toggle sidebar" title="Collapse / Expand sidebar">
+        <svg class="toggle-double-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="11 17 6 12 11 7"></polyline>
+          <polyline points="18 17 13 12 18 7"></polyline>
+        </svg>
+      </button>
+
+      <div>
+        <!-- Brand Header -->
+        <div class="brand-box d-flex align-items-center">
+          <div class="d-flex align-items-center brand-identity">
+            <div class="brand-logo">
+              <img src="../images/BHCMIS_Logo.svg" alt="TungkopCare Logo" class="img-fluid" />
+            </div>
+            <div class="brand-text">
+              <h1 class="brand-title mb-0">TungkopCare</h1>
+              <p class="brand-subtitle mb-0">Barangay Health Center<br>Management Inventory System</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="nav flex-column sidebar-nav mt-4">
+          <a href="dashboard.html" class="nav-link d-flex align-items-center gap-3" title="Dashboard" data-icon-base="dashboard" data-icon-select="dashboard_select">
+            <img src="../images/dashboard.svg" alt="" class="nav-icon" />
+            <span class="nav-label">Dashboard</span>
+          </a>
+          <a href="household_profile.html" class="nav-link d-flex align-items-center gap-3" title="Household Profile" data-icon-base="household_profile" data-icon-select="household_profile_select">
+            <img src="../images/household_profile.svg" alt="" class="nav-icon" />
+            <span class="nav-label">Household Profile</span>
+          </a>
+          <a href="risk_assessment.html" class="nav-link active d-flex align-items-center justify-content-between" title="Risk Assessment" data-icon-base="risk_assessment" data-icon-select="risk_assessment_select">
+            <div class="d-flex align-items-center gap-3">
+              <img src="../images/risk_assessment_select.svg" alt="" class="nav-icon" />
+              <span class="nav-label">Risk Assessment</span>
+            </div>
+            <span class="active-indicator"></span>
+          </a>
+          <a href="patient_management.html" class="nav-link d-flex align-items-center gap-3" title="Patient Management" data-icon-base="patient_management" data-icon-select="patient_management_select">
+            <img src="../images/patient_management.svg" alt="" class="nav-icon" />
+            <span class="nav-label">Patient Management</span>
+          </a>
+          <a href="medicine_inventory.html" class="nav-link d-flex align-items-center gap-3" title="Medicine Inventory" data-icon-base="medicine_inventory" data-icon-select="medicine_management_select">
+            <img src="../images/medicine_inventory.svg" alt="" class="nav-icon" />
+            <span class="nav-label">Medicine Inventory</span>
+          </a>
+          <a href="transactions.html" class="nav-link d-flex align-items-center gap-3" title="Transactions" data-icon-base="transactions" data-icon-select="transactions_select">
+            <img src="../images/transactions.svg" alt="" class="nav-icon" />
+            <span class="nav-label">Transactions</span>
+          </a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="main-content flex-grow-1 is-page-entering">
+      <!-- Top Header -->
+      <header class="page-header d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+          <h2 class="page-title mb-1">Risk Assessment</h2>
+          <p class="page-subtitle mb-0">Standalone CVD/NCD Risk Assessment records for adults aged 20 years old and above (not connected to Patient Management).</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" id="openRiskFormBtn" class="btn btn-teal-primary d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#riskFormModal">
+            <img src="../images/add_patient_medicine.svg" alt="" class="ui-icon ui-icon-white" />
+            <span>Risk Assessment Form</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 2 KPI Summary Cards (Full Width) -->
+      <section class="row g-3 mb-4">
+        <div class="col-12 col-sm-6">
+          <div class="kpi-card kpi-cyan">
+            <div>
+              <div class="kpi-label">TOTAL ASSESSED (20+ YRS)</div>
+              <div class="kpi-value" id="kpiTotalAssessed">0</div>
+            </div>
+            <div class="kpi-icon-badge kpi-icon-cyan">
+              <img src="../images/risk_assessment.svg" alt="" class="ui-icon ui-icon-white" />
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6">
+          <div class="kpi-card kpi-teal">
+            <div>
+              <div class="kpi-label">HIGH RISK (&ge;20% / RAISED BP)</div>
+              <div class="kpi-value" id="kpiHighRiskCount">0</div>
+            </div>
+            <div class="kpi-icon-badge kpi-icon-teal">
+              <img src="../images/dashboard.svg" alt="" class="ui-icon ui-icon-white" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Data Card (Saved Assessments List) -->
+      <section class="table-card">
+        <div class="table-card-accent"></div>
+
+        <!-- Filter & Search Controls -->
+        <div class="filter-bar row g-2 align-items-center">
+          <div class="col-12 col-lg-7">
+            <div class="search-input-group">
+              <img src="../images/search.svg" alt="" class="search-icon ui-icon-muted" />
+              <input type="search" id="searchInput" class="form-control search-field" placeholder="Search assessment ID, ID no., name, or address..." />
+              <button type="button" id="clearSearchBtn" class="search-clear-btn d-none" aria-label="Clear search">
+                <img src="../images/x_search.svg" alt="" class="ui-icon-sm ui-icon-muted" />
+              </button>
+            </div>
+          </div>
+          <div class="col-6 col-md-6 col-lg-3">
+            <select id="riskLevelFilter" class="form-select custom-select">
+              <option value="">All Risk Levels</option>
+              <option value="<10%">&lt;10%</option>
+              <option value="10% to <20%">10% to &lt;20%</option>
+              <option value="20% to <30%">20% to &lt;30%</option>
+              <option value=">=30%">&ge;30%</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-6 col-lg-2 d-flex justify-content-lg-end">
+            <span class="badge-soft-green" id="savedCountBadge">0 Saved Assessments</span>
+          </div>
+        </div>
+
+        <!-- Saved Assessments Table -->
+        <div class="table-responsive">
+          <table class="table patient-table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>ASSESSMENT ID</th>
+                <th>ID NO.</th>
+                <th>CLIENT NAME (20+)</th>
+                <th>AGE / SEX</th>
+                <th>RISK LEVEL</th>
+                <th>DATE &amp; TIME</th>
+              </tr>
+            </thead>
+            <tbody id="savedAssessmentsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== CVD/NCD RISK ASSESSMENT FORM MODAL ==================== -->
+  <div class="modal fade bhcmis-modal" id="riskFormModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+      <div class="modal-content hp-modal-shell">
+        <div class="hp-modal-topbar d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div class="d-flex align-items-center gap-3">
+            <div class="modal-icon-box">
+              <img src="../images/risk_assessment_select.svg" alt="" class="ui-icon ui-icon-white" />
+            </div>
+            <div>
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <h5 class="modal-title fw-bold mb-0">CVD/NCD Risk Assessment Form</h5>
+                <span class="id-pill" id="activeAssessmentPill">RA-NEW</span>
+                <span class="badge-soft-green" id="formModeBadge">Adults 20+ Only</span>
+              </div>
+              <p class="modal-subtitle mb-0">Standalone form for adults 20 years old and above. Saved locally without linking to Patient Management.</p>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <button type="button" id="printFormBtn" class="btn btn-light-cancel d-inline-flex align-items-center gap-1">
+              <span>Print</span>
+            </button>
+            <button type="button" id="resetModalFormBtn" class="btn btn-light-cancel d-inline-flex align-items-center gap-1">
+              <img src="../images/x_search.svg" alt="" class="ui-icon-sm ui-icon-muted" />
+              <span>Reset</span>
+            </button>
+            <button type="submit" form="riskAssessmentForm" class="btn btn-teal-primary d-inline-flex align-items-center gap-2">
+              <img src="../images/save.svg" alt="" class="ui-icon ui-icon-white" />
+              <span>Save Assessment</span>
+            </button>
+            <button type="button" class="btn btn-light-cancel" data-bs-dismiss="modal">Close</button>
+          </div>
+        </div>
+
+        <div id="riskFormAlert" class="alert alert-danger mx-4 mt-3 mb-0 d-none" role="alert"></div>
+
+        <div class="hp-modal-body">
+          <form id="riskAssessmentForm" autocomplete="off">
+            <div class="ra-form-paper">
+
+              <!-- TOP 3-COLUMN HEADER -->
+              <div class="ra-top-grid">
+                <!-- Left: ID No., Date of Assessment, Name, Address, Occupation -->
+                <div class="ra-top-left">
+                  <div class="ra-field-row">
+                    <label for="raIdNo">ID No.</label>
+                    <input type="text" id="raIdNo" name="raIdNo" class="ra-line-input" placeholder="Enter ID No." />
+                  </div>
+                  <div class="ra-field-row">
+                    <label for="raDateOfAssessment">Date of Assessment:</label>
+                    <input type="date" id="raDateOfAssessment" name="raDateOfAssessment" class="ra-line-input" />
+                  </div>
+                  <div class="ra-field-row">
+                    <label for="raClientName">Name:</label>
+                    <input type="text" id="raClientName" name="raClientName" class="ra-line-input" placeholder="Last Name, First Name, Middle Name" required />
+                  </div>
+                  <div class="ra-field-row">
+                    <label for="raAddress">Address:</label>
+                    <input type="text" id="raAddress" name="raAddress" class="ra-line-input" placeholder="Purok/Sitio, Barangay" />
+                  </div>
+                  <div class="ra-field-row">
+                    <label for="raOccupation">Occupation:</label>
+                    <input type="text" id="raOccupation" name="raOccupation" class="ra-line-input" placeholder="Enter occupation" />
+                  </div>
+                </div>
+
+                <!-- Center: Title + Birth Date / Age, Civil Status / Sex, Contact Numbers, Educational Attainment -->
+                <div class="ra-top-center">
+                  <div class="ra-form-banner">
+                    <div class="ra-form-title">CVD/NCD RISK ASSESSMENT FORM</div>
+                    <div class="ra-form-subtitle">For adults 20 years old and above</div>
+                  </div>
+                  <div class="ra-split-row">
+                    <div class="ra-split-cell flex-grow-1">
+                      <label for="raBirthDate">Birth Date:</label>
+                      <input type="date" id="raBirthDate" name="raBirthDate" class="ra-line-input" />
+                    </div>
+                    <div class="ra-split-cell ra-age-box">
+                      <label for="raAge">Age:</label>
+                      <input type="number" id="raAge" name="raAge" min="20" max="120" class="ra-line-input text-center fw-bold" placeholder="20+" required />
+                    </div>
+                  </div>
+                  <div class="ra-split-row">
+                    <div class="ra-split-cell flex-grow-1">
+                      <span class="ra-lbl">Civil Status:</span>
+                      <div class="ra-inline-opts">
+                        <label class="ra-chk"><input type="checkbox" name="civilStatus" value="S" /> S</label>
+                        <label class="ra-chk"><input type="checkbox" name="civilStatus" value="M" /> M</label>
+                        <label class="ra-chk"><input type="checkbox" name="civilStatus" value="W" /> W</label>
+                      </div>
+                    </div>
+                    <div class="ra-split-cell ra-sex-box">
+                      <span class="ra-lbl">Sex:</span>
+                      <div class="ra-inline-opts">
+                        <label class="ra-chk"><input type="checkbox" name="sex" value="M" /> M</label>
+                        <label class="ra-chk"><input type="checkbox" name="sex" value="F" /> F</label>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="ra-field-row">
+                    <label for="raContactNo">Contact Numbers:</label>
+                    <input type="text" id="raContactNo" name="raContactNo" class="ra-line-input" placeholder="09XX-XXX-XXXX" />
+                  </div>
+                  <div class="ra-field-row">
+                    <label for="raEducation">Educational Attainment:</label>
+                    <input type="text" id="raEducation" name="raEducation" class="ra-line-input" placeholder="e.g. High School / College" />
+                  </div>
+                </div>
+
+                <!-- Right: Questionnaire to Determine Probable Angina, Heart Attack, Stroke or TIA -->
+                <div class="ra-top-right">
+                  <div class="ra-q-header">Questionnaire to Determine Probable Angina, Heart Attack, Stroke or Transient Ischemic Attack</div>
+                  <div class="ra-q-subhead">
+                    <span>Angina or Heart Attack:</span>
+                    <label class="ra-chk"><input type="checkbox" name="anginaSummary" value="Yes" /> Yes</label>
+                    <label class="ra-chk"><input type="checkbox" name="anginaSummary" value="No" /> No</label>
+                  </div>
+
+                  <div class="ra-q-item">
+                    <div>1. Have you had any pain or discomfort or any pressure or heaviness in your chest? <em>Nakakaramdam ka ba ng pananalit o kabigatan sa iyong dibdib?</em></div>
+                    <div class="ra-q-yn">
+                      <label class="ra-chk"><input type="checkbox" name="q1ChestPain" value="Yes" /> Yes/Oo</label>
+                      <label class="ra-chk"><input type="checkbox" name="q1ChestPain" value="No" /> No/Hindi</label>
+                      <span class="ra-skip-note">If NO, go to Question 8.</span>
+                    </div>
+                  </div>
+
+                  <div class="ra-q-item">
+                    <div>2. Do you get the pain in the center of the chest or left chest or left arm? <em>Ang sakit ba ay nasa gitna ng dibdib, sa kaliwang bahagi ng dibdib o sa kaliwang braso?</em></div>
+                    <div class="ra-q-yn">
+                      <label class="ra-chk"><input type="checkbox" name="q2ChestLocation" value="Yes" /> Yes/Oo</label>
+                      <label class="ra-chk"><input type="checkbox" name="q2ChestLocation" value="No" /> No/Hindi</label>
+                      <span class="ra-skip-note">If NO, go to Question 8.</span>
+                    </div>
+                  </div>
+
+                  <div class="ra-q-item">
+                    <div>3. Do you get it when you walk uphill or hurry? <em>Nararamdaman mo ba ito kung ikaw ay nagmamadali o naglalakad nang mabilis o paakyat?</em></div>
+                    <div class="ra-q-yn">
+                      <label class="ra-chk"><input type="checkbox" name="q3WalkHurry" value="Yes" /> Yes/Oo</label>
+                      <label class="ra-chk"><input type="checkbox" name="q3WalkHurry" value="No" /> No/Hindi</label>
+                    </div>
+                  </div>
+
+                  <div class="ra-q-item">
+                    <div>4. Do you slowdown if you get the pain while walking? <em>Tumitigil ka ba sa paglalakad kapag sumasakit ang iyong dibdib?</em></div>
+                    <div class="ra-q-yn">
+                      <label class="ra-chk"><input type="checkbox" name="q4SlowDown" value="Yes" /> Yes/Oo</label>
+                      <label class="ra-chk"><input type="checkbox" name="q4SlowDown" value="No" /> No/Hindi</label>
+                    </div>
+                  </div>
+
+                  <div class="ra-q-item">
+                    <div>5. Does the pain go away if you stand still or if you have take a tablet under the tongue? <em>Nawawala ba ang sakit kapag ikaw ay di kumilos o kapag naglagay ka ng gamot sa ilalim ng iyong dila?</em></div>
+                    <div class="ra-q-yn">
+                      <label class="ra-chk"><input type="checkbox" name="q5StandOrTablet" value="Yes" /> Yes/Oo</label>
+                      <label class="ra-chk"><input type="checkbox" name="q5StandOrTablet" value="No" /> No/Hindi</label>
+                    </div>
+                  </div>
+
+                  <div class="ra-q-item">
+                    <div>6. Does the pain go away in less than 10 minutes? <em>Nawawala ba ang sakit sa loob ng 10 minuto?</em></div>
+                    <div class="ra-q-yn">
+                      <label class="ra-chk"><input type="checkbox" name="q6Under10Min" value="Yes" /> Yes/Oo</label>
+                      <label class="ra-chk"><input type="checkbox" name="q6Under10Min" value="No" /> No/Hindi</label>
+                    </div>
+                  </div>
+
+                  <div class="ra-q-item">
+                    <div>7. Have you ever had a severe chest pain across the front of your chest lasting for half an hour or more? <em>Nakaramdam ka na ba ng pananakit ng dibdib na tumagal ng kalahating oras o higit pa?</em></div>
+                    <div class="ra-q-yn">
+                      <label class="ra-chk"><input type="checkbox" name="q7Severe30Min" value="Yes" /> Yes/Oo</label>
+                      <label class="ra-chk"><input type="checkbox" name="q7Severe30Min" value="No" /> No/Hindi</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- MIDDLE 3-COLUMN SECTION -->
+              <div class="ra-mid-grid">
+                <!-- Left: Family History, Obesity, Central Adiposity, Raised BP -->
+                <div class="ra-mid-left">
+                  <div class="ra-sec-title">Family History</div>
+                  <div class="ra-small-note mb-1">Does patient have 1<sup>st</sup> degree relative with:</div>
+                  <table class="ra-mini-table mb-2">
+                    <thead>
+                      <tr>
+                        <th>Condition</th>
+                        <th>Yes</th>
+                        <th>No</th>
+                      </tr>
+                    </thead>
+                    <tbody id="familyHistoryBody"></tbody>
+                  </table>
+
+                  <div class="ra-sec-title">Obesity</div>
+                  <div class="d-flex gap-3 mb-2">
+                    <label class="ra-chk"><input type="checkbox" name="obesityFlag" value="Yes" /> Yes</label>
+                    <label class="ra-chk"><input type="checkbox" name="obesityFlag" value="No" /> No</label>
+                  </div>
+                  <div class="ra-bmi-grid mb-2">
+                    <div>
+                      <div class="ra-field-row">
+                        <label for="raHeightCm">Ht (cm)</label>
+                        <input type="number" step="0.1" id="raHeightCm" name="raHeightCm" class="ra-line-input" />
+                      </div>
+                      <div class="ra-field-row">
+                        <label for="raWeightKg">Wt (kg)</label>
+                        <input type="number" step="0.1" id="raWeightKg" name="raWeightKg" class="ra-line-input" />
+                      </div>
+                    </div>
+                    <div class="ra-bmi-result-box">
+                      <div class="fw-bold">BMI</div>
+                      <input type="text" id="raBmiValue" name="raBmiValue" class="ra-bmi-input" readonly placeholder="--" />
+                      <div class="ra-bmi-ref">Overweight: 25.0-29.9<br>Obese: &ge;30.0</div>
+                    </div>
+                  </div>
+                  <div class="ra-formula-note mb-2">BMI = [Wt (kg) &divide; Ht (cm) &divide; Ht (cm)] 10,000</div>
+
+                  <div class="ra-field-row">
+                    <span class="ra-lbl">Central Adiposity</span>
+                    <label class="ra-chk"><input type="checkbox" name="centralAdiposity" value="Yes" /> Yes</label>
+                    <label class="ra-chk"><input type="checkbox" name="centralAdiposity" value="No" /> No</label>
+                  </div>
+                  <div class="ra-field-row mb-2">
+                    <label for="raWaistCm">Waist circumference (cm)</label>
+                    <input type="number" step="0.1" id="raWaistCm" name="raWaistCm" class="ra-line-input" />
+                  </div>
+
+                  <div class="ra-field-row">
+                    <span class="ra-lbl">Raised BP</span>
+                    <label class="ra-chk"><input type="checkbox" name="raisedBp" value="Yes" /> Yes</label>
+                    <label class="ra-chk"><input type="checkbox" name="raisedBp" value="No" /> No</label>
+                  </div>
+                  <table class="ra-bp-table mt-1">
+                    <thead>
+                      <tr>
+                        <th>Reading</th>
+                        <th>1<sup>st</sup></th>
+                        <th>2<sup>nd</sup></th>
+                        <th>Average</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td class="fw-semibold">Systolic</td>
+                        <td><input type="number" id="bpSys1" name="bpSys1" class="ra-bp-input" /></td>
+                        <td><input type="number" id="bpSys2" name="bpSys2" class="ra-bp-input" /></td>
+                        <td><input type="text" id="bpSysAvg" name="bpSysAvg" class="ra-bp-input fw-bold" readonly /></td>
+                      </tr>
+                      <tr>
+                        <td class="fw-semibold">Diastolic</td>
+                        <td><input type="number" id="bpDia1" name="bpDia1" class="ra-bp-input" /></td>
+                        <td><input type="number" id="bpDia2" name="bpDia2" class="ra-bp-input" /></td>
+                        <td><input type="text" id="bpDiaAvg" name="bpDiaAvg" class="ra-bp-input fw-bold" readonly /></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div class="ra-formula-note mt-1">Always get the average of two readings obtained at least 2 minutes apart.</div>
+                </div>
+
+                <!-- Center: Smoking, Alcohol, High Fat/High Salt, Dietary Fiber, Physical Activity, Assessed by -->
+                <div class="ra-mid-center">
+                  <div class="ra-sec-title">Smoking (Tobacco/Cigarette)</div>
+                  <div class="ra-two-col-checks mb-2">
+                    <label class="ra-chk"><input type="checkbox" name="smoking" value="Never smoke" /> Never smoke</label>
+                    <label class="ra-chk"><input type="checkbox" name="smoking" value="Stopped > a year" /> Stopped &gt; a year</label>
+                    <label class="ra-chk"><input type="checkbox" name="smoking" value="Current smoker" /> Current smoker</label>
+                    <label class="ra-chk"><input type="checkbox" name="smoking" value="Stopped < a year" /> Stopped &lt; a year</label>
+                    <label class="ra-chk"><input type="checkbox" name="smoking" value="Passive smoker" /> Passive smoker</label>
+                  </div>
+
+                  <div class="ra-sec-title">Alcohol Intake</div>
+                  <div class="d-flex gap-3 mb-1">
+                    <label class="ra-chk"><input type="checkbox" name="alcoholIntake" value="Never consumed" /> Never consumed</label>
+                    <label class="ra-chk"><input type="checkbox" name="alcoholIntake" value="Yes" /> Yes</label>
+                  </div>
+                  <div class="ra-small-note mb-1"><strong>Excessive Alcohol Intake:</strong> In the past month, had 5 drinks in a row for male or 4 drinks in a row for female in one occasion</div>
+                  <div class="d-flex gap-3 mb-2">
+                    <label class="ra-chk"><input type="checkbox" name="excessiveAlcohol" value="Yes" /> Yes</label>
+                    <label class="ra-chk"><input type="checkbox" name="excessiveAlcohol" value="No" /> No</label>
+                  </div>
+
+                  <div class="ra-sec-title">High Fat/High Salt Food Intake</div>
+                  <div class="ra-small-note mb-1">Eats processed/fast foods (e.g. instant noodles, hamburgers, fries, fried chicken skin, etc.) and ihaw-ihaw (e.g. isaw, adidas, etc.) weekly</div>
+                  <div class="d-flex gap-3 mb-2">
+                    <label class="ra-chk"><input type="checkbox" name="highFatSalt" value="Yes" /> Yes</label>
+                    <label class="ra-chk"><input type="checkbox" name="highFatSalt" value="No" /> No</label>
+                  </div>
+
+                  <div class="ra-sec-title">Dietary Fiber Intake:</div>
+                  <div class="ra-fiber-row">
+                    <span>3 servings of vegetables daily</span>
+                    <div class="d-flex gap-2">
+                      <label class="ra-chk"><input type="checkbox" name="vegDaily" value="Yes" /> Yes</label>
+                      <label class="ra-chk"><input type="checkbox" name="vegDaily" value="No" /> No</label>
+                    </div>
+                  </div>
+                  <div class="ra-fiber-row mb-2">
+                    <span>2-3 servings of fruits daily</span>
+                    <div class="d-flex gap-2">
+                      <label class="ra-chk"><input type="checkbox" name="fruitDaily" value="Yes" /> Yes</label>
+                      <label class="ra-chk"><input type="checkbox" name="fruitDaily" value="No" /> No</label>
+                    </div>
+                  </div>
+
+                  <div class="ra-sec-title">Physical Activity</div>
+                  <div class="ra-small-note mb-1">Does at least 75 mins/week of vigorous-intensity physical activity of 2 &frac12; hrs/week of moderate-intensity physical activity?</div>
+                  <div class="d-flex gap-3 mb-2">
+                    <label class="ra-chk"><input type="checkbox" name="physicalActivity" value="Yes" /> Yes</label>
+                    <label class="ra-chk"><input type="checkbox" name="physicalActivity" value="No" /> No</label>
+                  </div>
+
+                  <div class="ra-field-row mt-2">
+                    <label for="raAssessedBy">Assessed by:</label>
+                    <input type="text" id="raAssessedBy" name="raAssessedBy" class="ra-line-input" />
+                  </div>
+                  <div class="ra-field-row">
+                    <label for="raNameSignature">Name and Signature:</label>
+                    <input type="text" id="raNameSignature" name="raNameSignature" class="ra-line-input" />
+                  </div>
+                </div>
+
+                <!-- Right: Angina/TIA Note, Presence or Absence of Diabetes, Labs, Management -->
+                <div class="ra-mid-right">
+                  <div class="ra-alert-banner">
+                    IF the answer to Questions 3 or 4 or 5 or 6 or 7 is YES, patient may have angina or heart attack and needs to see the doctor.
+                  </div>
+
+                  <div class="ra-q-subhead mt-1">
+                    <span>Stroke and TIA:</span>
+                    <label class="ra-chk"><input type="checkbox" name="strokeTiaFlag" value="Yes" /> Yes</label>
+                    <label class="ra-chk"><input type="checkbox" name="strokeTiaFlag" value="No" /> No</label>
+                  </div>
+                  <div class="ra-q-item">
+                    <div>8. Have you ever had any of the following: difficulty in talking, weakness of arm and/or leg on one side of the body or numbness on one side of the body? <em>Nakaramdam ka na ba ng mga sumusunod: hirap sa pagsasalita, paghihina ng braso at/o ng binti o pamamanhid sa kalahating bahagi ng katawan?</em></div>
+                    <div class="ra-q-yn">
+                      <label class="ra-chk"><input type="checkbox" name="q8StrokeSymptom" value="Yes" /> Yes/Oo</label>
+                      <label class="ra-chk"><input type="checkbox" name="q8StrokeSymptom" value="No" /> No/Hindi</label>
+                    </div>
+                  </div>
+                  <div class="ra-alert-banner mb-2">
+                    IF the answer to Questions 8 is YES, the patient may have had a TIA or stroke and needs to see the doctor.
+                  </div>
+
+                  <div class="ra-labs-split">
+                    <div class="ra-labs-col-left">
+                      <div class="ra-sec-title">Presence or absence of Diabetes</div>
+                      <div class="ra-small-note mb-1">1. Was patient diagnosed as having diabetes?</div>
+                      <div class="d-flex flex-wrap gap-2 mb-1">
+                        <label class="ra-chk"><input type="checkbox" name="dmDiagnosed" value="Yes" /> Yes</label>
+                        <label class="ra-chk"><input type="checkbox" name="dmDiagnosed" value="No" /> No</label>
+                        <label class="ra-chk"><input type="checkbox" name="dmDiagnosed" value="Do not know" /> Do not know</label>
+                      </div>
+                      <div class="d-flex gap-3 mb-1">
+                        <label class="ra-chk"><input type="checkbox" name="dmMeds" value="with medications" /> with medications</label>
+                        <label class="ra-chk"><input type="checkbox" name="dmMeds" value="w/o medications" /> w/o medications</label>
+                      </div>
+                      <div class="ra-small-note mb-1">and perform Urine Test for Ketones. If No or Do not know, proceed to question 2</div>
+                      <div class="ra-small-note mb-1">2. Does patient have the following symptoms?</div>
+                      <div class="ra-sym-row">
+                        <span>Polyphagia</span>
+                        <span class="d-flex gap-2">
+                          <label class="ra-chk"><input type="checkbox" name="symPolyphagia" value="Yes" /> Yes</label>
+                          <label class="ra-chk"><input type="checkbox" name="symPolyphagia" value="No" /> No</label>
+                        </span>
+                      </div>
+                      <div class="ra-sym-row">
+                        <span>Polydipsia</span>
+                        <span class="d-flex gap-2">
+                          <label class="ra-chk"><input type="checkbox" name="symPolydipsia" value="Yes" /> Yes</label>
+                          <label class="ra-chk"><input type="checkbox" name="symPolydipsia" value="No" /> No</label>
+                        </span>
+                      </div>
+                      <div class="ra-sym-row mb-1">
+                        <span>Polyuria</span>
+                        <span class="d-flex gap-2">
+                          <label class="ra-chk"><input type="checkbox" name="symPolyuria" value="Yes" /> Yes</label>
+                          <label class="ra-chk"><input type="checkbox" name="symPolyuria" value="No" /> No</label>
+                        </span>
+                      </div>
+                      <div class="ra-small-note">If two or more of the above symptoms are present, perform a blood glucose test.</div>
+                    </div>
+
+                    <div class="ra-labs-col-right">
+                      <div class="ra-lab-block">
+                        <div class="d-flex justify-content-between align-items-center">
+                          <span class="fw-bold">Raised Blood Glucose</span>
+                          <span class="d-flex gap-2">
+                            <label class="ra-chk"><input type="checkbox" name="raisedGlucose" value="Yes" /> Yes</label>
+                            <label class="ra-chk"><input type="checkbox" name="raisedGlucose" value="No" /> No</label>
+                          </span>
+                        </div>
+                        <div class="ra-field-row">
+                          <label for="raFbsRbs">FBS / RBS</label>
+                          <input type="text" id="raFbsRbs" name="raFbsRbs" class="ra-line-input" />
+                          <label for="raGlucoseDate">Date taken</label>
+                          <input type="date" id="raGlucoseDate" name="raGlucoseDate" class="ra-line-input" />
+                        </div>
+                        <div class="ra-small-note">If YES, perform Urine Test for Ketones</div>
+                      </div>
+
+                      <div class="ra-lab-block">
+                        <div class="d-flex justify-content-between align-items-center">
+                          <span class="fw-bold">Raised Blood Lipids</span>
+                          <span class="d-flex gap-2">
+                            <label class="ra-chk"><input type="checkbox" name="raisedLipids" value="Yes" /> Yes</label>
+                            <label class="ra-chk"><input type="checkbox" name="raisedLipids" value="No" /> No</label>
+                          </span>
+                        </div>
+                        <div class="ra-field-row">
+                          <label for="raCholesterol">Total Cholesterol</label>
+                          <input type="text" id="raCholesterol" name="raCholesterol" class="ra-line-input" />
+                          <label for="raLipidsDate">Date taken</label>
+                          <input type="date" id="raLipidsDate" name="raLipidsDate" class="ra-line-input" />
+                        </div>
+                      </div>
+
+                      <div class="ra-lab-block">
+                        <div class="d-flex justify-content-between align-items-center">
+                          <span class="fw-bold">Presence of Urine Ketones</span>
+                          <span class="d-flex gap-2">
+                            <label class="ra-chk"><input type="checkbox" name="urineKetonesFlag" value="Yes" /> Yes</label>
+                            <label class="ra-chk"><input type="checkbox" name="urineKetonesFlag" value="No" /> No</label>
+                          </span>
+                        </div>
+                        <div class="ra-field-row">
+                          <label for="raUrineKetone">Urine Ketone</label>
+                          <input type="text" id="raUrineKetone" name="raUrineKetone" class="ra-line-input" />
+                          <label for="raKetoneDate">Date taken</label>
+                          <input type="date" id="raKetoneDate" name="raKetoneDate" class="ra-line-input" />
+                        </div>
+                      </div>
+
+                      <div class="ra-lab-block">
+                        <div class="d-flex justify-content-between align-items-center">
+                          <span class="fw-bold">Presence of Urine Protein</span>
+                          <span class="d-flex gap-2">
+                            <label class="ra-chk"><input type="checkbox" name="urineProteinFlag" value="Yes" /> Yes</label>
+                            <label class="ra-chk"><input type="checkbox" name="urineProteinFlag" value="No" /> No</label>
+                          </span>
+                        </div>
+                        <div class="ra-field-row">
+                          <label for="raUrineProtein">Urine Protein</label>
+                          <input type="text" id="raUrineProtein" name="raUrineProtein" class="ra-line-input" />
+                          <label for="raProteinDate">Date taken</label>
+                          <input type="date" id="raProteinDate" name="raProteinDate" class="ra-line-input" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="ra-mgmt-row">
+                    <span class="fw-bold">Management:</span>
+                    <label class="ra-chk"><input type="checkbox" name="management" value="Lifestyle Modification" /> Lifestyle Modification</label>
+                    <label class="ra-chk"><input type="checkbox" name="management" value="Medications" /> Medications</label>
+                    <div class="ra-field-row flex-grow-1 mb-0">
+                      <label for="raFollowUp">Follow-up:</label>
+                      <input type="text" id="raFollowUp" name="raFollowUp" class="ra-line-input" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- BOTTOM FOOTER: Name and Signature, Risk Level, Findings -->
+              <div class="ra-bottom-grid">
+                <div class="ra-bottom-sig">
+                  <label for="raBottomSignature" class="fw-bold d-block mb-1">Name and Signature</label>
+                  <input type="text" id="raBottomSignature" name="raBottomSignature" class="ra-line-input" placeholder="Name and Signature" />
+                </div>
+                <div class="ra-bottom-risk">
+                  <div class="fw-bold mb-1">Risk Level:</div>
+                  <div class="d-flex flex-wrap gap-3">
+                    <label class="ra-chk"><input type="checkbox" name="riskLevel" value="<10%" /> &lt;10%</label>
+                    <label class="ra-chk"><input type="checkbox" name="riskLevel" value="10% to <20%" /> 10% to &lt;20%</label>
+                    <label class="ra-chk"><input type="checkbox" name="riskLevel" value="20% to <30%" /> 20% to &lt;30%</label>
+                    <label class="ra-chk"><input type="checkbox" name="riskLevel" value=">=30%" /> &ge;30%</label>
+                  </div>
+                </div>
+                <div class="ra-bottom-findings">
+                  <label for="raFindings" class="fw-bold d-block mb-1">Findings:</label>
+                  <input type="text" id="raFindings" name="raFindings" class="ra-line-input" placeholder="Enter assessment findings" />
+                </div>
+              </div>
+
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ASSESSMENT RECORD DETAILS MODAL ==================== -->
+  <div class="modal fade bhcmis-modal" id="riskRecordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content modal-card">
+        <div class="modal-header border-0 pb-2">
+          <div class="d-flex align-items-center gap-3">
+            <div class="modal-icon-box">
+              <img src="../images/risk_assessment_select.svg" alt="" class="ui-icon ui-icon-white" />
+            </div>
+            <div>
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <h5 class="modal-title fw-bold mb-0">Risk Assessment Record</h5>
+                <span class="id-pill" id="recModalId">--</span>
+                <span class="badge-soft-green" id="recModalRiskLevel">--</span>
+              </div>
+              <p class="modal-subtitle mb-0">Standalone CVD/NCD Risk Assessment (Adults 20+).</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-body">
+          <div class="patient-summary-box mb-3">
+            <div class="patient-summary-row">
+              <div class="flex-grow-1 min-w-0">
+                <div class="fw-bold fs-6 text-dark mb-1" id="recModalName">--</div>
+                <div class="patient-meta-grid">
+                  <span><strong>ID No.:</strong> <span id="recModalIdNo">--</span></span>
+                  <span><strong>Age / Sex:</strong> <span id="recModalAgeSex">--</span></span>
+                  <span><strong>Address:</strong> <span id="recModalAddress">--</span></span>
+                  <span><strong>BMI:</strong> <span id="recModalBmi">--</span></span>
+                  <span><strong>BP:</strong> <span id="recModalBp">--</span></span>
+                  <span><strong>Date &amp; Time:</strong> <span id="recModalSavedAt">--</span></span>
+                </div>
+              </div>
+              <div class="patient-summary-actions">
+                <button type="button" id="recModalEditBtn" class="btn btn-teal-primary d-inline-flex align-items-center gap-1">
+                  <span>Edit Form</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-3 border bg-white">
+            <div class="fw-bold small text-uppercase text-dark mb-1">FINDINGS &amp; MANAGEMENT</div>
+            <p class="mb-1 small text-secondary" id="recModalFindings">--</p>
+            <div class="small text-muted" id="recModalManagement">--</div>
+          </div>
+        </div>
+
+        <div class="modal-footer border-0 pt-2 d-flex justify-content-end gap-2">
+          <button type="button" id="recModalDeleteBtn" class="btn btn-archive-outline">Delete Record</button>
+          <button type="button" class="btn btn-teal-primary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Page Script -->
+  <script src="../js/risk_assessment.js"></script>
+</body>
+</html>

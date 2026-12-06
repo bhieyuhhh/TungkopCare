@@ -1,3 +1,30 @@
+function getSidebarCollapsedState() {
+  const sidebar = document.getElementById("sidebar");
+  if (!sidebar) return false;
+  return sidebar.classList.contains("is-collapsed");
+}
+
+function readSavedSidebarState() {
+  try {
+    const saved = localStorage.getItem("tungkopcare_sidebar_collapsed");
+    if (saved === "true") return true;
+    if (saved === "false") return false;
+  } catch (_) {}
+  return null;
+}
+
+function saveSidebarCollapsedState(isCollapsed) {
+  try {
+    localStorage.setItem("tungkopcare_sidebar_collapsed", String(Boolean(isCollapsed)));
+  } catch (_) {}
+}
+
+function setSidebarTransitionDisabled(disabled) {
+  const sidebar = document.getElementById("sidebar");
+  if (!sidebar) return;
+  sidebar.classList.toggle("no-sidebar-transition", Boolean(disabled));
+}
+
 function initSidebarIconStates() {
   document.querySelectorAll(".sidebar-nav .nav-link[data-icon-base]").forEach((link) => {
     const img = link.querySelector(".nav-icon");
@@ -26,30 +53,51 @@ function initSidebarCollapse() {
   const toggleBtn = document.getElementById("sidebarToggleBtn");
   if (!sidebar || !toggleBtn) return;
 
-  const storageKey = "bhcmis_sidebar_collapsed";
   const isMobile = () => window.innerWidth <= 991.98;
 
-  const applySavedState = () => {
-    if (isMobile()) {
-      sidebar.classList.remove("is-collapsed");
-      return;
-    }
-    const saved = localStorage.getItem(storageKey) === "true";
-    sidebar.classList.toggle("is-collapsed", saved);
+  const applyWithoutAnimation = (collapsed) => {
+    setSidebarTransitionDisabled(true);
+    sidebar.classList.toggle("is-collapsed", collapsed);
+    void sidebar.offsetWidth;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        setSidebarTransitionDisabled(false);
+      });
+    });
   };
 
+  const savedState = readSavedSidebarState();
+  const initialCollapsed =
+    savedState !== null
+      ? savedState
+      : sidebar.dataset.sidebarInitial === "closed" || sidebar.classList.contains("is-collapsed");
+
+  if (!isMobile()) {
+    applyWithoutAnimation(initialCollapsed);
+    saveSidebarCollapsedState(initialCollapsed);
+  } else {
+    applyWithoutAnimation(false);
+  }
+
   toggleBtn.addEventListener("click", () => {
+    setSidebarTransitionDisabled(false);
     if (isMobile()) {
       sidebar.classList.toggle("is-collapsed");
       return;
     }
     const nextCollapsed = !sidebar.classList.contains("is-collapsed");
     sidebar.classList.toggle("is-collapsed", nextCollapsed);
-    localStorage.setItem(storageKey, String(nextCollapsed));
+    saveSidebarCollapsedState(nextCollapsed);
   });
 
-  window.addEventListener("resize", applySavedState);
-  applySavedState();
+  window.addEventListener("resize", () => {
+    if (isMobile()) {
+      applyWithoutAnimation(false);
+    } else {
+      const currentSaved = readSavedSidebarState();
+      applyWithoutAnimation(currentSaved !== null ? currentSaved : getSidebarCollapsedState());
+    }
+  });
 }
 
 function initPageLeaveAnimation() {
@@ -67,6 +115,11 @@ function initPageLeaveAnimation() {
       const currentFile = window.location.pathname.split("/").pop();
       if (targetFile === currentFile) return;
 
+      if (window.innerWidth > 991.98) {
+        saveSidebarCollapsedState(getSidebarCollapsedState());
+      }
+
+      setSidebarTransitionDisabled(true);
       mainContent.classList.remove("is-page-entering");
       mainContent.classList.add("is-page-leaving");
       setTimeout(() => { window.location.href = href; }, 140);
@@ -75,6 +128,7 @@ function initPageLeaveAnimation() {
 
   window.addEventListener("pageshow", (e) => {
     if (!e.persisted) return;
+    setSidebarTransitionDisabled(false);
     mainContent.classList.remove("is-page-leaving", "is-page-entering");
     void mainContent.offsetWidth;
     mainContent.classList.add("is-page-entering");
@@ -100,7 +154,37 @@ const PUROKS = [
 ];
 
 const MEMBER_ROW_COUNT = 10;
-const STORAGE_KEY = "bhcmis_household_profiles_v1";
+const STORAGE_KEY = "tungkopcare_household_profiles_v1";
+
+function formatDateTimeLines(dateInput) {
+  if (!dateInput) {
+    return { datePart: "--", timePart: "" };
+  }
+
+  if (typeof dateInput === "string" && dateInput.includes("\n")) {
+    const [datePart, timePart] = dateInput.split("\n");
+    return { datePart: datePart || "--", timePart: timePart || "" };
+  }
+
+  const dateObj = dateInput instanceof Date ? dateInput : new Date(dateInput);
+  if (Number.isNaN(dateObj.getTime())) {
+    return { datePart: String(dateInput), timePart: "" };
+  }
+
+  const year = dateObj.getFullYear();
+  const month = String(dateObj.getMonth() + 1).padStart(2, "0");
+  const day = String(dateObj.getDate()).padStart(2, "0");
+
+  let hours = dateObj.getHours();
+  const minutes = String(dateObj.getMinutes()).padStart(2, "0");
+  const ampm = hours >= 12 ? "PM" : "AM";
+  hours = hours % 12 || 12;
+
+  return {
+    datePart: `${year}-${month}-${day}`,
+    timePart: `${hours}:${minutes} ${ampm}`
+  };
+}
 
 function createBlankMemberRows(count) {
   return Array.from({ length: count }, () => ({
@@ -151,7 +235,7 @@ const DUMMY_HOUSEHOLD_PROFILES = [
     barangay: "Poblacion",
     purok: "ACACIA: Katambak",
     memberCount: 3,
-    savedAt: "10/24/2026, 9:15:00 AM",
+    savedAt: "2026-10-24\n9:15 AM",
     data: {
       p1Barangay: "Poblacion",
       p1PurokSitio: "ACACIA: Katambak",
@@ -316,7 +400,7 @@ const DUMMY_HOUSEHOLD_PROFILES = [
     barangay: "Poblacion",
     purok: "SOUTH: Tulingan",
     memberCount: 2,
-    savedAt: "10/23/2026, 2:40:00 PM",
+    savedAt: "2026-10-23\n2:40 PM",
     data: {
       p1Barangay: "Poblacion",
       p1PurokSitio: "SOUTH: Tulingan",
@@ -824,6 +908,7 @@ function openHouseholdRecordModal(recordId) {
   if (!rec) return;
 
   const data = rec.data || {};
+  const formattedSavedAt = formatDateTimeLines(rec.savedAt);
   document.getElementById("recModalId").textContent = rec.recordId;
   document.getElementById("recModalHhNo").textContent = rec.householdNumber || "No HH No.";
   document.getElementById("recModalRespondent").textContent = rec.respondentName || "Unnamed Respondent";
@@ -831,7 +916,9 @@ function openHouseholdRecordModal(recordId) {
   document.getElementById("recModalPurok").textContent = rec.purok || "--";
   document.getElementById("recModalIncome").textContent = data.familyMonthlyIncome || "--";
   document.getElementById("recModalPhilhealth").textContent = data.philhealthIdNo || "--";
-  document.getElementById("recModalSavedAt").textContent = rec.savedAt || "--";
+  document.getElementById("recModalSavedAt").textContent = formattedSavedAt.timePart
+    ? `${formattedSavedAt.datePart} • ${formattedSavedAt.timePart}`
+    : formattedSavedAt.datePart;
 
   const membersBody = document.getElementById("recModalMembersBody");
   membersBody.innerHTML = "";
@@ -863,7 +950,7 @@ function openHouseholdRecordModal(recordId) {
     `;
 
     memberTr.addEventListener("click", () => {
-      localStorage.setItem("bhcmis_selected_household_member", JSON.stringify({
+      localStorage.setItem("tungkopcare_selected_household_member", JSON.stringify({
         memberName: name,
         relationship: r1.relationship || "",
         sex: r1.sex || "",
@@ -905,19 +992,32 @@ function openHouseholdRecordModal(recordId) {
   bootstrap.Modal.getOrCreateInstance(document.getElementById("householdRecordModal")).show();
 }
 
+function updateHouseholdSummaryCards() {
+  const totalHouseholdsEl = document.getElementById("kpiTotalHouseholds");
+  const totalMembersEl = document.getElementById("kpiTotalFamilyMembers");
+
+  const totalHouseholds = savedProfiles.length;
+  const totalMembers = savedProfiles.reduce((sum, rec) => sum + (Number(rec.memberCount) || 0), 0);
+
+  if (totalHouseholdsEl) totalHouseholdsEl.textContent = totalHouseholds.toLocaleString();
+  if (totalMembersEl) totalMembersEl.textContent = totalMembers.toLocaleString();
+}
+
 function renderSavedProfilesTable() {
+  updateHouseholdSummaryCards();
+
   const tbody = document.getElementById("savedProfilesTableBody");
   const q = searchInput.value.toLowerCase().trim();
   const purok = purokFilter.value;
 
   const filtered = savedProfiles.filter((rec) => {
+    const fullAddress = [rec.purok, rec.barangay].filter(Boolean).join(", ");
     const matchesText =
       !q ||
       rec.recordId.toLowerCase().includes(q) ||
       (rec.householdNumber || "").toLowerCase().includes(q) ||
       (rec.respondentName || "").toLowerCase().includes(q) ||
-      (rec.barangay || "").toLowerCase().includes(q) ||
-      (rec.purok || "").toLowerCase().includes(q);
+      fullAddress.toLowerCase().includes(q);
     const matchesPurok = !purok || rec.purok === purok;
     return matchesText && matchesPurok;
   });
@@ -927,41 +1027,30 @@ function renderSavedProfilesTable() {
 
   tbody.innerHTML = "";
   if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-muted">No saved household profiles yet. Click "Household Profile Form" to fill out and save one.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">No saved household profiles yet. Click "Household Profile Form" to fill out and save one.</td></tr>`;
     return;
   }
 
   filtered.forEach((rec) => {
+    const addressText = [rec.purok, rec.barangay].filter(Boolean).join(", ") || "--";
+    const { datePart, timePart } = formatDateTimeLines(rec.savedAt);
+    const dateTimeHtml = timePart
+      ? `<div class="dt-cell"><span class="dt-date">${datePart}</span><span class="dt-time">${timePart}</span></div>`
+      : datePart;
+
     const tr = document.createElement("tr");
     tr.className = "clickable-row";
     tr.innerHTML = `
       <td class="patient-id">${rec.recordId}</td>
       <td>${rec.householdNumber || "--"}</td>
       <td class="patient-firstname">${rec.respondentName || "--"}</td>
-      <td>${rec.barangay || "--"}</td>
-      <td>${rec.purok || "--"}</td>
+      <td>${addressText}</td>
       <td>${rec.memberCount}</td>
-      <td>${rec.savedAt}</td>
-      <td class="text-end">
-        <div class="d-inline-flex gap-1">
-          <button type="button" class="btn btn-restore-outline" data-edit-id="${rec.recordId}">Edit</button>
-          <button type="button" class="btn btn-light-cancel" data-delete-id="${rec.recordId}">Delete</button>
-        </div>
-      </td>
+      <td>${dateTimeHtml}</td>
     `;
 
     tr.addEventListener("click", () => {
       openHouseholdRecordModal(rec.recordId);
-    });
-
-    tr.querySelector("[data-edit-id]").addEventListener("click", (e) => {
-      e.stopPropagation();
-      openFormForRecord(rec);
-    });
-
-    tr.querySelector("[data-delete-id]").addEventListener("click", (e) => {
-      e.stopPropagation();
-      deleteHouseholdRecord(rec.recordId);
     });
 
     tbody.appendChild(tr);
@@ -993,7 +1082,8 @@ document.getElementById("householdProfileForm").addEventListener("submit", (e) =
   const purok = (data.p1PurokSitio || data.p2SitioPurok || "").trim();
   const memberCount = countFilledMembers(data);
   const recordId = editingRecordId || `HHP-${String(savedProfiles.length + 1).padStart(5, "0")}`;
-  const savedAt = new Date().toLocaleString();
+  const { datePart, timePart } = formatDateTimeLines(new Date());
+  const savedAt = `${datePart}\n${timePart}`;
 
   const recordPayload = {
     recordId,

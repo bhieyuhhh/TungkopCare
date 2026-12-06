@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TungkopCare - Patient Management</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Page & Modal Styles -->
+  <link rel="stylesheet" href="../css/patient_management.css" />
+</head>
+<body>
+
+  <div class="app-wrapper d-flex">
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside id="sidebar" class="sidebar d-flex flex-column justify-content-between position-relative">
+      <script>
+        (function () {
+          if (window.innerWidth <= 991.98) return;
+          try {
+            var saved = localStorage.getItem("tungkopcare_sidebar_collapsed");
+            var sb = document.getElementById("sidebar");
+            if (!sb) return;
+            if (saved === "true") {
+              sb.classList.add("no-sidebar-transition", "is-collapsed");
+            } else if (saved === "false") {
+              sb.classList.add("no-sidebar-transition");
+              sb.classList.remove("is-collapsed");
+            }
+          } catch (_) {}
+        })();
+      </script>
+      <!-- Floating Edge Collapse Toggle Button -->
+      <button type="button" id="sidebarToggleBtn" class="sidebar-edge-toggle" aria-label="Toggle sidebar" title="Collapse / Expand sidebar">
+        <svg class="toggle-double-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="11 17 6 12 11 7"></polyline>
+          <polyline points="18 17 13 12 18 7"></polyline>
+        </svg>
+      </button>
+
+      <div>
+        <!-- Brand Header -->
+        <div class="brand-box d-flex align-items-center">
+          <div class="d-flex align-items-center brand-identity">
+            <div class="brand-logo">
+              <img src="../images/BHCMIS_Logo.svg" alt="TungkopCare Logo" class="img-fluid" />
+            </div>
+            <div class="brand-text">
+              <h1 class="brand-title mb-0">TungkopCare</h1>
+              <p class="brand-subtitle mb-0">Barangay Health Center<br>Management Inventory System</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="nav flex-column sidebar-nav mt-4">
+          <a href="dashboard.html" class="nav-link d-flex align-items-center gap-3" title="Dashboard" data-icon-base="dashboard" data-icon-select="dashboard_select">
+            <img src="../images/dashboard.svg" alt="" class="nav-icon" />
+            <span class="nav-label">Dashboard</span>
+          </a>
+          <a href="household_profile.html" class="nav-link d-flex align-items-center gap-3" title="Household Profile" data-icon-base="household_profile" data-icon-select="household_profile_select">
+            <img src="../images/household_profile.svg" alt="" class="nav-icon" />
+            <span class="nav-label">Household Profile</span>
+          </a>
+          <a href="risk_assessment.html" class="nav-link d-flex align-items-center gap-3" title="Risk Assessment" data-icon-base="risk_assessment" data-icon-select="risk_assessment_select">
+            <img src="../images/risk_assessment.svg" alt="" class="nav-icon" />
+            <span class="nav-label">Risk Assessment</span>
+          </a>
+          <a href="patient_management.html" class="nav-link active d-flex align-items-center justify-content-between" title="Patient Management" data-icon-base="patient_management" data-icon-select="patient_management_select">
+            <div class="d-flex align-items-center gap-3">
+              <img src="../images/patient_management_select.svg" alt="" class="nav-icon" />
+              <span class="nav-label">Patient Management</span>
+            </div>
+            <span class="active-indicator"></span>
+          </a>
+          <a href="medicine_inventory.html" class="nav-link d-flex align-items-center gap-3" title="Medicine Inventory" data-icon-base="medicine_inventory" data-icon-select="medicine_management_select">
+            <img src="../images/medicine_inventory.svg" alt="" class="nav-icon" />
+            <span class="nav-label">Medicine Inventory</span>
+          </a>
+          <a href="transactions.html" class="nav-link d-flex align-items-center gap-3" title="Transactions" data-icon-base="transactions" data-icon-select="transactions_select">
+            <img src="../images/transactions.svg" alt="" class="nav-icon" />
+            <span class="nav-label">Transactions</span>
+          </a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="main-content flex-grow-1 is-page-entering">
+      <!-- Top Header -->
+      <header class="page-header d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+          <h2 class="page-title mb-1">Patient Management</h2>
+          <p class="page-subtitle mb-0">Directory and health registry records of registered barangay residents and patients.</p>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-add-patient d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#addPatientModal">
+            <img src="../images/add_patient_medicine.svg" alt="" class="ui-icon ui-icon-teal" />
+            <span>Add Patient</span>
+          </button>
+          <button type="button" class="btn btn-archived-patients d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#archivedPatientsModal">
+            <img src="../images/archived.svg" alt="" class="ui-icon ui-icon-white" />
+            <span>Archived Patients</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Data Card -->
+      <section class="table-card">
+        <div class="table-card-accent"></div>
+
+        <!-- Filter & Search Controls -->
+        <div class="filter-bar row g-2 align-items-center">
+          <div class="col-12 col-lg-5">
+            <div class="search-input-group">
+              <img src="../images/search.svg" alt="" class="search-icon ui-icon-muted" />
+              <input type="search" id="searchInput" class="form-control search-field" placeholder="Search name, last name, ID, or age (e.g. 1-6 mos, 3-10 yrs)..." />
+              <button type="button" id="clearSearchBtn" class="search-clear-btn d-none" aria-label="Clear search">
+                <img src="../images/x_search.svg" alt="" class="ui-icon-sm ui-icon-muted" />
+              </button>
+            </div>
+          </div>
+          <div class="col-6 col-md-3 col-lg">
+            <select id="purokFilter" class="form-select custom-select purok-select">
+              <option value="">All Puroks</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-3 col-lg">
+            <select id="genderFilter" class="form-select custom-select">
+              <option value="">All Genders</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-3 col-lg">
+            <select id="ageFilter" class="form-select custom-select">
+              <option value="">All Ages</option>
+              <option value="infant">1 - 11 Months</option>
+              <option value="minor">1 - 17 Years</option>
+              <option value="adult">18 - 59 Years</option>
+              <option value="senior">60+ Years</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-3 col-lg">
+            <select id="statusFilter" class="form-select custom-select">
+              <option value="">All Status</option>
+              <option value="Active">Active</option>
+              <option value="Archived">Archived</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Patient Table -->
+        <div class="table-responsive">
+          <table class="table patient-table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>PATIENT ID</th>
+                <th>FIRST NAME</th>
+                <th>MIDDLE NAME</th>
+                <th>LAST NAME</th>
+                <th>PUROK</th>
+                <th>AGE</th>
+                <th>GENDER</th>
+                <th>STATUS</th>
+              </tr>
+            </thead>
+            <tbody id="patientTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== 1. REGISTER NEW PATIENT MODAL ==================== -->
+  <div class="modal fade bhcmis-modal" id="addPatientModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content modal-card">
+        <div class="modal-header border-0 pb-2">
+          <div class="d-flex align-items-center gap-3">
+            <div class="modal-icon-box">
+              <img src="../images/add_patient_medicine.svg" alt="" class="ui-icon ui-icon-white" />
+            </div>
+            <div>
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <h5 class="modal-title fw-bold mb-0">Register New Patient</h5>
+                <span class="id-pill" id="nextPatientIdBadge">PAT-00001</span>
+                <span class="badge-soft-green">New Registration</span>
+              </div>
+              <p class="modal-subtitle mb-0">Enter resident details to create an official health center patient record.</p>
+            </div>
+          </div>
+        </div>
+
+        <form id="addPatientForm">
+          <div class="modal-body pt-3">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label field-label">FIRST NAME <span class="text-danger">*</span></label>
+                <input type="text" id="regFirstName" class="form-control custom-input" placeholder="First name" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label field-label">MIDDLE NAME</label>
+                <input type="text" id="regMiddleName" class="form-control custom-input" placeholder="Middle name" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label field-label">LAST NAME <span class="text-danger">*</span></label>
+                <input type="text" id="regLastName" class="form-control custom-input" placeholder="Last name" required />
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label field-label">BIRTH DATE <span class="text-danger">*</span></label>
+                <input type="date" id="regBirthDate" class="form-control custom-input" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label field-label">AGE <span class="text-danger">*</span></label>
+                <input type="number" id="regAge" class="form-control custom-input" placeholder="Age (yrs or mos if 0)" min="0" max="130" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label field-label">GENDER / SEX <span class="text-danger">*</span></label>
+                <select id="regGender" class="form-select custom-select custom-input" required>
+                  <option value="" selected disabled>Select sex</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label field-label">PUROK <span class="text-danger">*</span></label>
+                <select id="regPurok" class="form-select custom-select custom-input purok-select" required>
+                  <option value="" selected disabled>Select Purok</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label field-label">CONTACT NUMBER <span class="text-danger">*</span></label>
+                <input type="text" id="regContact" class="form-control custom-input" placeholder="09XX-XXX-XXXX" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer border-0 pt-2 d-flex justify-content-between align-items-center">
+            <span class="small text-muted d-inline-flex align-items-center gap-1">
+              <img src="../images/approved.svg" alt="" class="ui-icon-sm ui-icon-teal" />
+              <span>All fields marked with <span class="text-danger">*</span> are required.</span>
+            </span>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-light-cancel" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-teal-primary d-inline-flex align-items-center gap-2">
+                <img src="../images/save.svg" alt="" class="ui-icon ui-icon-white" />
+                <span>Save Patient Record</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. ARCHIVED PATIENTS REGISTRY MODAL ==================== -->
+  <div class="modal fade bhcmis-modal" id="archivedPatientsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+      <div class="modal-content modal-card">
+        <div class="modal-header border-0 pb-2">
+          <div class="d-flex align-items-center gap-3">
+            <div class="modal-icon-box">
+              <img src="../images/archived.svg" alt="" class="ui-icon ui-icon-white" />
+            </div>
+            <div>
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <h5 class="modal-title fw-bold mb-0">Archived Patients Registry</h5>
+                <span class="badge-soft-green" id="archivedCountBadge">0 Archived Records</span>
+              </div>
+              <p class="modal-subtitle mb-0">
+                Directory of archived or relocated resident patient records. Archived records can be reviewed or unarchived/restored.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-body">
+          <!-- Archived Search & Purok Filter -->
+          <div class="row g-2 mb-3">
+            <div class="col-md-9">
+              <div class="search-input-group">
+                <img src="../images/search.svg" alt="" class="search-icon ui-icon-muted" />
+                <input type="search" id="archivedSearchInput" class="form-control search-field" placeholder="Search archived by patient name, ID, purok, or age..." />
+                <button type="button" id="clearArchivedSearchBtn" class="search-clear-btn d-none" aria-label="Clear archived search">
+                  <img src="../images/x_search.svg" alt="" class="ui-icon-sm ui-icon-muted" />
+                </button>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <select id="archivedPurokFilter" class="form-select custom-select purok-select">
+                <option value="">All Puroks</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Archived Table -->
+          <div class="table-responsive border rounded-3">
+            <table class="table patient-table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>PATIENT ID</th>
+                  <th>FIRST NAME</th>
+                  <th>MIDDLE NAME</th>
+                  <th>LAST NAME</th>
+                  <th>PUROK</th>
+                  <th>AGE</th>
+                  <th>GENDER</th>
+                  <th>DATE ARCHIVED</th>
+                  <th class="text-end">ACTION</th>
+                </tr>
+              </thead>
+              <tbody id="archivedTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="modal-footer border-0 pt-2 d-flex justify-content-between align-items-center">
+          <span class="small text-muted d-inline-flex align-items-center gap-1">
+            <img src="../images/approved.svg" alt="" class="ui-icon-sm ui-icon-teal" />
+            <span>Archived patient health history and dispensation logs remain permanently preserved in the system ledger.</span>
+          </span>
+          <button type="button" class="btn btn-teal-primary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. PATIENT DISPENSATION RECORD (MEDICINE GIVEN DETAILS) MODAL ==================== -->
+  <div class="modal fade bhcmis-modal" id="patientDetailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+      <div class="modal-content modal-card">
+        <div class="modal-header border-0 pb-2">
+          <div class="d-flex align-items-center gap-3">
+            <div class="modal-icon-box">
+              <img src="../images/record_transaction.svg" alt="" class="ui-icon ui-icon-white" />
+            </div>
+            <div>
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <h5 class="modal-title fw-bold mb-0">Patient Dispensation Record</h5>
+                <span class="status-badge status-active" id="detailStatusBadge">
+                  <span class="status-dot"></span>
+                  Active
+                </span>
+              </div>
+              <p class="modal-subtitle mb-0">Complete record of medicines dispensed to this patient at Barangay Health Center</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-body">
+          <!-- Patient Info Summary Box (Editable Info Only; Dispensed Ledger Below is Read-Only) -->
+          <div class="patient-summary-box mb-4">
+            <div class="patient-summary-row">
+              <div class="d-flex align-items-start gap-3 flex-grow-1 min-w-0">
+                <div class="patient-avatar-box flex-shrink-0">
+                  <img src="../images/person.svg" alt="" class="ui-icon ui-icon-teal" />
+                </div>
+                <div class="flex-grow-1 min-w-0">
+                  <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                    <span class="fw-bold fs-6 text-dark" id="detailFullName">--</span>
+                    <span class="id-pill" id="detailPatientId">--</span>
+                  </div>
+                  <div class="patient-meta-grid" id="patientInfoDisplayGrid">
+                    <span><strong>Age:</strong> <span id="detailAge">--</span></span>
+                    <span><strong>Gender:</strong> <span id="detailGender">--</span></span>
+                    <span><strong>Birthdate:</strong> <span id="detailBirthdate">--</span></span>
+                    <span><strong>Purok:</strong> <span id="detailPurok">--</span></span>
+                    <span><strong>Contact:</strong> <span id="detailContact">--</span></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="patient-summary-actions flex-shrink-0">
+                <button type="button" id="immunizationCardBtn" class="btn btn-light-cancel d-inline-flex align-items-center gap-1">
+                  <img src="../images/record_transaction.svg" alt="" class="ui-icon-sm ui-icon-teal" />
+                  <span>Immunization Card</span>
+                </button>
+                <button type="button" id="editPatientInfoBtn" class="btn btn-light-cancel d-inline-flex align-items-center gap-1">
+                  <span>Edit Info</span>
+                </button>
+                <div class="dispensation-count-pill d-inline-flex align-items-center gap-1" id="detailDispensationCount">
+                  <img src="../images/dispense_medicine.svg" alt="" class="ui-icon-sm ui-icon-teal" />
+                  <span>0 Total Dispensation Logs</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Inline Edit Patient Info Form (Only Patient Info is Editable) -->
+            <form id="editPatientInfoForm" class="d-none mt-3 pt-3 border-top">
+              <div class="row g-2">
+                <div class="col-md-4">
+                  <label class="form-label field-label">FIRST NAME <span class="text-danger">*</span></label>
+                  <input type="text" id="editFirstName" class="form-control custom-input" required />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label field-label">MIDDLE NAME</label>
+                  <input type="text" id="editMiddleName" class="form-control custom-input" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label field-label">LAST NAME <span class="text-danger">*</span></label>
+                  <input type="text" id="editLastName" class="form-control custom-input" required />
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label field-label">BIRTH DATE</label>
+                  <input type="date" id="editBirthDate" class="form-control custom-input" />
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label field-label">AGE <span class="text-danger">*</span></label>
+                  <input type="number" id="editAge" class="form-control custom-input" min="0" max="130" required />
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label field-label">GENDER / SEX <span class="text-danger">*</span></label>
+                  <select id="editGender" class="form-select custom-select custom-input" required>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label field-label">PUROK <span class="text-danger">*</span></label>
+                  <select id="editPurok" class="form-select custom-select custom-input purok-select" required></select>
+                </div>
+                <div class="col-md-12">
+                  <label class="form-label field-label">CONTACT NUMBER <span class="text-danger">*</span></label>
+                  <input type="text" id="editContact" class="form-control custom-input" required />
+                </div>
+              </div>
+              <div class="d-flex justify-content-end gap-2 mt-3">
+                <button type="button" id="cancelEditPatientInfoBtn" class="btn btn-light-cancel">Cancel</button>
+                <button type="submit" class="btn btn-teal-primary">Save Patient Info</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Dispensation History Ledger (Read-Only) -->
+          <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+            <div class="fw-bold small text-uppercase tracking-wide text-dark d-inline-flex align-items-center gap-1">
+              <img src="../images/medicine.svg" alt="" class="ui-icon-sm ui-icon-teal" />
+              <span>DISPENSATION HISTORY LEDGER</span>
+            </div>
+            <span class="small text-muted">Read-only ledger of recorded staff releases for this patient</span>
+          </div>
+
+          <div class="table-responsive border rounded-3">
+            <table class="table ledger-table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>BATCH NO.</th>
+                  <th>DATE &amp; TIME</th>
+                  <th>MEDICINE</th>
+                  <th>QTY</th>
+                  <th>EXPIRATION</th>
+                  <th>DISPENSED BY</th>
+                </tr>
+              </thead>
+              <tbody id="dispensationLedgerBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="modal-footer border-0 pt-2 d-flex justify-content-end gap-2">
+          <button type="button" id="archivePatientBtn" class="btn btn-archive-outline d-flex align-items-center gap-2">
+            <img src="../images/archive_btn.svg" alt="" class="ui-icon ui-icon-danger" />
+            <span>Archive Patient</span>
+          </button>
+          <button type="button" class="btn btn-teal-primary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. CHILD IMMUNIZATION RECORD POP-UP MODAL ==================== -->
+  <div class="modal fade bhcmis-modal" id="immunizationCardModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content modal-card">
+        <div class="modal-header border-0">
+          <div class="d-flex align-items-center justify-content-between gap-3 w-100 flex-wrap">
+            <div class="d-flex align-items-center gap-3">
+              <div class="modal-icon-box">
+                <img src="../images/immunization.svg" alt="" class="ui-icon ui-icon-white" />
+              </div>
+              <div>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <h5 class="modal-title fw-bold mb-0">Child Immunization Record</h5>
+                  <span class="id-pill" id="immModalPatientId">--</span>
+                  <span class="imm-program-badge">Magpabakuna para sa Healthy Pilipinas</span>
+                </div>
+                <p class="modal-subtitle mb-0" id="immModalSubtitle">View or edit child immunization details and vaccine dates.</p>
+              </div>
+            </div>
+
+            <button type="button" id="toggleEditImmCardBtn" class="btn btn-light-cancel d-inline-flex align-items-center gap-1">
+              <span>Edit</span>
+            </button>
+          </div>
+        </div>
+
+        <form id="immunizationCardForm">
+          <div class="modal-body">
+            <div class="imm-meta-grid">
+              <!-- Column 1 -->
+              <div class="d-flex flex-column gap-1">
+                <div class="imm-field-group">
+                  <label for="immChildName" class="imm-field-label">Child's name:</label>
+                  <input type="text" id="immChildName" class="imm-input imm-editable-field" disabled />
+                </div>
+                <div class="imm-field-group">
+                  <label for="immDob" class="imm-field-label">Date of birth:</label>
+                  <input type="date" id="immDob" class="imm-input imm-editable-field" disabled />
+                </div>
+                <div class="imm-field-group">
+                  <label for="immPob" class="imm-field-label">Place of birth:</label>
+                  <input type="text" id="immPob" class="imm-input imm-editable-field" disabled />
+                </div>
+                <div class="imm-field-group">
+                  <label for="immAddress" class="imm-field-label">Address:</label>
+                  <input type="text" id="immAddress" class="imm-input imm-editable-field" disabled />
+                </div>
+              </div>
+
+              <!-- Column 2 -->
+              <div class="d-flex flex-column gap-1">
+                <div class="imm-field-group">
+                  <label for="immMotherName" class="imm-field-label">Mother's name:</label>
+                  <input type="text" id="immMotherName" class="imm-input imm-editable-field" disabled />
+                </div>
+                <div class="imm-field-group">
+                  <label for="immFatherName" class="imm-field-label">Father's name:</label>
+                  <input type="text" id="immFatherName" class="imm-input imm-editable-field" disabled />
+                </div>
+                <div class="imm-field-group">
+                  <label for="immBirthHeight" class="imm-field-label">Birth height:</label>
+                  <input type="text" id="immBirthHeight" class="imm-input imm-editable-field" placeholder="e.g. 50 cm" disabled />
+                </div>
+                <div class="imm-field-group">
+                  <label for="immBirthWeight" class="imm-field-label">Birth weight:</label>
+                  <input type="text" id="immBirthWeight" class="imm-input imm-editable-field" placeholder="e.g. 3.2 kg" disabled />
+                </div>
+                <div class="imm-field-group">
+                  <span class="imm-field-label">Sex:</span>
+                  <div class="imm-sex-options">
+                    <label class="form-check-label d-inline-flex align-items-center gap-1 mb-0">
+                      <input type="radio" name="immSex" id="immSexMale" value="Male" class="form-check-input mt-0 imm-editable-field" disabled />
+                      <span>Male</span>
+                    </label>
+                    <label class="form-check-label d-inline-flex align-items-center gap-1 mb-0">
+                      <input type="radio" name="immSex" id="immSexFemale" value="Female" class="form-check-input mt-0 imm-editable-field" disabled />
+                      <span>Female</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Column 3 -->
+              <div class="d-flex flex-column gap-1">
+                <div class="imm-field-group">
+                  <label for="immHealthCenter" class="imm-field-label">Health Center:</label>
+                  <input type="text" id="immHealthCenter" class="imm-input imm-editable-field" disabled />
+                </div>
+                <div class="imm-field-group">
+                  <label for="immBarangay" class="imm-field-label">Barangay:</label>
+                  <input type="text" id="immBarangay" class="imm-input imm-editable-field" disabled />
+                </div>
+                <div class="imm-field-group">
+                  <label for="immFamilyNo" class="imm-field-label">Family no.:</label>
+                  <input type="text" id="immFamilyNo" class="imm-input imm-editable-field" disabled />
+                </div>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="imm-table">
+                <thead>
+                  <tr>
+                    <th class="col-bakuna">Bakuna</th>
+                    <th class="col-doses">Doses</th>
+                    <th class="col-dates">Petsa ng bakuna (MM/DD/YY)</th>
+                    <th class="col-remarks">Remarks</th>
+                  </tr>
+                </thead>
+                <tbody id="immunizationScheduleBody"></tbody>
+              </table>
+            </div>
+
+            <div class="imm-footer-note">
+              Sa column ng <strong>Petsa ng bakuna</strong>, isulat ang petsa ng pagbigay ng bakuna ayon sa kung pang-ilang dose ito. Sa column ng <strong>Remarks</strong>, isulat ang petsa ng pagbalik para sa susunod na dose, o anumang mahalagang impormasyon na maaaring makaapekto sa pagbabakuna ng bata.
+            </div>
+          </div>
+
+          <div class="modal-footer border-0 d-flex justify-content-end gap-2">
+            <button type="button" id="cancelEditImmCardBtn" class="btn btn-light-cancel d-none">Cancel Edit</button>
+            <button type="submit" id="saveImmCardBtn" class="btn btn-teal-primary d-inline-flex align-items-center gap-2 d-none">
+              <img src="../images/save.svg" alt="" class="ui-icon ui-icon-white" />
+              <span>Save Immunization Card</span>
+            </button>
+            <button type="button" class="btn btn-teal-primary" data-bs-dismiss="modal">Close</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Page Script -->
+  <script src="../js/patient_management.js"></script>
+</body>
+</html>
