@@ -511,6 +511,10 @@ body {
   cursor: pointer;
 }
 
+.pm-dropdown-item:last-child {
+  border-bottom: none;
+}
+
 .pm-dropdown-item:hover,
 .pm-dropdown-item.is-selected {
   background-color: #F0FDFA;
@@ -535,6 +539,10 @@ body {
   border-bottom: 1px solid #F1F5F9;
   color: #334155;
   white-space: nowrap;
+}
+
+.patient-table tbody tr:last-child td {
+  border-bottom: none;
 }
 
 .patient-table tbody tr.clickable-row {
@@ -1097,11 +1105,32 @@ body {
 }
 
 .main-content.is-page-entering .page-title,
-.main-content.is-page-entering .page-subtitle,
-.main-content.is-page-entering .page-header > .d-flex,
-.main-content.is-page-entering .kpi-card,
-.main-content.is-page-entering .table-card {
+.main-content.is-page-entering .page-subtitle {
   animation: crispFadeReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.main-content.is-page-entering .page-subtitle {
+  animation-delay: 0.1s;
+}
+
+.main-content.is-page-entering .page-header > .d-flex {
+  animation: crispFadeReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.08s backwards;
+}
+
+.main-content.is-page-entering .kpi-card {
+  animation: crispFadeReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.main-content.is-page-entering > .row > div:nth-child(1) .kpi-card {
+  animation-delay: 0.12s;
+}
+
+.main-content.is-page-entering > .row > div:nth-child(2) .kpi-card {
+  animation-delay: 0.18s;
+}
+
+.main-content.is-page-entering .table-card {
+  animation: crispFadeReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.24s backwards;
 }
 
 .main-content.is-page-leaving .page-title,
@@ -1113,15 +1142,273 @@ body {
   transition: opacity 0.14s ease-out;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .main-content.is-page-entering .page-title,
+  .main-content.is-page-entering .page-subtitle,
+  .main-content.is-page-entering .page-header > .d-flex,
+  .main-content.is-page-entering .kpi-card,
+  .main-content.is-page-entering .table-card {
+    opacity: 1;
+    clip-path: none;
+    transform: none;
+    animation: none;
+  }
+
+  .main-content.is-page-leaving .page-title,
+  .main-content.is-page-leaving .page-subtitle,
+  .main-content.is-page-leaving .page-header > .d-flex,
+  .main-content.is-page-leaving .kpi-card,
+  .main-content.is-page-leaving .table-card {
+    opacity: 1;
+    transition: none;
+  }
+}
+
+/* ==================== PRINT STYLES: FIT ENTIRE FORM ON 1 LANDSCAPE BOND PAPER ==================== */
+@page {
+  size: landscape;
+  margin: 5mm;
+}
+
 @media print {
-  .sidebar,
-  .page-header,
-  .table-card,
-  .hp-modal-topbar {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  .app-wrapper,
+  .modal-backdrop,
+  .hp-modal-shell::before,
+  .hp-modal-topbar,
+  #riskFormAlert,
+  #riskRecordModal {
     display: none !important;
   }
-  .hp-modal-body {
-    overflow: visible !important;
+
+  html,
+  body {
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
     padding: 0 !important;
+    background: #FFFFFF !important;
+    background-image: none !important;
+    overflow: visible !important;
+  }
+
+  #riskFormModal,
+  #riskFormModal.modal,
+  #riskFormModal.fade,
+  #riskFormModal.show {
+    display: block !important;
+    position: static !important;
+    inset: auto !important;
+    z-index: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  #riskFormModal .modal-dialog,
+  #riskFormModal .modal-content,
+  .hp-modal-shell,
+  .hp-modal-body,
+  #riskAssessmentForm {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: #FFFFFF !important;
+    overflow: visible !important;
+    transform: none !important;
+  }
+
+  .ra-form-paper {
+    display: grid !important;
+    grid-template-columns: 22% 26% 52% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    border: 1px solid #334155 !important;
+    font-size: 0.56rem !important;
+    line-height: 1.12 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .ra-cell-block {
+    padding: 0.16rem 0.28rem !important;
+  }
+
+  .ra-footer-cell {
+    padding: 0.2rem 0.3rem !important;
+  }
+
+  .ra-form-banner {
+    padding: 0.2rem 0.3rem !important;
+  }
+
+  .ra-form-title {
+    font-size: 0.72rem !important;
+    line-height: 1.12 !important;
+  }
+
+  .ra-form-subtitle {
+    font-size: 0.54rem !important;
+  }
+
+  .ra-q-header {
+    padding: 0.16rem 0.28rem !important;
+    font-size: 0.56rem !important;
+  }
+
+  .ra-q-subhead {
+    padding: 0.12rem 0.28rem !important;
+    gap: 0.45rem !important;
+    font-size: 0.54rem !important;
+  }
+
+  .ra-q-item {
+    padding: 0.11rem 0.28rem !important;
+    font-size: 0.51rem !important;
+    line-height: 1.08 !important;
+  }
+
+  .ra-q-yn {
+    margin-top: 1px !important;
+    gap: 0.4rem !important;
+  }
+
+  .ra-skip-note {
+    font-size: 0.48rem !important;
+  }
+
+  .ra-alert-banner {
+    padding: 0.12rem 0.28rem !important;
+    font-size: 0.5rem !important;
+    line-height: 1.08 !important;
+  }
+
+  .ra-sec-title {
+    font-size: 0.57rem !important;
+    margin-bottom: 0.08rem !important;
+  }
+
+  .ra-small-note,
+  .ra-fiber-row,
+  .ra-sym-row {
+    font-size: 0.5rem !important;
+    line-height: 1.08 !important;
+    margin-bottom: 0.06rem !important;
+  }
+
+  .ra-field-row {
+    padding: 0.06rem 0 !important;
+    gap: 0.22rem !important;
+    font-size: 0.54rem !important;
+  }
+
+  .ra-line-input {
+    font-size: 0.54rem !important;
+    line-height: 1.1 !important;
+    padding: 0 2px !important;
+  }
+
+  .ra-split-row {
+    margin: 0 -0.28rem !important;
+  }
+
+  .ra-split-cell {
+    padding: 0.1rem 0.26rem !important;
+    font-size: 0.53rem !important;
+  }
+
+  .ra-age-box {
+    width: 60px !important;
+  }
+
+  .ra-sex-box {
+    width: 72px !important;
+  }
+
+  .ra-chk,
+  .ra-sq-check {
+    font-size: 0.52rem !important;
+    gap: 2px !important;
+  }
+
+  .ra-chk input[type="checkbox"],
+  .ra-sq-check {
+    width: 9.5px !important;
+    height: 9.5px !important;
+  }
+
+  .ra-mini-table,
+  .ra-bp-table {
+    font-size: 0.51rem !important;
+    margin-top: 0.08rem !important;
+  }
+
+  .ra-mini-table th,
+  .ra-mini-table td,
+  .ra-bp-table th,
+  .ra-bp-table td {
+    padding: 0.06rem 0.16rem !important;
+    line-height: 1.08 !important;
+  }
+
+  .ra-bmi-grid {
+    grid-template-columns: 1fr 84px !important;
+    gap: 0.22rem !important;
+    margin-top: 0.08rem !important;
+  }
+
+  .ra-bmi-result-box {
+    padding: 0.1rem !important;
+  }
+
+  .ra-bmi-input {
+    font-size: 0.58rem !important;
+  }
+
+  .ra-bmi-ref,
+  .ra-formula-note {
+    font-size: 0.45rem !important;
+    line-height: 1.05 !important;
+  }
+
+  .ra-bp-input {
+    font-size: 0.52rem !important;
+  }
+
+  .ra-labs-col-left,
+  .ra-labs-col-right {
+    padding: 0.16rem 0.28rem !important;
+  }
+
+  .ra-lab-block {
+    padding-bottom: 0.1rem !important;
+    margin-bottom: 0.1rem !important;
+  }
+
+  .ra-mgmt-row {
+    padding: 0.14rem 0.28rem !important;
+    gap: 0.35rem !important;
+    font-size: 0.53rem !important;
   }
 }
