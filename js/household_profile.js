@@ -890,6 +890,57 @@ function applyFormData(data = {}) {
   }
 }
 
+function isFormReadOnly() {
+  const form = document.getElementById("householdProfileForm");
+  return Boolean(form && form.dataset.readonly === "true");
+}
+
+function preventReadOnlyMutation(e) {
+  if (!isFormReadOnly()) return;
+  if (e.target.matches('input[type="checkbox"], select, label')) {
+    e.preventDefault();
+  }
+}
+
+function setFormReadOnly(readOnly) {
+  const form = document.getElementById("householdProfileForm");
+  if (!form) return;
+
+  form.dataset.readonly = readOnly ? "true" : "false";
+
+  form.querySelectorAll(".hp-form-paper").forEach((paper) => {
+    paper.classList.toggle("is-readonly", Boolean(readOnly));
+  });
+
+  form.querySelectorAll("input, select, textarea").forEach((el) => {
+    if (el.type === "checkbox") {
+      el.disabled = false;
+    } else if (el.tagName === "SELECT") {
+      el.disabled = Boolean(readOnly);
+    } else {
+      el.readOnly = Boolean(readOnly);
+    }
+    el.tabIndex = readOnly ? -1 : 0;
+  });
+
+  const editBtn = document.getElementById("formModalEditBtn");
+  const resetBtn = document.getElementById("resetModalFormBtn");
+  const saveBtn = document.getElementById("saveProfileBtn");
+
+  if (editBtn) {
+    editBtn.classList.toggle("d-none", !readOnly);
+    editBtn.classList.toggle("d-inline-flex", Boolean(readOnly));
+  }
+  if (resetBtn) {
+    resetBtn.classList.toggle("d-none", Boolean(readOnly));
+    resetBtn.classList.toggle("d-inline-flex", !readOnly);
+  }
+  if (saveBtn) {
+    saveBtn.classList.toggle("d-none", Boolean(readOnly));
+    saveBtn.classList.toggle("d-inline-flex", !readOnly);
+  }
+}
+
 function prepareNewForm() {
   editingRecordId = null;
   const pill = document.getElementById("activeHouseholdPill");
@@ -897,6 +948,7 @@ function prepareNewForm() {
   if (pill) pill.textContent = "HH-NEW";
   if (badge) badge.textContent = "New Entry";
   applyFormData({});
+  setFormReadOnly(false);
 }
 
 function loadSavedProfiles() {
@@ -936,13 +988,22 @@ function deleteHouseholdRecord(recordId) {
   persistSavedProfiles();
 }
 
-function openFormForRecord(rec) {
+function openFormForRecord(rec, readOnly = false) {
   editingRecordId = rec.recordId;
   const pill = document.getElementById("activeHouseholdPill");
   const badge = document.getElementById("formModeBadge");
   if (pill) pill.textContent = rec.householdNumber || rec.recordId;
-  if (badge) badge.textContent = `Editing ${rec.recordId}`;
+  if (badge) badge.textContent = readOnly ? `Viewing ${rec.recordId}` : `Editing ${rec.recordId}`;
   applyFormData(rec.data);
+  setFormReadOnly(readOnly);
+
+  const editBtn = document.getElementById("formModalEditBtn");
+  if (editBtn) {
+    editBtn.onclick = () => {
+      openFormForRecord(rec, false);
+    };
+  }
+
   const modalEl = document.getElementById("householdFormModal");
   if (modalEl && window.bootstrap) {
     bootstrap.Modal.getOrCreateInstance(modalEl).show();
@@ -1002,10 +1063,10 @@ function openHouseholdRecordModal(recordId) {
 
   const recordModalEl = document.getElementById("householdRecordModal");
 
-  document.getElementById("recModalEditBtn").onclick = () => {
+  document.getElementById("recModalViewFormBtn").onclick = () => {
     const detailInst = bootstrap.Modal.getInstance(recordModalEl);
     if (detailInst) detailInst.hide();
-    openFormForRecord(rec);
+    openFormForRecord(rec, true);
   };
 
   document.getElementById("recModalDeleteBtn").onclick = () => {
@@ -1098,7 +1159,16 @@ document.getElementById("resetModalFormBtn")?.addEventListener("click", () => {
 
 document.getElementById("printFormBtn")?.addEventListener("click", () => window.print());
 
-document.getElementById("householdProfileForm")?.addEventListener("submit", (e) => {
+const householdFormEl = document.getElementById("householdProfileForm");
+householdFormEl?.addEventListener("click", preventReadOnlyMutation, true);
+householdFormEl?.addEventListener("change", preventReadOnlyMutation, true);
+householdFormEl?.addEventListener("keydown", (e) => {
+  if (isFormReadOnly() && e.target.matches('input[type="checkbox"]')) {
+    e.preventDefault();
+  }
+}, true);
+
+householdFormEl?.addEventListener("submit", (e) => {
   e.preventDefault();
   const data = collectFormData();
 
@@ -1135,12 +1205,21 @@ document.getElementById("householdProfileForm")?.addEventListener("submit", (e) 
   }
 
   persistSavedProfiles();
-  const formModalEl = document.getElementById("householdFormModal");
-  if (formModalEl && window.bootstrap) {
-    const inst = bootstrap.Modal.getInstance(formModalEl);
-    if (inst) inst.hide();
+  editingRecordId = recordId;
+
+  const pill = document.getElementById("activeHouseholdPill");
+  const badge = document.getElementById("formModeBadge");
+  if (pill) pill.textContent = recordPayload.householdNumber || recordId;
+  if (badge) badge.textContent = `Viewing ${recordId}`;
+
+  setFormReadOnly(true);
+
+  const editBtn = document.getElementById("formModalEditBtn");
+  if (editBtn) {
+    editBtn.onclick = () => {
+      openFormForRecord(recordPayload, false);
+    };
   }
-  prepareNewForm();
 });
 
 function syncClearBtn(input, btn) {

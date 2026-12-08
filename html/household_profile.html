@@ -206,6 +206,9 @@
               </button>
             </div>
 
+            <button type="button" id="formModalEditBtn" class="btn btn-teal-primary d-none align-items-center gap-1">
+              <span>Edit Form</span>
+            </button>
             <button type="button" id="printFormBtn" class="btn btn-light-cancel d-inline-flex align-items-center gap-1">
               <span>Print</span>
             </button>
@@ -213,11 +216,11 @@
               <img src="../images/x_search.svg" alt="" class="ui-icon-sm ui-icon-muted" />
               <span>Reset</span>
             </button>
-            <button type="submit" form="householdProfileForm" class="btn btn-teal-primary d-inline-flex align-items-center gap-2">
+            <button type="submit" id="saveProfileBtn" form="householdProfileForm" class="btn btn-teal-primary d-inline-flex align-items-center gap-2">
               <img src="../images/save.svg" alt="" class="ui-icon ui-icon-white" />
               <span>Save Profile</span>
             </button>
-            <button type="button" class="btn btn-light-cancel" data-bs-dismiss="modal">Close</button>
+            <button type="button" id="closeFormModalBtn" class="btn btn-light-cancel" data-bs-dismiss="modal">Close</button>
           </div>
         </div>
 
@@ -229,13 +232,9 @@
               <div class="hp-form-paper">
                 <div class="hp-p1-top-grid">
                   <div class="hp-p1-brand-banner">
-                    <div class="hp-emblem-circle">
-                      <img src="../images/BHCMIS_Logo.svg" alt="Health Emblem" />
-                    </div>
+                    <img src="../images/minglanilla_seal.png" alt="Municipality of Minglanilla Seal" class="hp-form-seal" />
                     <h3 class="hp-p1-main-title mb-0">Form 1. Household Profile Version 2</h3>
-                    <div class="hp-emblem-circle">
-                      <img src="../images/BHCMIS_Logo.svg" alt="Barangay Seal" />
-                    </div>
+                    <img src="../images/mho_seal.svg" alt="Municipal Health Office Seal" class="hp-form-seal" />
                   </div>
                   <div class="hp-p1-loc-box">
                     <div class="hp-inline-field border-bottom">
@@ -536,14 +535,13 @@
               <div class="hp-form-paper">
                 <div class="hp-p2-header-top">
                   <div class="hp-p2-republic">
-                    <div class="hp-emblem-circle">
-                      <img src="../images/BHCMIS_Logo.svg" alt="Republic Emblem" />
-                    </div>
+                    <img src="../images/minglanilla_seal.png" alt="Municipality of Minglanilla Seal" class="hp-form-seal" />
                     <div>
                       <div class="fw-bold">Republic of the Philippines</div>
                       <div class="fw-bold">Province of Cebu</div>
                       <div class="fw-bold">Municipality of Minglanilla</div>
                     </div>
+                    <img src="../images/mho_seal.svg" alt="Municipal Health Office Seal" class="hp-form-seal" />
                   </div>
 
                   <div class="hp-p2-sign-grid">
@@ -829,8 +827,8 @@
                 </div>
               </div>
               <div class="patient-summary-actions">
-                <button type="button" id="recModalEditBtn" class="btn btn-teal-primary d-inline-flex align-items-center gap-1">
-                  <span>Edit Form</span>
+                <button type="button" id="recModalViewFormBtn" class="btn btn-teal-primary d-inline-flex align-items-center gap-1">
+                  <span>View Form</span>
                 </button>
               </div>
             </div>
