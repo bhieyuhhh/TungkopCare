@@ -173,7 +173,6 @@ let transactions = [
     },
     staffName: "Maria Santos",
     staffFullName: "Maria Flores Santos",
-    staffId: "STF-00024",
     items: [
       { batchId: "BTH-00001", medicineName: "Amoxicillin", dosage: "500mg", unit: "Capsule", qty: 21, expiration: "2025-10-14" },
       { batchId: "BTH-00003", medicineName: "Paracetamol", dosage: "500mg", unit: "Tablet", qty: 15, expiration: "2026-05-22" }
@@ -188,7 +187,6 @@ let transactions = [
     partyCode: "BTH-00001",
     staffName: "Elena Rivera",
     staffFullName: "Elena Rivera",
-    staffId: "STF-00008",
     items: [
       { batchId: "BTH-00001", medicineName: "Amoxicillin", dosage: "500mg", unit: "Capsule", qty: 300, expiration: "2026-12-31" },
       { batchId: "BTH-00002", medicineName: "Paracetamol", dosage: "500mg", unit: "Tablet", qty: 200, expiration: "2026-08-31" },
@@ -211,7 +209,6 @@ let transactions = [
     },
     staffName: "Maria Santos",
     staffFullName: "Maria Flores Santos",
-    staffId: "STF-00024",
     items: [
       { batchId: "BTH-00002", medicineName: "Paracetamol", dosage: "500mg", unit: "Tablet", qty: 20, expiration: "2026-08-31" }
     ]
@@ -232,7 +229,6 @@ let transactions = [
     },
     staffName: "Carlos Garcia",
     staffFullName: "Carlos Garcia",
-    staffId: "STF-00045",
     items: [
       { batchId: "BTH-00001", medicineName: "Amoxicillin", dosage: "500mg", unit: "Capsule", qty: 14, expiration: "2025-10-14" }
     ]
@@ -253,7 +249,6 @@ let transactions = [
     },
     staffName: "Elena Rivera",
     staffFullName: "Elena Rivera",
-    staffId: "STF-00008",
     items: [
       { batchId: "BTH-00003", medicineName: "Cetirizine", dosage: "10mg", unit: "Tablet", qty: 10, expiration: "2027-01-31" }
     ]
@@ -267,7 +262,6 @@ let transactions = [
     partyCode: "BTH-00004",
     staffName: "Roberto Diaz",
     staffFullName: "Roberto Diaz",
-    staffId: "STF-00019",
     items: [
       { batchId: "BTH-00004", medicineName: "Paracetamol", dosage: "500mg", unit: "Tablet", qty: 500, expiration: "2026-11-30" }
     ]
@@ -288,7 +282,6 @@ let transactions = [
     },
     staffName: "Maria Santos",
     staffFullName: "Maria Flores Santos",
-    staffId: "STF-00024",
     items: [
       { batchId: "BTH-00002", medicineName: "Paracetamol", dosage: "500mg", unit: "Tablet", qty: 12, expiration: "2026-08-31" }
     ]
@@ -309,7 +302,6 @@ let transactions = [
     },
     staffName: "Carlos Garcia",
     staffFullName: "Carlos Garcia",
-    staffId: "STF-00045",
     items: [
       { batchId: "BTH-00001", medicineName: "Amoxicillin", dosage: "500mg", unit: "Capsule", qty: 21, expiration: "2025-10-14" }
     ]
@@ -323,7 +315,6 @@ let transactions = [
     partyCode: "BTH-00005",
     staffName: "Maria Santos",
     staffFullName: "Maria Flores Santos",
-    staffId: "STF-00024",
     items: [
       { batchId: "BTH-00005", medicineName: "Amoxicillin", dosage: "500mg", unit: "Capsule", qty: 400, expiration: "2027-03-15" }
     ]
@@ -344,7 +335,6 @@ let transactions = [
     },
     staffName: "Elena Rivera",
     staffFullName: "Elena Rivera",
-    staffId: "STF-00008",
     items: [
       { batchId: "BTH-00002", medicineName: "Paracetamol", dosage: "500mg", unit: "Tablet", qty: 10, expiration: "2026-08-31" }
     ]
@@ -365,7 +355,6 @@ let transactions = [
     },
     staffName: "Maria Santos",
     staffFullName: "Maria Flores Santos",
-    staffId: "STF-00024",
     items: [
       { batchId: "BTH-00003", medicineName: "Cetirizine", dosage: "10mg", unit: "Tablet", qty: 15, expiration: "2027-01-31" }
     ]
@@ -379,7 +368,6 @@ let transactions = [
     partyCode: "BTH-00006",
     staffName: "Roberto Diaz",
     staffFullName: "Roberto Diaz",
-    staffId: "STF-00019",
     items: [
       { batchId: "BTH-00006", medicineName: "Paracetamol", dosage: "250mg/5ml", unit: "Bottle", qty: 120, expiration: "2027-01-31" }
     ]
@@ -400,7 +388,6 @@ let transactions = [
     },
     staffName: "Carlos Garcia",
     staffFullName: "Carlos Garcia",
-    staffId: "STF-00045",
     items: [
       { batchId: "BTH-00006", medicineName: "Paracetamol", dosage: "250mg/5ml", unit: "Bottle", qty: 1, expiration: "2027-01-31" }
     ]
@@ -421,7 +408,6 @@ let transactions = [
     },
     staffName: "Maria Santos",
     staffFullName: "Maria Flores Santos",
-    staffId: "STF-00024",
     items: [
       { batchId: "BTH-00001", medicineName: "Amoxicillin", dosage: "500mg", unit: "Capsule", qty: 21, expiration: "2025-10-14" }
     ]
@@ -435,7 +421,6 @@ let transactions = [
     partyCode: "BTH-00003",
     staffName: "Elena Rivera",
     staffFullName: "Elena Rivera",
-    staffId: "STF-00008",
     items: [
       { batchId: "BTH-00003", medicineName: "Cetirizine", dosage: "10mg", unit: "Tablet", qty: 300, expiration: "2027-01-31" }
     ]
@@ -456,7 +441,6 @@ let transactions = [
     },
     staffName: "Carlos Garcia",
     staffFullName: "Carlos Garcia",
-    staffId: "STF-00045",
     items: [
       { batchId: "BTH-00002", medicineName: "Paracetamol", dosage: "500mg", unit: "Tablet", qty: 20, expiration: "2026-08-31" }
     ]
@@ -545,8 +529,7 @@ function renderTransactions() {
       t.partyName.toLowerCase().includes(query) ||
       t.partyCode.toLowerCase().includes(query) ||
       t.staffName.toLowerCase().includes(query) ||
-      t.staffFullName.toLowerCase().includes(query) ||
-      t.staffId.toLowerCase().includes(query) ||
+      (t.staffFullName && t.staffFullName.toLowerCase().includes(query)) ||
       t.type.toLowerCase().includes(query);
 
     const matchesType = !selectedType || t.type === selectedType;
@@ -583,7 +566,6 @@ function renderTransactions() {
       </td>
       <td>
         <div class="fw-semibold text-dark">${t.staffName}</div>
-        <div class="party-sub">${t.staffId}</div>
       </td>
       <td>
         <div class="fw-semibold text-dark">${t.date}</div>
@@ -634,10 +616,7 @@ function openTransactionDetailsModal(txnId) {
             <img src="../images/staff.svg" alt="" class="ui-icon-sm ui-icon-teal" />
             <span>RECEIVING STAFF</span>
           </div>
-          <div class="d-flex align-items-center gap-2 mb-1">
-            <span class="fw-bold text-dark">${txn.staffFullName || txn.staffName}</span>
-            <span class="small text-muted">${txn.staffId}</span>
-          </div>
+          <div class="fw-bold text-dark mb-1">${txn.staffFullName || txn.staffName}</div>
           <div class="small text-muted">Date Received: ${txn.date} ${txn.time}</div>
         </div>
       </div>
@@ -673,8 +652,7 @@ function openTransactionDetailsModal(txnId) {
             <img src="../images/staff.svg" alt="" class="ui-icon-sm ui-icon-teal" />
             <span>ATTENDING STAFF</span>
           </div>
-          <div class="fw-bold text-dark">${txn.staffFullName || txn.staffName}</div>
-          <div class="small text-muted mb-2">${txn.staffId}</div>
+          <div class="fw-bold text-dark mb-2">${txn.staffFullName || txn.staffName}</div>
           <div class="small text-muted">Timestamp:</div>
           <div class="small fw-semibold text-dark">${txn.date} ${txn.time}</div>
         </div>
@@ -806,6 +784,7 @@ function renderStockFormulations() {
 document.getElementById("openRecordStockBtn").addEventListener("click", () => {
   document.getElementById("stockNextTxnBadge").textContent = getNextTxnId();
   document.getElementById("stockDateReceived").value = "2024-10-24";
+  document.getElementById("stockReceivedByInput").value = "";
   renderDraftStockItems();
   bootstrap.Modal.getOrCreateInstance(document.getElementById("recordStockModal")).show();
 });
@@ -866,7 +845,12 @@ document.getElementById("recordStockForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const supplier = document.getElementById("stockSupplierInput").value;
   const dateRec = document.getElementById("stockDateReceived").value;
-  if (!supplier || !dateRec || draftStockItems.length === 0) return;
+  const receivedByInput = document.getElementById("stockReceivedByInput");
+  const receivedBy = receivedByInput.value.trim();
+  if (!supplier || !dateRec || !receivedBy || draftStockItems.length === 0) {
+    if (!receivedBy) receivedByInput.focus();
+    return;
+  }
 
   txnCounter += 1;
   const newId = `TXN-${String(txnCounter).padStart(5, "0")}`;
@@ -878,9 +862,8 @@ document.getElementById("recordStockForm").addEventListener("submit", (e) => {
     time: formatNowTime(),
     partyName: supplier,
     partyCode: draftStockItems[0].batchId,
-    staffName: "Maria Santos",
-    staffFullName: "Maria Flores Santos",
-    staffId: "STF-00024",
+    staffName: receivedBy,
+    staffFullName: receivedBy,
     items: draftStockItems.map((d) => ({
       batchId: d.batchId,
       medicineName: d.medicineName,
@@ -1088,6 +1071,7 @@ function renderDispenseStockOptions() {
 document.getElementById("openDispenseBtn").addEventListener("click", () => {
   document.getElementById("dispenseNextTxnBadge").textContent = getNextTxnId();
   document.getElementById("dispenseDateInput").value = "2024-10-24";
+  document.getElementById("dispenseByInput").value = "";
   initDispensePatientDefault();
   renderDraftDispenseItems();
   bootstrap.Modal.getOrCreateInstance(document.getElementById("recordDispenseModal")).show();
@@ -1147,8 +1131,11 @@ document.getElementById("recordDispenseForm").addEventListener("submit", (e) => 
   e.preventDefault();
   const patientId = dispensePatientSelect.value;
   const dateDisp = document.getElementById("dispenseDateInput").value;
-  if (!patientId || !dateDisp || draftDispenseItems.length === 0) {
+  const dispensedByInput = document.getElementById("dispenseByInput");
+  const dispensedBy = dispensedByInput.value.trim();
+  if (!patientId || !dateDisp || !dispensedBy || draftDispenseItems.length === 0) {
     if (!patientId) dispensePatientSearchInput.focus();
+    else if (!dispensedBy) dispensedByInput.focus();
     return;
   }
 
@@ -1171,9 +1158,8 @@ document.getElementById("recordDispenseForm").addEventListener("submit", (e) => 
     partyName: patientObj.name,
     partyCode: patientObj.id,
     patientInfo: { ...patientObj },
-    staffName: "Maria Santos",
-    staffFullName: "Maria Flores Santos",
-    staffId: "STF-00024",
+    staffName: dispensedBy,
+    staffFullName: dispensedBy,
     items: draftDispenseItems.map((d) => ({
       batchId: d.batchId,
       medicineName: d.medicineName,

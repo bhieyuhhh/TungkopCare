@@ -148,7 +148,7 @@
               <tr>
                 <th>TRANSACTION ID</th>
                 <th>PATIENT / SUPPLIER DETAILS</th>
-                <th>STAFF ID &amp; NAME</th>
+                <th>ATTENDING PERSONNEL</th>
                 <th>DATE &amp; TIME</th>
                 <th>TRANSACTION TYPE</th>
               </tr>
@@ -259,12 +259,8 @@
                 <input type="date" id="stockDateReceived" class="form-control custom-input" required />
               </div>
               <div class="col-md-4">
-                <label class="form-label field-label">Receiving Staff</label>
-                <div class="staff-readonly-box d-flex align-items-center flex-nowrap gap-2">
-                  <span class="mini-avatar">MS</span>
-                  <span class="fw-semibold text-dark text-truncate">Maria Flores Santos</span>
-                  <span class="small text-muted text-nowrap flex-shrink-0">(STF-00024)</span>
-                </div>
+                <label for="stockReceivedByInput" class="form-label field-label">RECEIVED BY <span class="text-danger">*</span></label>
+                <input type="text" id="stockReceivedByInput" class="form-control custom-input" placeholder="Enter personnel name" required />
               </div>
             </div>
 
@@ -405,12 +401,8 @@
                 <input type="date" id="dispenseDateInput" class="form-control custom-input" required />
               </div>
               <div class="col-md-4">
-                <label class="form-label field-label">Dispensing Staff</label>
-                <div class="staff-readonly-box d-flex align-items-center flex-nowrap gap-2">
-                  <span class="mini-avatar">MS</span>
-                  <span class="fw-semibold text-dark text-truncate">Maria Flores Santos</span>
-                  <span class="small text-muted text-nowrap flex-shrink-0">(STF-00024)</span>
-                </div>
+                <label for="dispenseByInput" class="form-label field-label">DISPENSED BY <span class="text-danger">*</span></label>
+                <input type="text" id="dispenseByInput" class="form-control custom-input" placeholder="Enter personnel name" required />
               </div>
             </div>
 
