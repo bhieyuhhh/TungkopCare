@@ -194,6 +194,7 @@ function createBlankMemberRows(count) {
     age: "",
     height: "",
     weight: "",
+    bmi: "",
     birthday: "",
     birthplace: "",
     classQ1: "",
@@ -223,6 +224,9 @@ function createBlankP2Rows(count) {
     hypertension: "",
     diabetes: "",
     tbDots: "",
+    smoker: "",
+    alcoholic: "",
+    exercise: "",
     remarks: ""
   }));
 }
@@ -287,6 +291,7 @@ const DUMMY_HOUSEHOLD_PROFILES = [
           age: "42",
           height: "168",
           weight: "67",
+          bmi: "23.7",
           birthday: "05-12-84",
           birthplace: "Cebu City, Cebu",
           classQ1: "AB",
@@ -307,6 +312,7 @@ const DUMMY_HOUSEHOLD_PROFILES = [
           age: "39",
           height: "157",
           weight: "55",
+          bmi: "22.3",
           birthday: "09-03-87",
           birthplace: "Minglanilla, Cebu",
           classQ1: "WRA",
@@ -327,6 +333,7 @@ const DUMMY_HOUSEHOLD_PROFILES = [
           age: "11",
           height: "143",
           weight: "34",
+          bmi: "16.6",
           birthday: "02-19-15",
           birthplace: "Cebu City, Cebu",
           classQ1: "A",
@@ -357,6 +364,9 @@ const DUMMY_HOUSEHOLD_PROFILES = [
           hypertension: "N",
           diabetes: "N",
           tbDots: "N",
+          smoker: "N",
+          alcoholic: "N",
+          exercise: "Y",
           remarks: "No comorbidities"
         };
         rows[1] = {
@@ -372,6 +382,9 @@ const DUMMY_HOUSEHOLD_PROFILES = [
           hypertension: "N",
           diabetes: "N",
           tbDots: "N",
+          smoker: "N",
+          alcoholic: "N",
+          exercise: "Y",
           remarks: "On oral pills"
         };
         rows[2] = {
@@ -387,6 +400,9 @@ const DUMMY_HOUSEHOLD_PROFILES = [
           hypertension: "N",
           diabetes: "N",
           tbDots: "N",
+          smoker: "N",
+          alcoholic: "N",
+          exercise: "Y",
           remarks: "School-aged"
         };
         return rows;
@@ -453,6 +469,7 @@ const DUMMY_HOUSEHOLD_PROFILES = [
           age: "54",
           height: "155",
           weight: "58",
+          bmi: "24.1",
           birthday: "08-21-72",
           birthplace: "Talisay, Cebu",
           classQ1: "AB",
@@ -473,6 +490,7 @@ const DUMMY_HOUSEHOLD_PROFILES = [
           age: "24",
           height: "171",
           weight: "64",
+          bmi: "21.9",
           birthday: "03-15-02",
           birthplace: "Cebu City, Cebu",
           classQ1: "AB",
@@ -503,6 +521,9 @@ const DUMMY_HOUSEHOLD_PROFILES = [
           hypertension: "Y",
           diabetes: "N",
           tbDots: "N",
+          smoker: "N",
+          alcoholic: "N",
+          exercise: "N",
           remarks: "BP monitored"
         };
         rows[1] = {
@@ -518,6 +539,9 @@ const DUMMY_HOUSEHOLD_PROFILES = [
           hypertension: "N",
           diabetes: "N",
           tbDots: "N",
+          smoker: "N",
+          alcoholic: "N",
+          exercise: "Y",
           remarks: "Active"
         };
         return rows;
@@ -548,6 +572,7 @@ function populatePurokSelects() {
 }
 
 function syncSelectDropdowns(select) {
+  if (!select) return;
   const wrapper = select.closest(".pm-dropdown-wrap");
   if (!wrapper) return;
   const trigger = wrapper.querySelector(".pm-dropdown-trigger");
@@ -629,6 +654,7 @@ document.addEventListener("click", () => {
 function buildMemberRows() {
   const p1Body = document.getElementById("p1MembersBody");
   const p2Body = document.getElementById("p2MembersBody");
+  if (!p1Body || !p2Body) return;
   p1Body.innerHTML = "";
   p2Body.innerHTML = "";
 
@@ -650,6 +676,7 @@ function buildMemberRows() {
           <input type="text" data-p1-row="${idx}" data-field="age" aria-label="Row ${i} Age" />
           <input type="text" data-p1-row="${idx}" data-field="height" aria-label="Row ${i} Height" />
           <input type="text" data-p1-row="${idx}" data-field="weight" aria-label="Row ${i} Weight" />
+          <input type="text" data-p1-row="${idx}" data-field="bmi" aria-label="Row ${i} BMI" />
         </div>
       </td>
       <td><input type="text" class="hp-grid-input centered" data-p1-row="${idx}" data-field="birthday" placeholder="mm-dd-yy" /></td>
@@ -694,6 +721,9 @@ function buildMemberRows() {
       <td><input type="text" class="hp-grid-input centered" data-p2-row="${idx}" data-field="hypertension" /></td>
       <td><input type="text" class="hp-grid-input centered" data-p2-row="${idx}" data-field="diabetes" /></td>
       <td><input type="text" class="hp-grid-input centered" data-p2-row="${idx}" data-field="tbDots" /></td>
+      <td><input type="text" class="hp-grid-input centered" data-p2-row="${idx}" data-field="smoker" /></td>
+      <td><input type="text" class="hp-grid-input centered" data-p2-row="${idx}" data-field="alcoholic" /></td>
+      <td><input type="text" class="hp-grid-input centered" data-p2-row="${idx}" data-field="exercise" /></td>
       <td><input type="text" class="hp-grid-input" data-p2-row="${idx}" data-field="remarks" /></td>
     `;
     p2Body.appendChild(tr2);
@@ -736,6 +766,11 @@ function syncMemberNamesBetweenSheets() {
   });
 }
 
+function getFieldValue(id) {
+  const el = document.getElementById(id);
+  return el ? el.value : "";
+}
+
 function collectFormData() {
   const digits = {};
   document.querySelectorAll(".hp-digit-box").forEach((box) => {
@@ -772,35 +807,35 @@ function collectFormData() {
   }
 
   return {
-    p1Barangay: document.getElementById("p1Barangay").value,
-    p1PurokSitio: document.getElementById("p1PurokSitio").value,
-    respFirstName: document.getElementById("respFirstName").value,
-    respMiddleName: document.getElementById("respMiddleName").value,
-    respLastName: document.getElementById("respLastName").value,
-    householdNumber: document.getElementById("householdNumber").value,
-    familyMonthlyIncome: document.getElementById("familyMonthlyIncome").value,
-    philhealthIdNo: document.getElementById("philhealthIdNo").value,
-    philhealthCategory: document.getElementById("philhealthCategory").value,
-    p2InterviewBy: document.getElementById("p2InterviewBy").value,
-    p2ReviewedBy: document.getElementById("p2ReviewedBy").value,
-    p2EncodedBy: document.getElementById("p2EncodedBy").value,
-    p2DateEncoded: document.getElementById("p2DateEncoded").value,
-    p2SitioPurok: document.getElementById("p2SitioPurok").value,
-    p2Barangay: document.getElementById("p2Barangay").value,
-    p2HouseholdNumber: document.getElementById("p2HouseholdNumber").value,
-    p2RenterMonths: document.getElementById("p2RenterMonths").value,
-    p2IpTribe: document.getElementById("p2IpTribe").value,
-    p2RespLastName: document.getElementById("p2RespLastName").value,
-    p2RespFirstName: document.getElementById("p2RespFirstName").value,
-    p2RespMiddleName: document.getElementById("p2RespMiddleName").value,
-    p2RespRelHead: document.getElementById("p2RespRelHead").value,
-    p2VisitQ1: document.getElementById("p2VisitQ1").value,
-    p2VisitQ2: document.getElementById("p2VisitQ2").value,
-    p2VisitQ3: document.getElementById("p2VisitQ3").value,
-    p2VisitQ4: document.getElementById("p2VisitQ4").value,
-    p2WaterSource: document.getElementById("p2WaterSource").value,
-    p2ToiletType: document.getElementById("p2ToiletType").value,
-    p2WasteSeg: document.getElementById("p2WasteSeg").value,
+    p1Barangay: getFieldValue("p1Barangay"),
+    p1PurokSitio: getFieldValue("p1PurokSitio"),
+    respFirstName: getFieldValue("respFirstName"),
+    respMiddleName: getFieldValue("respMiddleName"),
+    respLastName: getFieldValue("respLastName"),
+    householdNumber: getFieldValue("householdNumber"),
+    familyMonthlyIncome: getFieldValue("familyMonthlyIncome"),
+    philhealthIdNo: getFieldValue("philhealthIdNo"),
+    philhealthCategory: getFieldValue("philhealthCategory"),
+    p2InterviewBy: getFieldValue("p2InterviewBy"),
+    p2ReviewedBy: getFieldValue("p2ReviewedBy"),
+    p2EncodedBy: getFieldValue("p2EncodedBy"),
+    p2DateEncoded: getFieldValue("p2DateEncoded"),
+    p2SitioPurok: getFieldValue("p2SitioPurok"),
+    p2Barangay: getFieldValue("p2Barangay"),
+    p2HouseholdNumber: getFieldValue("p2HouseholdNumber"),
+    p2RenterMonths: getFieldValue("p2RenterMonths"),
+    p2IpTribe: getFieldValue("p2IpTribe"),
+    p2RespLastName: getFieldValue("p2RespLastName"),
+    p2RespFirstName: getFieldValue("p2RespFirstName"),
+    p2RespMiddleName: getFieldValue("p2RespMiddleName"),
+    p2RespRelHead: getFieldValue("p2RespRelHead"),
+    p2VisitQ1: getFieldValue("p2VisitQ1"),
+    p2VisitQ2: getFieldValue("p2VisitQ2"),
+    p2VisitQ3: getFieldValue("p2VisitQ3"),
+    p2VisitQ4: getFieldValue("p2VisitQ4"),
+    p2WaterSource: getFieldValue("p2WaterSource"),
+    p2ToiletType: getFieldValue("p2ToiletType"),
+    p2WasteSeg: getFieldValue("p2WasteSeg"),
     digits,
     quarterChecks,
     checkboxes,
@@ -809,7 +844,7 @@ function collectFormData() {
   };
 }
 
-function applyFormData(data) {
+function applyFormData(data = {}) {
   const textFields = [
     "p1Barangay", "p1PurokSitio", "respFirstName", "respMiddleName", "respLastName",
     "householdNumber", "familyMonthlyIncome", "philhealthIdNo", "philhealthCategory",
@@ -838,25 +873,29 @@ function applyFormData(data) {
     chk.checked = Boolean(data.checkboxes && data.checkboxes[key]);
   });
 
-  (data.p1Rows || []).forEach((rowObj, r) => {
-    Object.entries(rowObj).forEach(([field, val]) => {
-      const inp = document.querySelector(`[data-p1-row="${r}"][data-field="${field}"]`);
-      if (inp) inp.value = val || "";
+  const p1Rows = Array.isArray(data.p1Rows) && data.p1Rows.length ? data.p1Rows : createBlankMemberRows(MEMBER_ROW_COUNT);
+  for (let r = 0; r < MEMBER_ROW_COUNT; r++) {
+    const rowObj = p1Rows[r] || {};
+    document.querySelectorAll(`[data-p1-row="${r}"]`).forEach((inp) => {
+      inp.value = rowObj[inp.dataset.field] || "";
     });
-  });
+  }
 
-  (data.p2Rows || []).forEach((rowObj, r) => {
-    Object.entries(rowObj).forEach(([field, val]) => {
-      const inp = document.querySelector(`[data-p2-row="${r}"][data-field="${field}"]`);
-      if (inp) inp.value = val || "";
+  const p2Rows = Array.isArray(data.p2Rows) && data.p2Rows.length ? data.p2Rows : createBlankP2Rows(MEMBER_ROW_COUNT);
+  for (let r = 0; r < MEMBER_ROW_COUNT; r++) {
+    const rowObj = p2Rows[r] || {};
+    document.querySelectorAll(`[data-p2-row="${r}"]`).forEach((inp) => {
+      inp.value = rowObj[inp.dataset.field] || "";
     });
-  });
+  }
 }
 
 function prepareNewForm() {
   editingRecordId = null;
-  document.getElementById("activeHouseholdPill").textContent = "HH-NEW";
-  document.getElementById("formModeBadge").textContent = "New Entry";
+  const pill = document.getElementById("activeHouseholdPill");
+  const badge = document.getElementById("formModeBadge");
+  if (pill) pill.textContent = "HH-NEW";
+  if (badge) badge.textContent = "New Entry";
   applyFormData({});
 }
 
@@ -877,7 +916,9 @@ function loadSavedProfiles() {
 }
 
 function persistSavedProfiles() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(savedProfiles));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(savedProfiles));
+  } catch (_) {}
   renderSavedProfilesTable();
 }
 
@@ -897,10 +938,15 @@ function deleteHouseholdRecord(recordId) {
 
 function openFormForRecord(rec) {
   editingRecordId = rec.recordId;
-  document.getElementById("activeHouseholdPill").textContent = rec.householdNumber || rec.recordId;
-  document.getElementById("formModeBadge").textContent = `Editing ${rec.recordId}`;
+  const pill = document.getElementById("activeHouseholdPill");
+  const badge = document.getElementById("formModeBadge");
+  if (pill) pill.textContent = rec.householdNumber || rec.recordId;
+  if (badge) badge.textContent = `Editing ${rec.recordId}`;
   applyFormData(rec.data);
-  bootstrap.Modal.getOrCreateInstance(document.getElementById("householdFormModal")).show();
+  const modalEl = document.getElementById("householdFormModal");
+  if (modalEl && window.bootstrap) {
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+  }
 }
 
 function openHouseholdRecordModal(recordId) {
@@ -936,11 +982,9 @@ function openHouseholdRecordModal(recordId) {
 
     const ahtwt = [r1.age, r1.height, r1.weight].map((v) => v || "-").join(" / ");
     const memberTr = document.createElement("tr");
-    memberTr.className = "member-clickable-row";
-    memberTr.title = `Open ${name} in Patient Management`;
     memberTr.innerHTML = `
       <td class="fw-bold">${i + 1}</td>
-      <td class="patient-firstname">${name} <span class="text-teal small ms-1">&rarr;</span></td>
+      <td class="patient-firstname">${name}</td>
       <td>${r1.relationship || "--"}</td>
       <td>${r1.sex || "--"}</td>
       <td>${ahtwt}</td>
@@ -949,27 +993,6 @@ function openHouseholdRecordModal(recordId) {
       <td>${r1.remarks || r2.remarks || "--"}</td>
     `;
 
-    memberTr.addEventListener("click", () => {
-      localStorage.setItem("tungkopcare_selected_household_member", JSON.stringify({
-        memberName: name,
-        relationship: r1.relationship || "",
-        sex: r1.sex || "",
-        age: r1.age || "",
-        height: r1.height || "",
-        weight: r1.weight || "",
-        birthday: r1.birthday || "",
-        birthplace: r1.birthplace || "",
-        philhealthId: r2.philhealthId || "",
-        membershipType: r2.membershipType || "",
-        barangay: rec.barangay || "",
-        purok: rec.purok || "",
-        householdNumber: rec.householdNumber || "",
-        recordId: rec.recordId
-      }));
-
-      window.location.href = `patient_management.html?member=${encodeURIComponent(name)}`;
-    });
-
     membersBody.appendChild(memberTr);
   }
 
@@ -977,19 +1000,23 @@ function openHouseholdRecordModal(recordId) {
     membersBody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-muted">No household member rows entered in this record.</td></tr>`;
   }
 
+  const recordModalEl = document.getElementById("householdRecordModal");
+
   document.getElementById("recModalEditBtn").onclick = () => {
-    const detailInst = bootstrap.Modal.getInstance(document.getElementById("householdRecordModal"));
+    const detailInst = bootstrap.Modal.getInstance(recordModalEl);
     if (detailInst) detailInst.hide();
     openFormForRecord(rec);
   };
 
   document.getElementById("recModalDeleteBtn").onclick = () => {
-    const detailInst = bootstrap.Modal.getInstance(document.getElementById("householdRecordModal"));
+    const detailInst = bootstrap.Modal.getInstance(recordModalEl);
     if (detailInst) detailInst.hide();
     deleteHouseholdRecord(rec.recordId);
   };
 
-  bootstrap.Modal.getOrCreateInstance(document.getElementById("householdRecordModal")).show();
+  if (recordModalEl && window.bootstrap) {
+    bootstrap.Modal.getOrCreateInstance(recordModalEl).show();
+  }
 }
 
 function updateHouseholdSummaryCards() {
@@ -1007,14 +1034,16 @@ function renderSavedProfilesTable() {
   updateHouseholdSummaryCards();
 
   const tbody = document.getElementById("savedProfilesTableBody");
-  const q = searchInput.value.toLowerCase().trim();
-  const purok = purokFilter.value;
+  if (!tbody) return;
+
+  const q = (searchInput ? searchInput.value : "").toLowerCase().trim();
+  const purok = purokFilter ? purokFilter.value : "";
 
   const filtered = savedProfiles.filter((rec) => {
     const fullAddress = [rec.purok, rec.barangay].filter(Boolean).join(", ");
     const matchesText =
       !q ||
-      rec.recordId.toLowerCase().includes(q) ||
+      (rec.recordId || "").toLowerCase().includes(q) ||
       (rec.householdNumber || "").toLowerCase().includes(q) ||
       (rec.respondentName || "").toLowerCase().includes(q) ||
       fullAddress.toLowerCase().includes(q);
@@ -1022,8 +1051,10 @@ function renderSavedProfilesTable() {
     return matchesText && matchesPurok;
   });
 
-  document.getElementById("savedCountBadge").textContent =
-    `${filtered.length} ${filtered.length === 1 ? "Saved Profile" : "Saved Profiles"}`;
+  const countBadge = document.getElementById("savedCountBadge");
+  if (countBadge) {
+    countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? "Saved Profile" : "Saved Profiles"}`;
+  }
 
   tbody.innerHTML = "";
   if (filtered.length === 0) {
@@ -1057,17 +1088,17 @@ function renderSavedProfilesTable() {
   });
 }
 
-document.getElementById("openHouseholdFormBtn").addEventListener("click", () => {
+document.getElementById("openHouseholdFormBtn")?.addEventListener("click", () => {
   prepareNewForm();
 });
 
-document.getElementById("resetModalFormBtn").addEventListener("click", () => {
+document.getElementById("resetModalFormBtn")?.addEventListener("click", () => {
   prepareNewForm();
 });
 
-document.getElementById("printFormBtn").addEventListener("click", () => window.print());
+document.getElementById("printFormBtn")?.addEventListener("click", () => window.print());
 
-document.getElementById("householdProfileForm").addEventListener("submit", (e) => {
+document.getElementById("householdProfileForm")?.addEventListener("submit", (e) => {
   e.preventDefault();
   const data = collectFormData();
 
@@ -1104,27 +1135,33 @@ document.getElementById("householdProfileForm").addEventListener("submit", (e) =
   }
 
   persistSavedProfiles();
-  bootstrap.Modal.getInstance(document.getElementById("householdFormModal")).hide();
+  const formModalEl = document.getElementById("householdFormModal");
+  if (formModalEl && window.bootstrap) {
+    const inst = bootstrap.Modal.getInstance(formModalEl);
+    if (inst) inst.hide();
+  }
   prepareNewForm();
 });
 
 function syncClearBtn(input, btn) {
+  if (!input || !btn) return;
   btn.classList.toggle("d-none", input.value.trim().length === 0);
 }
 
-clearSearchBtn.addEventListener("click", () => {
+clearSearchBtn?.addEventListener("click", () => {
+  if (!searchInput) return;
   searchInput.value = "";
   syncClearBtn(searchInput, clearSearchBtn);
   searchInput.focus();
   renderSavedProfilesTable();
 });
 
-searchInput.addEventListener("input", () => {
+searchInput?.addEventListener("input", () => {
   syncClearBtn(searchInput, clearSearchBtn);
   renderSavedProfilesTable();
 });
 
-purokFilter.addEventListener("change", () => {
+purokFilter?.addEventListener("change", () => {
   renderSavedProfilesTable();
 });
 

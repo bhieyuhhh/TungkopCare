@@ -227,7 +227,6 @@
             <!-- ==================== PAGE 1 OF 2: FORM 1. HOUSEHOLD PROFILE VERSION 2 ==================== -->
             <div id="sheet1" class="hp-sheet-panel active">
               <div class="hp-form-paper">
-                <!-- Top Header Banner -->
                 <div class="hp-p1-top-grid">
                   <div class="hp-p1-brand-banner">
                     <div class="hp-emblem-circle">
@@ -252,7 +251,6 @@
                   </div>
                 </div>
 
-                <!-- Quarters 1a - 1d -->
                 <div class="hp-p1-quarters-grid">
                   <div class="hp-quarter-cell">
                     <div class="hp-cell-label">1a. First Quarter: Date of Visit</div>
@@ -372,7 +370,6 @@
                   </div>
                 </div>
 
-                <!-- Item 2: Name of Respondent & Household Number -->
                 <div class="hp-p1-respondent-row">
                   <div class="hp-p1-resp-main">
                     <div class="hp-cell-label mb-1">2. Name of Respondent:</div>
@@ -394,7 +391,6 @@
                   </div>
                 </div>
 
-                <!-- Sub-labels: FIRST NAME | MIDDLE NAME | SURNAME/APELYIDO | Family Monthly Income -->
                 <div class="hp-p1-name-subbar">
                   <div class="hp-subbar-col">FIRST NAME</div>
                   <div class="hp-subbar-col">MIDDLE NAME</div>
@@ -405,7 +401,6 @@
                   </div>
                 </div>
 
-                <!-- Items 3, 4, 5 -->
                 <div class="hp-p1-meta-row">
                   <div class="hp-meta-col-3">
                     <div class="hp-cell-label mb-1">3. NHTS Household:</div>
@@ -453,7 +448,6 @@
                   </div>
                 </div>
 
-                <!-- Main Member Table (Columns 6 to 18) -->
                 <div class="table-responsive hp-grid-scroll">
                   <table class="hp-matrix-table" id="p1MembersTable">
                     <thead>
@@ -471,11 +465,12 @@
                           <div class="hp-th-title">8. Sex</div>
                         </th>
                         <th class="col-9-age">
-                          <div class="hp-th-title">9. Age (A), Height (Ht), in cm, Weight (Wt) in kg</div>
+                          <div class="hp-th-title">9. Age (A), Height (Ht), in cm, Weight (Wt) in kg, BMI</div>
                           <div class="hp-th-sub-split">
                             <span>A</span>
                             <span>Ht</span>
                             <span>Wt</span>
+                            <span>BMI</span>
                           </div>
                         </th>
                         <th class="col-10-bday">
@@ -521,7 +516,6 @@
                   </table>
                 </div>
 
-                <!-- Page 1 Footnotes & Page Indicator -->
                 <div class="hp-p1-footnotes">
                   <p class="mb-1"><strong>MONTHLY Family Income:</strong> A (&lt;Php7,890); B (Php7,890-15,780); C (Php15,781-31,560); D (Php31,561-78,900); E (Php78,901-118,350); F (Php118,351-157,800); G (Php157,801 &amp; above), REFUSED</p>
                   <p class="mb-1"><strong>12. Classification:</strong> N - Newborn (0-28 days); P - Pregnant; I - Infant (29 days-11 mos old); AP - Adolescent Pregnant (10-19 y/o); U - Under-five (1-4 years old); PP - Post-partum; S - School-Aged Children (5-9 y/o); AB - Adult 20-59 y/o; A - Adolescents (10-19 years old); SC - Senior Citizen; PWD - Person with Disability; WRA - 15-49 years old female, not pregnant and non-PP</p>
@@ -540,7 +534,6 @@
             <!-- ==================== PAGE 2 OF 2: HARMONIZED FAMILY / HOUSEHOLD PROFILE ==================== -->
             <div id="sheet2" class="hp-sheet-panel">
               <div class="hp-form-paper">
-                <!-- Header Block -->
                 <div class="hp-p2-header-top">
                   <div class="hp-p2-republic">
                     <div class="hp-emblem-circle">
@@ -579,9 +572,7 @@
 
                 <h3 class="hp-p2-banner-title">HARMONIZED FAMILY / HOUSEHOLD PROFILE</h3>
 
-                <!-- Top 4-Column Info Box -->
                 <div class="hp-p2-info-grid">
-                  <!-- Household Information -->
                   <div class="hp-p2-info-col">
                     <div class="hp-p2-col-heading">HOUSEHOLD INFORMATION</div>
                     <div class="hp-p2-kv-row">
@@ -605,7 +596,6 @@
                     </div>
                   </div>
 
-                  <!-- Please tick one of the options below -->
                   <div class="hp-p2-info-col">
                     <div class="hp-p2-col-heading">Please tick one of the options below:</div>
                     <div class="row g-1">
@@ -625,7 +615,6 @@
                     </div>
                   </div>
 
-                  <!-- Name of Respondent -->
                   <div class="hp-p2-info-col">
                     <div class="hp-p2-col-heading">NAME OF RESPONDENT</div>
                     <div class="hp-p2-kv-row">
@@ -646,7 +635,6 @@
                     </div>
                   </div>
 
-                  <!-- Date of Visit (mm-dd-yyyy) -->
                   <div class="hp-p2-info-col">
                     <div class="hp-p2-col-heading">DATE OF VISIT (mm-dd-yyyy)</div>
                     <div class="hp-p2-kv-row">
@@ -668,7 +656,6 @@
                   </div>
                 </div>
 
-                <!-- Sanitation & Environment Row -->
                 <div class="hp-p2-sanitation-grid">
                   <div class="hp-p2-san-col">
                     <div class="hp-p2-kv-row mb-1">
@@ -721,7 +708,6 @@
                   </div>
                 </div>
 
-                <!-- Drainage & Hazardous Area Row -->
                 <div class="hp-p2-hazard-row">
                   <div class="hp-p2-drainage-box d-flex flex-wrap align-items-center gap-3">
                     <span class="fw-bold">With blind drainage?</span>
@@ -740,26 +726,25 @@
                   </div>
                 </div>
 
-                <!-- Page 2 Member Health Matrix (A to E + E1-E3 + NCDs + Remarks) -->
                 <div class="table-responsive hp-grid-scroll">
                   <table class="hp-matrix-table hp-p2-table" id="p2MembersTable">
                     <thead>
                       <tr class="hp-th-main">
-                        <th class="p2-col-a">
+                        <th class="p2-col-a" rowspan="2">
                           <div class="hp-th-title">A. Household Members</div>
                           <div class="hp-th-note">(Last Name, First Name, Middle Name)</div>
                         </th>
-                        <th class="p2-col-b">
+                        <th class="p2-col-b" rowspan="2">
                           <div class="hp-th-title">B. PhilHealth ID Number</div>
                           <div class="hp-th-note">(put N/A if not applicable)</div>
                         </th>
-                        <th class="p2-col-c">
+                        <th class="p2-col-c" rowspan="2">
                           <div class="hp-th-title">C. Membership Type</div>
                         </th>
-                        <th class="p2-col-d">
+                        <th class="p2-col-d" rowspan="2">
                           <div class="hp-th-title">D. Nutritional Status for 0-59 months</div>
                         </th>
-                        <th class="p2-col-e">
+                        <th class="p2-col-e" rowspan="2">
                           <div class="hp-th-title">E. Reproduction Health</div>
                           <div class="hp-th-note">If answer to E1 below is YES, PROCEED to E2 and E3.<br>If answer to E1 below is NO, SKIP B and C, put N/A.</div>
                           <div class="hp-th-sub-split mt-1">
@@ -768,31 +753,31 @@
                             <span>E3. Family planning method used</span>
                           </div>
                         </th>
-                        <th class="p2-col-ncd">
-                          <div class="hp-vert-label">Cancer</div>
-                        </th>
-                        <th class="p2-col-ncd">
-                          <div class="hp-vert-label">Mental Health Condition</div>
-                        </th>
-                        <th class="p2-col-ncd">
-                          <div class="hp-vert-label">Hypertension</div>
-                        </th>
-                        <th class="p2-col-ncd">
-                          <div class="hp-vert-label">Diabetes Mellitus</div>
-                        </th>
-                        <th class="p2-col-ncd">
-                          <div class="hp-vert-label">TB-DOTS</div>
-                        </th>
-                        <th class="p2-col-rem">
-                          <div class="hp-th-title">Remarks</div>
-                        </th>
+                        <th class="p2-col-ncd"><div class="hp-vert-label">Cancer</div></th>
+                        <th class="p2-col-ncd"><div class="hp-vert-label">Mental Health Condition</div></th>
+                        <th class="p2-col-ncd"><div class="hp-vert-label">Hypertension</div></th>
+                        <th class="p2-col-ncd"><div class="hp-vert-label">Diabetes Mellitus</div></th>
+                        <th class="p2-col-ncd"><div class="hp-vert-label">TB-DOTS</div></th>
+                        <th class="p2-col-ncd"><div class="hp-vert-label">Smoker (Vape / Trad.)</div></th>
+                        <th class="p2-col-ncd"><div class="hp-vert-label">Alcoholic (Y / N)</div></th>
+                        <th class="p2-col-ncd"><div class="hp-vert-label">Exercise (Y / N)</div></th>
+                        <th class="p2-col-rem" rowspan="2"><div class="hp-th-title">Remarks</div></th>
+                      </tr>
+                      <tr class="hp-th-yn-subrow">
+                        <th class="p2-col-ncd">Y/N</th>
+                        <th class="p2-col-ncd">Y/N</th>
+                        <th class="p2-col-ncd">Y/N</th>
+                        <th class="p2-col-ncd">Y/N</th>
+                        <th class="p2-col-ncd">Y/N</th>
+                        <th class="p2-col-ncd">Y/N</th>
+                        <th class="p2-col-ncd">Y/N</th>
+                        <th class="p2-col-ncd">Y/N</th>
                       </tr>
                     </thead>
                     <tbody id="p2MembersBody"></tbody>
                   </table>
                 </div>
 
-                <!-- Page 2 Footnotes & Page Indicator -->
                 <div class="hp-p2-footnotes">
                   <p class="mb-1"><strong>C. PhilHealth Membership Type:</strong> NR - Not registered/No PhilHealth member; V - Voluntary Paying; SI - Sponsored Indigent; SS - Sponsored Senior Citizen; SPWD - Sponsored PWD; SP - Sponsored 4Ps; D - Dependent (children &le;21 y/o)</p>
                   <p class="mb-1"><strong>D. Nutrition Status of 0-59 months:</strong> SAM - severely malnourished; MAM - Moderately malnourished; SST - Severely Stunded; ST - stunded; N - Normal; <strong>Remarks:</strong> Note if transferred residence, &amp; other details that needs noting.</p>

@@ -891,7 +891,6 @@ body {
   border-radius: 999px;
 }
 
-/* 3-column layout matching Child Immunization Record card */
 .imm-meta-grid {
   display: grid;
   grid-template-columns: 1.15fr 1.15fr 0.95fr;
@@ -963,7 +962,6 @@ body {
   color: var(--text-dark);
 }
 
-/* Column sizing: Bakuna & Doses compact, Petsa ng bakuna compact, Remarks wider */
 .imm-table {
   width: 100%;
   table-layout: fixed;
@@ -1105,7 +1103,6 @@ body {
   line-height: 1.3;
 }
 
-/* Single scrollbar on Archived Patients table only */
 #archivedPatientsModal .modal-dialog {
   max-height: calc(100vh - 2rem);
 }

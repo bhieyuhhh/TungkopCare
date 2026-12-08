@@ -796,7 +796,7 @@ body {
 
 /* ==================== OFFICIAL FORM PAPER STYLING ==================== */
 .hp-form-paper {
-  min-width: 1420px;
+  min-width: 1620px;
   background-color: #FFFFFF;
   border: 1.5px solid var(--form-border);
   color: #0F172A;
@@ -1047,7 +1047,7 @@ body {
 
 .hp-matrix-table {
   width: 100%;
-  min-width: 1418px;
+  min-width: 1618px;
   border-collapse: collapse;
   table-layout: fixed;
 }
@@ -1063,6 +1063,15 @@ body {
   background-color: #E6F4F1;
   padding: 0.35rem 0.3rem;
   text-align: center;
+}
+
+.hp-th-yn-subrow th {
+  background-color: #E6F4F1;
+  padding: 0.22rem 0.2rem;
+  text-align: center;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #0F172A;
 }
 
 .hp-th-title {
@@ -1098,17 +1107,19 @@ body {
 
 .hp-vert-label {
   writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  margin: 0.25rem auto;
+  text-orientation: mixed;
+  margin: 0.2rem auto;
   font-size: 0.67rem;
   font-weight: 700;
-  max-height: 120px;
+  line-height: 1.15;
+  max-height: 125px;
+  text-align: left;
 }
 
 .col-6-name { width: 235px; }
 .col-7-rel { width: 92px; }
 .col-8-sex { width: 52px; }
-.col-9-age { width: 112px; }
+.col-9-age { width: 152px; }
 .col-10-bday { width: 88px; }
 .col-11-bplace { width: 105px; }
 .col-12-class { width: 148px; }
@@ -1345,7 +1356,7 @@ body {
 .p2-col-c { width: 95px; }
 .p2-col-d { width: 105px; }
 .p2-col-e { width: 325px; }
-.p2-col-ncd { width: 52px; }
+.p2-col-ncd { width: 58px; }
 .p2-col-rem { width: 158px; }
 
 /* ==================== RESPONSIVE & PAGE ANIMATIONS ==================== */

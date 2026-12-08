@@ -100,6 +100,41 @@ function initSidebarCollapse() {
   });
 }
 
+function initPageLeaveAnimation() {
+  const mainContent = document.querySelector(".main-content");
+  if (!mainContent) return;
+
+  document.querySelectorAll(".sidebar-nav .nav-link[href]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      const href = link.getAttribute("href");
+      if (!href || href.startsWith("#") || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+
+      e.preventDefault();
+
+      const targetFile = href.split("/").pop();
+      const currentFile = window.location.pathname.split("/").pop();
+      if (targetFile === currentFile) return;
+
+      if (window.innerWidth > 991.98) {
+        saveSidebarCollapsedState(getSidebarCollapsedState());
+      }
+
+      setSidebarTransitionDisabled(true);
+      mainContent.classList.remove("is-page-entering");
+      mainContent.classList.add("is-page-leaving");
+      setTimeout(() => { window.location.href = href; }, 140);
+    });
+  });
+
+  window.addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    setSidebarTransitionDisabled(false);
+    mainContent.classList.remove("is-page-leaving", "is-page-entering");
+    void mainContent.offsetWidth;
+    mainContent.classList.add("is-page-entering");
+  });
+}
+
 const PUROKS = [
   "ACACIA: Katambak",
   "ACACIA: Lipti",
@@ -118,319 +153,170 @@ const PUROKS = [
   "TULILIK: Maya-maya"
 ];
 
-let patients = [
+const PATIENTS_STORAGE_KEY = "tungkopcare_patients_v1";
+
+const IMMUNIZATION_ROWS = [
   {
-    id: "PAT-00412",
+    bakuna: "BCG",
+    doses: [{ badge: "1", schedule: "At birth" }],
+    datesCount: 1
+  },
+  {
+    bakuna: "Hepatitis B",
+    doses: [{ badge: "1", schedule: "At birth" }],
+    datesCount: 1
+  },
+  {
+    bakuna: "Pentavalent (DPT-HepB-HiB)",
+    doses: [
+      { badge: "1", schedule: "6 wks" },
+      { badge: "2", schedule: "10 wks" },
+      { badge: "3", schedule: "14 wks" }
+    ],
+    datesCount: 3
+  },
+  {
+    bakuna: "Oral Polio Vaccine (OPV)",
+    doses: [
+      { badge: "1", schedule: "6 wks" },
+      { badge: "2", schedule: "10 wks" },
+      { badge: "3", schedule: "14 wks" }
+    ],
+    datesCount: 3
+  },
+  {
+    bakuna: "Inactivated Polio Vaccine (IPV)",
+    doses: [
+      { badge: "1", schedule: "14 wks" },
+      { badge: "2", schedule: "9 mos" }
+    ],
+    datesCount: 2
+  },
+  {
+    bakuna: "Pneumococcal Conjugate Vaccine (PCV)",
+    doses: [
+      { badge: "1", schedule: "6 wks" },
+      { badge: "2", schedule: "10 wks" },
+      { badge: "3", schedule: "14 wks" }
+    ],
+    datesCount: 3
+  },
+  {
+    bakuna: "Measles, Mumps, Rubella (MMR)",
+    doses: [
+      { badge: "1", schedule: "9 mos" },
+      { badge: "2", schedule: "1 yr" }
+    ],
+    datesCount: 2
+  },
+  { blank: true },
+  { blank: true },
+  { blank: true }
+];
+
+const DUMMY_PATIENTS = [
+  {
+    patientId: "PAT-00001",
     firstName: "Juan",
     middleName: "Santos",
     lastName: "Dela Cruz",
-    purok: "ACACIA: Katambak",
+    birthDate: "1984-05-12",
     age: 42,
     gender: "Male",
+    purok: "ACACIA: Katambak",
+    contact: "0917-555-0101",
     status: "Active",
-    birthDate: "1984-05-12",
-    contact: "0917-555-0142",
     dispensations: [
-      { batch: "BTH-00001", dateTime: "2024-10-24 10:45 AM", medicine: "Amoxicillin 500mg Capsule", qty: "21 capsules", expiration: "2025-10-14", by: "Maria Santos" },
-      { batch: "BTH-00003", dateTime: "2024-09-10 02:15 PM", medicine: "Paracetamol 500mg Tablet", qty: "15 tablets", expiration: "2026-05-22", by: "Elena Rivera" }
+      {
+        batchNo: "BCH-2026-08",
+        dateTime: "2026-10-18\n10:30 AM",
+        medicine: "Amoxicillin 500mg Capsule",
+        qty: 21,
+        expiration: "2027-08-15",
+        dispensedBy: "Nurse Maria Santos"
+      },
+      {
+        batchNo: "BCH-2026-14",
+        dateTime: "2026-09-05\n2:15 PM",
+        medicine: "Losartan 50mg Tablet",
+        qty: 30,
+        expiration: "2028-01-20",
+        dispensedBy: "Midwife Elena Reyes"
+      }
     ]
   },
   {
-    id: "PAT-00389",
+    patientId: "PAT-00002",
     firstName: "Rosa",
     middleName: "Lopez",
     lastName: "Morales",
-    purok: "SOUTH: Tulingan",
+    birthDate: "1972-08-21",
     age: 54,
     gender: "Female",
+    purok: "SOUTH: Tulingan",
+    contact: "0918-555-0102",
     status: "Active",
-    birthDate: "1972-08-21",
-    contact: "0918-555-0198",
     dispensations: [
-      { batch: "BTH-00002", dateTime: "2024-10-24 08:50 AM", medicine: "Paracetamol 500mg Tablet", qty: "20 tablets", expiration: "2026-08-31", by: "Maria Santos" }
+      {
+        batchNo: "BCH-2026-14",
+        dateTime: "2026-10-20\n9:00 AM",
+        medicine: "Losartan 50mg Tablet",
+        qty: 30,
+        expiration: "2028-01-20",
+        dispensedBy: "Nurse Maria Santos"
+      }
     ]
   },
   {
-    id: "PAT-00215",
-    firstName: "Antonio",
+    patientId: "PAT-00003",
+    firstName: "Mateo",
     middleName: "Reyes",
     lastName: "Bautista",
-    purok: "ACACIA: Katambak",
-    age: 61,
+    birthDate: "2026-04-10",
+    age: 6,
+    ageUnit: "months",
     gender: "Male",
-    status: "Active",
-    birthDate: "1965-02-04",
-    contact: "0920-555-0174",
-    dispensations: [
-      { batch: "BTH-00001", dateTime: "2024-10-23 04:15 PM", medicine: "Amoxicillin 500mg Capsule", qty: "14 capsules", expiration: "2025-10-14", by: "Carlos Garcia" }
-    ]
-  },
-  {
-    id: "PAT-00194",
-    firstName: "Corazon",
-    middleName: "Gomez",
-    lastName: "Ramos",
-    purok: "NAZARETH: Tangigue",
-    age: 36,
-    gender: "Female",
-    status: "Active",
-    birthDate: "1990-11-19",
-    contact: "0921-555-0133",
-    dispensations: [
-      { batch: "BTH-00003", dateTime: "2024-10-23 02:20 PM", medicine: "Cetirizine 10mg Tablet", qty: "10 tablets", expiration: "2027-01-31", by: "Elena Rivera" }
-    ]
-  },
-  {
-    id: "PAT-00502",
-    firstName: "Eduardo",
-    middleName: "Cruz",
-    lastName: "Mendoza",
     purok: "MIDORI",
-    age: 49,
-    gender: "Male",
+    contact: "0919-555-0103",
     status: "Active",
-    birthDate: "1977-03-30",
-    contact: "0922-555-0181",
     dispensations: [
-      { batch: "BTH-00002", dateTime: "2024-10-23 10:05 AM", medicine: "Paracetamol 500mg Tablet", qty: "12 tablets", expiration: "2026-08-31", by: "Maria Santos" }
+      {
+        batchNo: "BCH-2026-22",
+        dateTime: "2026-10-12\n11:05 AM",
+        medicine: "Paracetamol 250mg/5mL Syrup",
+        qty: 1,
+        expiration: "2027-06-30",
+        dispensedBy: "Midwife Elena Reyes"
+      }
     ]
   },
   {
-    id: "PAT-00108",
-    firstName: "Luzviminda",
-    middleName: "Aquino",
-    lastName: "Cruz",
-    purok: "BANTAYAN: Blue Marlin",
-    age: 66,
+    patientId: "PAT-00004",
+    firstName: "Lucia",
+    middleName: "Mendoza",
+    lastName: "Castillo",
+    birthDate: "1958-11-02",
+    age: 67,
     gender: "Female",
-    status: "Active",
-    birthDate: "1960-07-15",
-    contact: "0923-555-0165",
-    dispensations: [
-      { batch: "BTH-00001", dateTime: "2024-10-22 03:40 PM", medicine: "Amoxicillin 500mg Capsule", qty: "21 capsules", expiration: "2025-10-14", by: "Carlos Garcia" }
-    ]
-  },
-  {
-    id: "PAT-00503",
-    firstName: "Mateo",
-    middleName: "Navarro",
-    lastName: "Soriano",
-    purok: "ACACIA: Tala-tala",
-    age: 0,
-    gender: "Male",
-    status: "Active",
-    birthDate: "2024-06-14",
-    contact: "0917-555-0211",
-    dispensations: [
-      { batch: "BTH-00004", dateTime: "2024-10-21 09:30 AM", medicine: "Paracetamol 100mg/mL Drops", qty: "1 bottle", expiration: "2026-03-18", by: "Elena Rivera" }
-    ]
-  },
-  {
-    id: "PAT-00504",
-    firstName: "Althea",
-    middleName: "Castillo",
-    lastName: "Lim",
     purok: "BANTAYAN: Bangus",
-    age: 7,
-    gender: "Female",
-    status: "Active",
-    birthDate: "2017-04-09",
-    contact: "0919-555-0224",
-    dispensations: [
-      { batch: "BTH-00005", dateTime: "2024-10-20 11:15 AM", medicine: "Amoxicillin 250mg/5mL Suspension", qty: "1 bottle", expiration: "2025-12-10", by: "Maria Santos" },
-      { batch: "BTH-00006", dateTime: "2024-08-14 03:00 PM", medicine: "Ascorbic Acid 100mg/5mL Syrup", qty: "1 bottle", expiration: "2026-04-30", by: "Elena Rivera" }
-    ]
-  },
-  {
-    id: "PAT-00505",
-    firstName: "Gabriel",
-    middleName: "Fernandez",
-    lastName: "Tolentino",
-    purok: "BANTAYAN: Lapu-lapu",
-    age: 15,
-    gender: "Male",
-    status: "Active",
-    birthDate: "2009-09-28",
-    contact: "0926-555-0237",
-    dispensations: [
-      { batch: "BTH-00003", dateTime: "2024-10-19 01:45 PM", medicine: "Cetirizine 10mg Tablet", qty: "10 tablets", expiration: "2027-01-31", by: "Carlos Garcia" }
-    ]
-  },
-  {
-    id: "PAT-00506",
-    firstName: "Marisol",
-    middleName: "Dizon",
-    lastName: "Pascual",
-    purok: "HESPERANIAN: Solid 1",
-    age: 29,
-    gender: "Female",
-    status: "Active",
-    birthDate: "1995-12-03",
-    contact: "0917-555-0249",
-    dispensations: [
-      { batch: "BTH-00007", dateTime: "2024-10-18 09:10 AM", medicine: "Ferrous Sulfate + Folic Acid Tablet", qty: "30 tablets", expiration: "2026-09-15", by: "Maria Santos" }
-    ]
-  },
-  {
-    id: "PAT-00507",
-    firstName: "Roberto",
-    middleName: "Alvarez",
-    lastName: "Salazar",
-    purok: "HESPERANIAN: Solid 2",
-    age: 68,
-    gender: "Male",
-    status: "Active",
-    birthDate: "1956-01-17",
-    contact: "0928-555-0260",
-    dispensations: [
-      { batch: "BTH-00008", dateTime: "2024-10-17 08:25 AM", medicine: "Losartan 50mg Tablet", qty: "30 tablets", expiration: "2026-11-20", by: "Elena Rivera" },
-      { batch: "BTH-00009", dateTime: "2024-10-17 08:25 AM", medicine: "Amlodipine 5mg Tablet", qty: "30 tablets", expiration: "2026-10-05", by: "Elena Rivera" }
-    ]
-  },
-  {
-    id: "PAT-00508",
-    firstName: "clarissa",
-    middleName: "Mercado",
-    lastName: "De Guzman",
-    purok: "NAZARETH: Tamban",
-    age: 23,
-    gender: "Female",
-    status: "Active",
-    birthDate: "2001-06-22",
-    contact: "0935-555-0273",
-    dispensations: [
-      { batch: "BTH-00010", dateTime: "2024-10-15 02:50 PM", medicine: "Mefenamic Acid 500mg Capsule", qty: "12 capsules", expiration: "2026-07-12", by: "Carlos Garcia" }
-    ]
-  },
-  {
-    id: "PAT-00509",
-    firstName: "Danilo",
-    middleName: "Ocampo",
-    lastName: "Evangelista",
-    purok: "SOUTH: Bolinao",
-    age: 46,
-    gender: "Male",
-    status: "Active",
-    birthDate: "1978-10-11",
-    contact: "0915-555-0285",
-    dispensations: [
-      { batch: "BTH-00011", dateTime: "2024-10-14 04:05 PM", medicine: "Metformin 500mg Tablet", qty: "30 tablets", expiration: "2026-12-01", by: "Maria Santos" }
-    ]
-  },
-  {
-    id: "PAT-00510",
-    firstName: "Teresa",
-    middleName: "Velasco",
-    lastName: "Magbanua",
-    purok: "TULILIK: Maya-maya",
-    age: 63,
-    gender: "Female",
-    status: "Active",
-    birthDate: "1961-03-08",
-    contact: "0921-555-0299",
-    dispensations: [
-      { batch: "BTH-00008", dateTime: "2024-10-12 10:20 AM", medicine: "Losartan 50mg Tablet", qty: "30 tablets", expiration: "2026-11-20", by: "Elena Rivera" }
-    ]
-  },
-  {
-    id: "PAT-00511",
-    firstName: "Baby Girl",
-    middleName: "Castro",
-    lastName: "Villamor",
-    purok: "MIDORI",
-    age: 0,
-    gender: "Female",
-    status: "Active",
-    birthDate: "2024-08-02",
-    contact: "0918-555-0312",
-    dispensations: [
-      { batch: "BTH-00012", dateTime: "2024-10-11 09:00 AM", medicine: "Oral Rehydration Salts (ORS) Sachet", qty: "4 sachets", expiration: "2027-02-28", by: "Maria Santos" }
-    ]
-  },
-  {
-    id: "PAT-00512",
-    firstName: "Jomar",
-    middleName: "",
-    lastName: "Abad",
-    purok: "SOUTH: Tulingan",
-    age: 12,
-    gender: "Male",
-    status: "Active",
-    birthDate: "2012-11-30",
-    contact: "0927-555-0328",
-    dispensations: []
-  },
-  {
-    id: "PAT-00095",
-    firstName: "Pedro",
-    middleName: "Diaz",
-    lastName: "Villanueva",
-    purok: "ACACIA: Lipti",
-    age: 58,
-    gender: "Male",
+    contact: "0920-555-0104",
     status: "Archived",
-    dateArchived: "2024-09-18",
-    birthDate: "1966-04-10",
-    contact: "0915-555-0119",
-    dispensations: []
-  },
-  {
-    id: "PAT-00084",
-    firstName: "Remedios",
-    middleName: "Torres",
-    lastName: "Flores",
-    purok: "TULILIK: Mamsa",
-    age: 71,
-    gender: "Female",
-    status: "Archived",
-    dateArchived: "2024-08-29",
-    birthDate: "1953-01-25",
-    contact: "0916-555-0154",
-    dispensations: []
-  },
-  {
-    id: "PAT-00072",
-    firstName: "Ernesto",
-    middleName: "Padilla",
-    lastName: "Macapagal",
-    purok: "HESPERANIAN: Solid 1",
-    age: 64,
-    gender: "Male",
-    status: "Archived",
-    dateArchived: "2024-07-14",
-    birthDate: "1960-09-02",
-    contact: "0920-555-0341",
-    dispensations: [
-      { batch: "BTH-00002", dateTime: "2024-05-19 11:10 AM", medicine: "Paracetamol 500mg Tablet", qty: "10 tablets", expiration: "2026-08-31", by: "Carlos Garcia" }
-    ]
-  },
-  {
-    id: "PAT-00061",
-    firstName: "Natividad",
-    middleName: "Serrano",
-    lastName: "Pangilinan",
-    purok: "NAZARETH: Tangigue",
-    age: 52,
-    gender: "Female",
-    status: "Archived",
-    dateArchived: "2024-06-03",
-    birthDate: "1972-12-19",
-    contact: "0919-555-0356",
+    dateArchived: "2026-08-19",
     dispensations: []
   }
 ];
 
-let patientSeq = 513;
-let activeDetailPatient = null;
+let patients = [];
+let selectedPatientId = null;
+let isEditingImmCard = false;
 
-const patientTableBody = document.getElementById("patientTableBody");
-const archivedTableBody = document.getElementById("archivedTableBody");
 const searchInput = document.getElementById("searchInput");
 const clearSearchBtn = document.getElementById("clearSearchBtn");
 const purokFilter = document.getElementById("purokFilter");
 const genderFilter = document.getElementById("genderFilter");
 const ageFilter = document.getElementById("ageFilter");
 const statusFilter = document.getElementById("statusFilter");
+
 const archivedSearchInput = document.getElementById("archivedSearchInput");
 const clearArchivedSearchBtn = document.getElementById("clearArchivedSearchBtn");
 const archivedPurokFilter = document.getElementById("archivedPurokFilter");
@@ -528,33 +414,69 @@ document.addEventListener("click", () => {
     .forEach((b) => b.setAttribute("aria-expanded", "false"));
 });
 
-function getNextPatientId() {
-  return `PAT-${String(patientSeq).padStart(5, "0")}`;
+function formatAgeDisplay(patient) {
+  if (patient.ageUnit === "months") {
+    return `${patient.age} ${Number(patient.age) === 1 ? "mo" : "mos"}`;
+  }
+  return `${patient.age} ${Number(patient.age) === 1 ? "yr" : "yrs"}`;
 }
 
-function matchesAgeCategory(age, category) {
+function matchesAgeCategory(patient, category) {
   if (!category) return true;
-  if (category === "infant") return age === 0 || age < 1;
-  if (category === "minor") return age >= 1 && age <= 17;
-  if (category === "adult") return age >= 18 && age <= 59;
-  if (category === "senior") return age >= 60;
+  const ageVal = Number(patient.age) || 0;
+  const isMonths = patient.ageUnit === "months";
+
+  if (category === "infant") {
+    return isMonths && ageVal >= 1 && ageVal <= 11;
+  }
+  if (category === "minor") {
+    return !isMonths && ageVal >= 1 && ageVal <= 17;
+  }
+  if (category === "adult") {
+    return !isMonths && ageVal >= 18 && ageVal <= 59;
+  }
+  if (category === "senior") {
+    return !isMonths && ageVal >= 60;
+  }
   return true;
 }
 
-function matchesAgeTextQuery(age, q) {
-  const mosMatch = q.match(/^(\d+)\s*-\s*(\d+)\s*m(os?|onths?)?$/);
-  if (mosMatch) return age === 0;
-
-  const yrsMatch = q.match(/^(\d+)\s*-\s*(\d+)\s*(y(rs?|ears?)?)?$/);
-  if (yrsMatch) {
-    const min = Number(yrsMatch[1]);
-    const max = Number(yrsMatch[2]);
-    return age >= min && age <= max;
-  }
-  return false;
+function getNextPatientId() {
+  const maxNum = patients.reduce((max, p) => {
+    const match = String(p.patientId || "").match(/(\d+)$/);
+    const n = match ? Number(match[1]) : 0;
+    return Math.max(max, n);
+  }, 0);
+  return `PAT-${String(maxNum + 1).padStart(5, "0")}`;
 }
 
-function renderPatients() {
+function persistPatients() {
+  try {
+    localStorage.setItem(PATIENTS_STORAGE_KEY, JSON.stringify(patients));
+  } catch (_) {}
+}
+
+function loadPatients() {
+  try {
+    const raw = localStorage.getItem(PATIENTS_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      patients = DUMMY_PATIENTS.slice();
+      persistPatients();
+    } else {
+      patients = parsed;
+    }
+  } catch (_) {
+    patients = DUMMY_PATIENTS.slice();
+  }
+
+  document.getElementById("nextPatientIdBadge").textContent = getNextPatientId();
+  renderPatientTable();
+  renderArchivedTable();
+}
+
+function renderPatientTable() {
+  const tbody = document.getElementById("patientTableBody");
   const q = searchInput.value.toLowerCase().trim();
   const purok = purokFilter.value;
   const gender = genderFilter.value;
@@ -562,385 +484,365 @@ function renderPatients() {
   const status = statusFilter.value;
 
   const filtered = patients.filter((p) => {
+    const fullName = [p.firstName, p.middleName, p.lastName].filter(Boolean).join(" ").toLowerCase();
+    const ageText = formatAgeDisplay(p).toLowerCase();
     const matchesText =
       !q ||
-      p.id.toLowerCase().includes(q) ||
-      p.firstName.toLowerCase().includes(q) ||
-      (p.middleName || "").toLowerCase().includes(q) ||
-      p.lastName.toLowerCase().includes(q) ||
-      `${p.firstName} ${p.lastName}`.toLowerCase().includes(q) ||
-      p.purok.toLowerCase().includes(q) ||
-      String(p.age) === q ||
-      matchesAgeTextQuery(p.age, q);
-
+      (p.patientId || "").toLowerCase().includes(q) ||
+      fullName.includes(q) ||
+      (p.purok || "").toLowerCase().includes(q) ||
+      ageText.includes(q);
     const matchesPurok = !purok || p.purok === purok;
     const matchesGender = !gender || p.gender === gender;
-    const matchesAge = matchesAgeCategory(p.age, ageCat);
+    const matchesAge = matchesAgeCategory(p, ageCat);
     const matchesStatus = !status || p.status === status;
-
     return matchesText && matchesPurok && matchesGender && matchesAge && matchesStatus;
   });
 
-  patientTableBody.innerHTML = "";
+  tbody.innerHTML = "";
   if (filtered.length === 0) {
-    patientTableBody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-muted">No patient records match your filter.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-muted">No matching patient records found.</td></tr>`;
     return;
   }
 
   filtered.forEach((p) => {
     const isArchived = p.status === "Archived";
-    const row = document.createElement("tr");
-    row.className = `clickable-row ${isArchived ? "row-archived" : ""}`;
-    row.innerHTML = `
-      <td class="patient-id">${p.id}</td>
-      <td class="patient-firstname">${p.firstName}</td>
+    const statusBadgeHtml = isArchived
+      ? `<span class="status-badge status-archived"><span class="status-dot"></span>Archived</span>`
+      : `<span class="status-badge status-active"><span class="status-dot"></span>Active</span>`;
+
+    const tr = document.createElement("tr");
+    tr.className = `clickable-row ${isArchived ? "row-archived" : ""}`;
+    tr.innerHTML = `
+      <td class="patient-id">${p.patientId}</td>
+      <td class="patient-firstname">${p.firstName || "--"}</td>
       <td>${p.middleName || "--"}</td>
-      <td>${p.lastName}</td>
-      <td>${p.purok}</td>
-      <td>${p.age}</td>
-      <td>${p.gender}</td>
-      <td>
-        <span class="status-badge ${isArchived ? "status-archived" : "status-active"}">
-          <span class="status-dot"></span>
-          ${p.status}
-        </span>
-      </td>
+      <td>${p.lastName || "--"}</td>
+      <td>${p.purok || "--"}</td>
+      <td>${formatAgeDisplay(p)}</td>
+      <td>${p.gender || "--"}</td>
+      <td>${statusBadgeHtml}</td>
     `;
-    row.addEventListener("click", () => openPatientDetailsModal(p.id));
-    patientTableBody.appendChild(row);
+
+    tr.addEventListener("click", () => {
+      openPatientDetailsModal(p.patientId);
+    });
+
+    tbody.appendChild(tr);
   });
 }
 
-function renderArchivedPatients() {
-  const archivedList = patients.filter((p) => p.status === "Archived");
-  document.getElementById("archivedCountBadge").textContent =
-    `${archivedList.length} ${archivedList.length === 1 ? "Archived Record" : "Archived Records"}`;
-
+function renderArchivedTable() {
+  const tbody = document.getElementById("archivedTableBody");
   const q = archivedSearchInput.value.toLowerCase().trim();
   const purok = archivedPurokFilter.value;
 
-  const filtered = archivedList.filter((p) => {
+  const archivedList = patients.filter((p) => {
+    if (p.status !== "Archived") return false;
+    const fullName = [p.firstName, p.middleName, p.lastName].filter(Boolean).join(" ").toLowerCase();
+    const ageText = formatAgeDisplay(p).toLowerCase();
     const matchesText =
       !q ||
-      p.id.toLowerCase().includes(q) ||
-      p.firstName.toLowerCase().includes(q) ||
-      (p.middleName || "").toLowerCase().includes(q) ||
-      p.lastName.toLowerCase().includes(q) ||
-      p.purok.toLowerCase().includes(q) ||
-      String(p.age) === q;
+      (p.patientId || "").toLowerCase().includes(q) ||
+      fullName.includes(q) ||
+      (p.purok || "").toLowerCase().includes(q) ||
+      ageText.includes(q);
     const matchesPurok = !purok || p.purok === purok;
     return matchesText && matchesPurok;
   });
 
-  archivedTableBody.innerHTML = "";
-  if (filtered.length === 0) {
-    archivedTableBody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-muted">No archived patients found.</td></tr>`;
+  document.getElementById("archivedCountBadge").textContent =
+    `${archivedList.length} ${archivedList.length === 1 ? "Archived Record" : "Archived Records"}`;
+
+  tbody.innerHTML = "";
+  if (archivedList.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-muted">No archived patient records found.</td></tr>`;
     return;
   }
 
-  filtered.forEach((p) => {
+  archivedList.forEach((p) => {
     const tr = document.createElement("tr");
     tr.innerHTML = `
-      <td class="patient-id">${p.id}</td>
-      <td class="patient-firstname">${p.firstName}</td>
+      <td class="patient-id">${p.patientId}</td>
+      <td class="patient-firstname">${p.firstName || "--"}</td>
       <td>${p.middleName || "--"}</td>
-      <td>${p.lastName}</td>
-      <td>${p.purok}</td>
-      <td>${p.age}</td>
-      <td>${p.gender}</td>
-      <td>${p.dateArchived || "2024-10-24"}</td>
+      <td>${p.lastName || "--"}</td>
+      <td>${p.purok || "--"}</td>
+      <td>${formatAgeDisplay(p)}</td>
+      <td>${p.gender || "--"}</td>
+      <td>${p.dateArchived || "--"}</td>
       <td class="text-end">
-        <button type="button" class="btn btn-restore-outline" data-restore-id="${p.id}">Restore</button>
+        <button type="button" class="btn btn-restore-outline" data-restore-id="${p.patientId}">Restore</button>
       </td>
     `;
+
     tr.querySelector("[data-restore-id]").addEventListener("click", (e) => {
       e.stopPropagation();
-      p.status = "Active";
-      delete p.dateArchived;
-      renderPatients();
-      renderArchivedPatients();
+      restorePatient(p.patientId);
     });
-    archivedTableBody.appendChild(tr);
+
+    tbody.appendChild(tr);
   });
 }
 
-function syncPatientDetailsView(patient) {
-  activeDetailPatient = patient;
+function restorePatient(patientId) {
+  const target = patients.find((p) => p.patientId === patientId);
+  if (!target) return;
+  target.status = "Active";
+  delete target.dateArchived;
+  persistPatients();
+  renderPatientTable();
+  renderArchivedTable();
+  if (selectedPatientId === patientId) {
+    openPatientDetailsModal(patientId);
+  }
+}
+
+function openPatientDetailsModal(patientId) {
+  const patient = patients.find((p) => p.patientId === patientId);
   if (!patient) return;
 
-  const fullName = [patient.firstName, patient.middleName, patient.lastName]
-    .filter(Boolean)
-    .join(" ");
+  selectedPatientId = patient.patientId;
+  const fullName = [patient.firstName, patient.middleName, patient.lastName].filter(Boolean).join(" ");
+  const isArchived = patient.status === "Archived";
 
   document.getElementById("detailFullName").textContent = fullName || "--";
-  document.getElementById("detailPatientId").textContent = patient.id || "--";
-  document.getElementById("detailAge").textContent = patient.age ?? "--";
+  document.getElementById("detailPatientId").textContent = patient.patientId;
+  document.getElementById("detailAge").textContent = formatAgeDisplay(patient);
   document.getElementById("detailGender").textContent = patient.gender || "--";
   document.getElementById("detailBirthdate").textContent = patient.birthDate || "--";
   document.getElementById("detailPurok").textContent = patient.purok || "--";
   document.getElementById("detailContact").textContent = patient.contact || "--";
 
-  const isArchived = patient.status === "Archived";
   const badge = document.getElementById("detailStatusBadge");
   badge.className = `status-badge ${isArchived ? "status-archived" : "status-active"}`;
-  badge.innerHTML = `<span class="status-dot"></span>${patient.status}`;
+  badge.innerHTML = `<span class="status-dot"></span>${isArchived ? "Archived" : "Active"}`;
 
-  const archiveBtn = document.getElementById("archivePatientBtn");
-  archiveBtn.classList.toggle("d-none", isArchived);
-}
+  const logs = Array.isArray(patient.dispensations) ? patient.dispensations : [];
+  document.getElementById("detailDispensationCount").innerHTML = `
+    <img src="../images/dispense_medicine.svg" alt="" class="ui-icon-sm ui-icon-teal" />
+    <span>${logs.length} ${logs.length === 1 ? "Total Dispensation Log" : "Total Dispensation Logs"}</span>
+  `;
 
-function setPatientInfoEditMode(isEditing) {
-  const form = document.getElementById("editPatientInfoForm");
-  const grid = document.getElementById("patientInfoDisplayGrid");
-  const editBtn = document.getElementById("editPatientInfoBtn");
+  const ledgerBody = document.getElementById("dispensationLedgerBody");
+  ledgerBody.innerHTML = "";
+  if (logs.length === 0) {
+    ledgerBody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">No dispensation logs recorded for this patient yet.</td></tr>`;
+  } else {
+    logs.forEach((log) => {
+      const dtLines = String(log.dateTime || "--").split("\n");
+      const dtHtml = dtLines[1]
+        ? `<div class="d-flex flex-column"><span class="fw-medium text-dark">${dtLines[0]}</span><span class="small text-muted">${dtLines[1]}</span></div>`
+        : dtLines[0];
 
-  if (!activeDetailPatient) return;
-
-  if (isEditing) {
-    document.getElementById("editFirstName").value = activeDetailPatient.firstName || "";
-    document.getElementById("editMiddleName").value = activeDetailPatient.middleName || "";
-    document.getElementById("editLastName").value = activeDetailPatient.lastName || "";
-    document.getElementById("editBirthDate").value = activeDetailPatient.birthDate || "";
-    document.getElementById("editAge").value = activeDetailPatient.age ?? "";
-    const genderSelect = document.getElementById("editGender");
-    genderSelect.value = activeDetailPatient.gender || "Male";
-    syncSelectDropdowns(genderSelect);
-
-    const purokSelect = document.getElementById("editPurok");
-    purokSelect.value = activeDetailPatient.purok || PUROKS[0] || "";
-    syncSelectDropdowns(purokSelect);
-
-    document.getElementById("editContact").value = activeDetailPatient.contact || "";
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="patient-id">${log.batchNo || "--"}</td>
+        <td>${dtHtml}</td>
+        <td class="patient-firstname">${log.medicine || "--"}</td>
+        <td>${log.qty ?? "--"}</td>
+        <td>${log.expiration || "--"}</td>
+        <td>${log.dispensedBy || "--"}</td>
+      `;
+      ledgerBody.appendChild(tr);
+    });
   }
 
-  form.classList.toggle("d-none", !isEditing);
-  grid.classList.toggle("d-none", isEditing);
-  editBtn.classList.toggle("d-none", isEditing);
+  document.getElementById("editPatientInfoForm").classList.add("d-none");
+  document.getElementById("archivePatientBtn").classList.toggle("d-none", isArchived);
+
+  bootstrap.Modal.getOrCreateInstance(document.getElementById("patientDetailsModal")).show();
 }
 
-/* ==================== CHILD IMMUNIZATION CARD POP-UP ==================== */
-const IMMUNIZATION_VACCINES = [
-  { key: "bcg", label: "BCG Vaccine", dosesCount: 1, schedule: "At birth" },
-  { key: "hep_b", label: "Hepatitis B Vaccine", dosesCount: 1, schedule: "At birth" },
-  { key: "pentavalent", label: "Pentavalent Vaccine (DPT-Hep B-HIB)", dosesCount: 3, schedule: "1½, 2½, 3½ months" },
-  { key: "opv", label: "Oral Polio Vaccine (OPV)", dosesCount: 3, schedule: "1½, 2½, 3½ months" },
-  { key: "ipv", label: "Inactivated Polio Vaccine (IPV)", dosesCount: 2, schedule: "3½ & 9 months" },
-  { key: "pcv", label: "Pneumococcal Conjugate Vaccine (PCV)", dosesCount: 3, schedule: "1½, 2½, 3½ months" },
-  { key: "mmr", label: "Measles, Mumps, Rubella Vaccine (MMR)", dosesCount: 2, schedule: "9 months & 1 year" }
-];
-
-const EXTRA_BLANK_ROWS = 3;
-
-function buildDefaultImmunizationData(patient) {
-  const fullName = [patient.firstName, patient.middleName, patient.lastName]
-    .filter(Boolean)
-    .join(" ");
-
-  const vaccines = {};
-  IMMUNIZATION_VACCINES.forEach((v) => {
-    vaccines[v.key] = {
-      dates: Array.from({ length: v.dosesCount }, () => ""),
-      remarks: ""
-    };
-  });
-
-  const extraRows = Array.from({ length: EXTRA_BLANK_ROWS }, () => ({
-    vaccineName: "",
-    doses: "",
-    dates: ["", ""],
-    remarks: ""
-  }));
-
-  return {
-    childName: fullName,
-    dob: patient.birthDate || "",
-    pob: "",
-    address: patient.purok || "",
-    motherName: "",
-    fatherName: "",
-    birthHeight: "",
-    birthWeight: "",
-    sex: patient.gender === "Female" ? "Female" : "Male",
-    healthCenter: "Barangay Tungkop Health Center",
-    barangay: "Tungkop",
-    familyNo: "",
-    vaccines,
-    extraRows
-  };
-}
-
-function renderImmunizationScheduleRows(cardData, isEditing) {
+function buildImmunizationScheduleRows() {
   const tbody = document.getElementById("immunizationScheduleBody");
-  if (!tbody) return;
   tbody.innerHTML = "";
 
-  const disabledAttr = isEditing ? "" : "disabled";
+  IMMUNIZATION_ROWS.forEach((row, rIdx) => {
+    const tr = document.createElement("tr");
+    if (row.blank) {
+      tr.className = "imm-blank-row";
+      tr.innerHTML = `
+        <td><input type="text" class="imm-input imm-editable-field" data-imm-blank-name="${rIdx}" disabled /></td>
+        <td class="imm-dose-cell"><input type="text" class="imm-input imm-editable-field" data-imm-blank-dose="${rIdx}" disabled /></td>
+        <td><input type="text" class="imm-date-input imm-editable-field" data-imm-blank-date="${rIdx}" placeholder="MM/DD/YY" disabled /></td>
+        <td><input type="text" class="imm-remarks-input imm-editable-field" data-imm-blank-rem="${rIdx}" disabled /></td>
+      `;
+      tbody.appendChild(tr);
+      return;
+    }
 
-  IMMUNIZATION_VACCINES.forEach((vax) => {
-    const existing = cardData.vaccines?.[vax.key] || {
-      dates: Array.from({ length: vax.dosesCount }, () => ""),
-      remarks: ""
-    };
+    const doseHtml = row.doses
+      .map(
+        (d) =>
+          `<div class="d-flex align-items-center justify-content-center mb-1 last:mb-0"><span class="imm-dose-badge">${d.badge}</span><span class="imm-dose-schedule">${d.schedule}</span></div>`
+      )
+      .join("");
 
-    const doseInputsHtml = Array.from({ length: vax.dosesCount }, (_, idx) => {
-      const val = existing.dates?.[idx] || "";
+    const dateInputsHtml = Array.from({ length: row.datesCount }, (_, dIdx) => {
       return `
         <div class="imm-date-slot">
-          <input
-            type="text"
-            class="imm-date-input imm-editable-field"
-            data-vax-key="${vax.key}"
-            data-dose-index="${idx}"
-            value="${val.replace(/"/g, "&quot;")}"
-            placeholder="${idx + 1} (MM/DD/YY)"
-            title="Dose ${idx + 1}"
-            ${disabledAttr}
-          />
+          <input type="text" class="imm-date-input imm-editable-field" data-imm-row="${rIdx}" data-imm-dose="${dIdx}" placeholder="MM/DD/YY" disabled />
         </div>
       `;
     }).join("");
 
-    const tr = document.createElement("tr");
     tr.innerHTML = `
-      <td>${vax.label}</td>
-      <td class="imm-dose-cell">
-        <span class="imm-dose-badge">${vax.dosesCount}</span>
-        <span class="imm-dose-schedule">${vax.schedule}</span>
-      </td>
-      <td>
-        <div class="imm-dates-wrap">${doseInputsHtml}</div>
-      </td>
-      <td>
-        <input
-          type="text"
-          class="imm-remarks-input imm-editable-field"
-          data-vax-remarks="${vax.key}"
-          value="${(existing.remarks || "").replace(/"/g, "&quot;")}"
-          placeholder="Return date / remarks"
-          ${disabledAttr}
-        />
-      </td>
-    `;
-    tbody.appendChild(tr);
-  });
-
-  const extraRows = Array.isArray(cardData.extraRows) && cardData.extraRows.length === EXTRA_BLANK_ROWS
-    ? cardData.extraRows
-    : Array.from({ length: EXTRA_BLANK_ROWS }, () => ({
-        vaccineName: "",
-        doses: "",
-        dates: ["", ""],
-        remarks: ""
-      }));
-
-  extraRows.forEach((row, idx) => {
-    const tr = document.createElement("tr");
-    tr.className = "imm-blank-row";
-    tr.innerHTML = `
-      <td>
-        <input
-          type="text"
-          class="imm-input w-100 imm-editable-field"
-          data-extra-name="${idx}"
-          value="${(row.vaccineName || "").replace(/"/g, "&quot;")}"
-          ${disabledAttr}
-        />
-      </td>
-      <td class="imm-dose-cell">
-        <input
-          type="text"
-          class="imm-date-input imm-editable-field"
-          data-extra-doses="${idx}"
-          value="${(row.doses || "").replace(/"/g, "&quot;")}"
-          ${disabledAttr}
-        />
-      </td>
-      <td>
-        <div class="imm-dates-wrap">
-          <div class="imm-date-slot">
-            <input
-              type="text"
-              class="imm-date-input imm-editable-field"
-              data-extra-date="${idx}-0"
-              value="${(row.dates?.[0] || "").replace(/"/g, "&quot;")}"
-              ${disabledAttr}
-            />
-          </div>
-          <div class="imm-date-slot">
-            <input
-              type="text"
-              class="imm-date-input imm-editable-field"
-              data-extra-date="${idx}-1"
-              value="${(row.dates?.[1] || "").replace(/"/g, "&quot;")}"
-              ${disabledAttr}
-            />
-          </div>
-        </div>
-      </td>
-      <td>
-        <input
-          type="text"
-          class="imm-remarks-input imm-editable-field"
-          data-extra-remarks="${idx}"
-          value="${(row.remarks || "").replace(/"/g, "&quot;")}"
-          ${disabledAttr}
-        />
-      </td>
+      <td>${row.bakuna}</td>
+      <td class="imm-dose-cell">${doseHtml}</td>
+      <td><div class="imm-dates-wrap">${dateInputsHtml}</div></td>
+      <td><input type="text" class="imm-remarks-input imm-editable-field" data-imm-rem="${rIdx}" placeholder="Next dose / notes" disabled /></td>
     `;
     tbody.appendChild(tr);
   });
 }
 
-function populateImmunizationForm(patient, isEditing) {
-  if (!patient.immunizationCard) {
-    patient.immunizationCard = buildDefaultImmunizationData(patient);
-  }
-  const data = patient.immunizationCard;
-
-  const fullName = [patient.firstName, patient.middleName, patient.lastName]
-    .filter(Boolean)
-    .join(" ");
-
-  document.getElementById("immModalPatientId").textContent = patient.id || "--";
-  document.getElementById("immModalSubtitle").textContent =
-    fullName ? `Patient: ${fullName}` : "View or edit child immunization details and vaccine dates.";
-
-  document.getElementById("immChildName").value = data.childName || "";
-  document.getElementById("immDob").value = data.dob || "";
-  document.getElementById("immPob").value = data.pob || "";
-  document.getElementById("immAddress").value = data.address || "";
-  document.getElementById("immMotherName").value = data.motherName || "";
-  document.getElementById("immFatherName").value = data.fatherName || "";
-  document.getElementById("immBirthHeight").value = data.birthHeight || "";
-  document.getElementById("immBirthWeight").value = data.birthWeight || "";
-  document.getElementById("immHealthCenter").value = data.healthCenter || "";
-  document.getElementById("immBarangay").value = data.barangay || "";
-  document.getElementById("immFamilyNo").value = data.familyNo || "";
-
-  document.getElementById("immSexMale").checked = data.sex === "Male";
-  document.getElementById("immSexFemale").checked = data.sex === "Female";
-
-  setImmunizationEditMode(isEditing, data);
+function setImmunizationEditMode(editing) {
+  isEditingImmCard = Boolean(editing);
+  document.querySelectorAll(".imm-editable-field").forEach((el) => {
+    el.disabled = !isEditingImmCard;
+  });
+  document.getElementById("toggleEditImmCardBtn").classList.toggle("d-none", isEditingImmCard);
+  document.getElementById("cancelEditImmCardBtn").classList.toggle("d-none", !isEditingImmCard);
+  document.getElementById("saveImmCardBtn").classList.toggle("d-none", !isEditingImmCard);
 }
 
-function setImmunizationEditMode(isEditing, cardData = null) {
-  const data = cardData || activeDetailPatient?.immunizationCard;
-  if (!data) return;
+function loadImmunizationCardForPatient(patient) {
+  const imm = patient.immunizationCard || {};
+  const fullName = [patient.firstName, patient.middleName, patient.lastName].filter(Boolean).join(" ");
 
-  renderImmunizationScheduleRows(data, isEditing);
+  document.getElementById("immModalPatientId").textContent = patient.patientId;
+  document.getElementById("immChildName").value = imm.childName || fullName;
+  document.getElementById("immDob").value = imm.dob || patient.birthDate || "";
+  document.getElementById("immPob").value = imm.pob || "";
+  document.getElementById("immAddress").value = imm.address || patient.purok || "";
+  document.getElementById("immMotherName").value = imm.motherName || "";
+  document.getElementById("immFatherName").value = imm.fatherName || "";
+  document.getElementById("immBirthHeight").value = imm.birthHeight || "";
+  document.getElementById("immBirthWeight").value = imm.birthWeight || "";
+  document.getElementById("immHealthCenter").value = imm.healthCenter || "Tungkop Health Center";
+  document.getElementById("immBarangay").value = imm.barangay || "Tungkop";
+  document.getElementById("immFamilyNo").value = imm.familyNo || "";
 
-  document.querySelectorAll("#immunizationCardForm .imm-editable-field").forEach((el) => {
-    el.disabled = !isEditing;
+  const sexVal = imm.sex || patient.gender || "";
+  document.getElementById("immSexMale").checked = sexVal === "Male";
+  document.getElementById("immSexFemale").checked = sexVal === "Female";
+
+  document.querySelectorAll("[data-imm-row]").forEach((inp) => {
+    const r = inp.dataset.immRow;
+    const d = inp.dataset.immDose;
+    inp.value = (imm.dates && imm.dates[`${r}_${d}`]) || "";
   });
 
-  document.getElementById("toggleEditImmCardBtn").classList.toggle("d-none", isEditing);
-  document.getElementById("cancelEditImmCardBtn").classList.toggle("d-none", !isEditing);
-  document.getElementById("saveImmCardBtn").classList.toggle("d-none", !isEditing);
+  document.querySelectorAll("[data-imm-rem]").forEach((inp) => {
+    const r = inp.dataset.immRem;
+    inp.value = (imm.remarks && imm.remarks[r]) || "";
+  });
+
+  document.querySelectorAll("[data-imm-blank-name]").forEach((inp) => {
+    const r = inp.dataset.immBlankName;
+    inp.value = (imm.blanks && imm.blanks[r] && imm.blanks[r].name) || "";
+  });
+  document.querySelectorAll("[data-imm-blank-dose]").forEach((inp) => {
+    const r = inp.dataset.immBlankDose;
+    inp.value = (imm.blanks && imm.blanks[r] && imm.blanks[r].dose) || "";
+  });
+  document.querySelectorAll("[data-imm-blank-date]").forEach((inp) => {
+    const r = inp.dataset.immBlankDate;
+    inp.value = (imm.blanks && imm.blanks[r] && imm.blanks[r].date) || "";
+  });
+  document.querySelectorAll("[data-imm-blank-rem]").forEach((inp) => {
+    const r = inp.dataset.immBlankRem;
+    inp.value = (imm.blanks && imm.blanks[r] && imm.blanks[r].rem) || "";
+  });
+
+  setImmunizationEditMode(false);
 }
+
+document.getElementById("addPatientModal").addEventListener("show.bs.modal", () => {
+  document.getElementById("nextPatientIdBadge").textContent = getNextPatientId();
+  document.getElementById("addPatientForm").reset();
+  enhanceSelectDropdowns();
+});
+
+document.getElementById("addPatientForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const newPatient = {
+    patientId: getNextPatientId(),
+    firstName: document.getElementById("regFirstName").value.trim(),
+    middleName: document.getElementById("regMiddleName").value.trim(),
+    lastName: document.getElementById("regLastName").value.trim(),
+    birthDate: document.getElementById("regBirthDate").value,
+    age: Number(document.getElementById("regAge").value) || 0,
+    gender: document.getElementById("regGender").value,
+    purok: document.getElementById("regPurok").value,
+    contact: document.getElementById("regContact").value.trim(),
+    status: "Active",
+    dispensations: []
+  };
+
+  patients.unshift(newPatient);
+  persistPatients();
+  document.getElementById("nextPatientIdBadge").textContent = getNextPatientId();
+  renderPatientTable();
+  bootstrap.Modal.getInstance(document.getElementById("addPatientModal")).hide();
+});
+
+document.getElementById("editPatientInfoBtn").addEventListener("click", () => {
+  const patient = patients.find((p) => p.patientId === selectedPatientId);
+  if (!patient) return;
+
+  document.getElementById("editFirstName").value = patient.firstName || "";
+  document.getElementById("editMiddleName").value = patient.middleName || "";
+  document.getElementById("editLastName").value = patient.lastName || "";
+  document.getElementById("editBirthDate").value = patient.birthDate || "";
+  document.getElementById("editAge").value = patient.age ?? "";
+  document.getElementById("editGender").value = patient.gender || "Male";
+  document.getElementById("editPurok").value = patient.purok || "";
+  document.getElementById("editContact").value = patient.contact || "";
+  enhanceSelectDropdowns();
+
+  document.getElementById("editPatientInfoForm").classList.remove("d-none");
+});
+
+document.getElementById("cancelEditPatientInfoBtn").addEventListener("click", () => {
+  document.getElementById("editPatientInfoForm").classList.add("d-none");
+});
+
+document.getElementById("editPatientInfoForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const patient = patients.find((p) => p.patientId === selectedPatientId);
+  if (!patient) return;
+
+  patient.firstName = document.getElementById("editFirstName").value.trim();
+  patient.middleName = document.getElementById("editMiddleName").value.trim();
+  patient.lastName = document.getElementById("editLastName").value.trim();
+  patient.birthDate = document.getElementById("editBirthDate").value;
+  patient.age = Number(document.getElementById("editAge").value) || 0;
+  patient.gender = document.getElementById("editGender").value;
+  patient.purok = document.getElementById("editPurok").value;
+  patient.contact = document.getElementById("editContact").value.trim();
+
+  persistPatients();
+  renderPatientTable();
+  openPatientDetailsModal(patient.patientId);
+});
+
+document.getElementById("archivePatientBtn").addEventListener("click", () => {
+  const patient = patients.find((p) => p.patientId === selectedPatientId);
+  if (!patient) return;
+  patient.status = "Archived";
+  patient.dateArchived = new Date().toISOString().slice(0, 10);
+  persistPatients();
+  renderPatientTable();
+  renderArchivedTable();
+  openPatientDetailsModal(patient.patientId);
+});
 
 document.getElementById("immunizationCardBtn").addEventListener("click", () => {
-  if (!activeDetailPatient) return;
-  populateImmunizationForm(activeDetailPatient, false);
+  const patient = patients.find((p) => p.patientId === selectedPatientId);
+  if (!patient) return;
+  loadImmunizationCardForPatient(patient);
   bootstrap.Modal.getOrCreateInstance(document.getElementById("immunizationCardModal")).show();
 });
 
@@ -949,39 +851,38 @@ document.getElementById("toggleEditImmCardBtn").addEventListener("click", () => 
 });
 
 document.getElementById("cancelEditImmCardBtn").addEventListener("click", () => {
-  if (!activeDetailPatient) return;
-  populateImmunizationForm(activeDetailPatient, false);
+  const patient = patients.find((p) => p.patientId === selectedPatientId);
+  if (patient) loadImmunizationCardForPatient(patient);
 });
 
 document.getElementById("immunizationCardForm").addEventListener("submit", (e) => {
   e.preventDefault();
-  if (!activeDetailPatient) return;
+  const patient = patients.find((p) => p.patientId === selectedPatientId);
+  if (!patient) return;
 
-  const selectedSex = document.querySelector('input[name="immSex"]:checked')?.value || "Male";
-  const vaccines = {};
-
-  IMMUNIZATION_VACCINES.forEach((vax) => {
-    const dateEls = Array.from(
-      document.querySelectorAll(`.imm-date-input[data-vax-key="${vax.key}"]`)
-    );
-    const remarksEl = document.querySelector(`.imm-remarks-input[data-vax-remarks="${vax.key}"]`);
-    vaccines[vax.key] = {
-      dates: dateEls.map((el) => el.value.trim()),
-      remarks: remarksEl ? remarksEl.value.trim() : ""
-    };
+  const dates = {};
+  document.querySelectorAll("[data-imm-row]").forEach((inp) => {
+    dates[`${inp.dataset.immRow}_${inp.dataset.immDose}`] = inp.value.trim();
   });
 
-  const extraRows = Array.from({ length: EXTRA_BLANK_ROWS }, (_, idx) => ({
-    vaccineName: (document.querySelector(`[data-extra-name="${idx}"]`)?.value || "").trim(),
-    doses: (document.querySelector(`[data-extra-doses="${idx}"]`)?.value || "").trim(),
-    dates: [
-      (document.querySelector(`[data-extra-date="${idx}-0"]`)?.value || "").trim(),
-      (document.querySelector(`[data-extra-date="${idx}-1"]`)?.value || "").trim()
-    ],
-    remarks: (document.querySelector(`[data-extra-remarks="${idx}"]`)?.value || "").trim()
-  }));
+  const remarks = {};
+  document.querySelectorAll("[data-imm-rem]").forEach((inp) => {
+    remarks[inp.dataset.immRem] = inp.value.trim();
+  });
 
-  activeDetailPatient.immunizationCard = {
+  const blanks = {};
+  for (let r = 0; r < IMMUNIZATION_ROWS.length; r++) {
+    const nameEl = document.querySelector(`[data-imm-blank-name="${r}"]`);
+    if (!nameEl) continue;
+    blanks[r] = {
+      name: nameEl.value.trim(),
+      dose: (document.querySelector(`[data-imm-blank-dose="${r}"]`)?.value || "").trim(),
+      date: (document.querySelector(`[data-imm-blank-date="${r}"]`)?.value || "").trim(),
+      rem: (document.querySelector(`[data-imm-blank-rem="${r}"]`)?.value || "").trim()
+    };
+  }
+
+  patient.immunizationCard = {
     childName: document.getElementById("immChildName").value.trim(),
     dob: document.getElementById("immDob").value,
     pob: document.getElementById("immPob").value.trim(),
@@ -990,120 +891,21 @@ document.getElementById("immunizationCardForm").addEventListener("submit", (e) =
     fatherName: document.getElementById("immFatherName").value.trim(),
     birthHeight: document.getElementById("immBirthHeight").value.trim(),
     birthWeight: document.getElementById("immBirthWeight").value.trim(),
-    sex: selectedSex,
+    sex: document.getElementById("immSexMale").checked
+      ? "Male"
+      : document.getElementById("immSexFemale").checked
+      ? "Female"
+      : "",
     healthCenter: document.getElementById("immHealthCenter").value.trim(),
     barangay: document.getElementById("immBarangay").value.trim(),
     familyNo: document.getElementById("immFamilyNo").value.trim(),
-    vaccines,
-    extraRows
+    dates,
+    remarks,
+    blanks
   };
 
-  setImmunizationEditMode(false, activeDetailPatient.immunizationCard);
-});
-
-function openPatientDetailsModal(patientId) {
-  const patient = patients.find((p) => p.id === patientId);
-  if (!patient) return;
-
-  syncPatientDetailsView(patient);
-  setPatientInfoEditMode(false);
-
-  const logs = patient.dispensations || [];
-  document.getElementById("detailDispensationCount").innerHTML = `
-    <img src="../images/dispense_medicine.svg" alt="" class="ui-icon-sm ui-icon-teal" />
-    <span>${logs.length} ${logs.length === 1 ? "Total Dispensation Log" : "Total Dispensation Logs"}</span>
-  `;
-
-  const ledgerBody = document.getElementById("dispensationLedgerBody");
-  ledgerBody.innerHTML = "";
-
-  if (logs.length === 0) {
-    ledgerBody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">No dispensation records found for this patient.</td></tr>`;
-  } else {
-    logs.forEach((entry) => {
-      ledgerBody.insertAdjacentHTML("beforeend", `
-        <tr>
-          <td class="patient-id">${entry.batch}</td>
-          <td>${entry.dateTime}</td>
-          <td class="fw-semibold text-dark">${entry.medicine}</td>
-          <td class="fw-bold text-teal">${entry.qty}</td>
-          <td>${entry.expiration}</td>
-          <td>${entry.by}</td>
-        </tr>
-      `);
-    });
-  }
-
-  document.getElementById("archivePatientBtn").onclick = () => {
-    patient.status = "Archived";
-    patient.dateArchived = "2024-10-24";
-    bootstrap.Modal.getInstance(document.getElementById("patientDetailsModal")).hide();
-    renderPatients();
-    renderArchivedPatients();
-  };
-
-  bootstrap.Modal.getOrCreateInstance(document.getElementById("patientDetailsModal")).show();
-}
-
-document.getElementById("editPatientInfoBtn").addEventListener("click", () => {
-  setPatientInfoEditMode(true);
-});
-
-document.getElementById("cancelEditPatientInfoBtn").addEventListener("click", () => {
-  setPatientInfoEditMode(false);
-});
-
-document.getElementById("editPatientInfoForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  if (!activeDetailPatient) return;
-
-  activeDetailPatient.firstName = document.getElementById("editFirstName").value.trim();
-  activeDetailPatient.middleName = document.getElementById("editMiddleName").value.trim();
-  activeDetailPatient.lastName = document.getElementById("editLastName").value.trim();
-  activeDetailPatient.birthDate = document.getElementById("editBirthDate").value;
-  activeDetailPatient.age = Number(document.getElementById("editAge").value);
-  activeDetailPatient.gender = document.getElementById("editGender").value;
-  activeDetailPatient.purok = document.getElementById("editPurok").value;
-  activeDetailPatient.contact = document.getElementById("editContact").value.trim();
-
-  syncPatientDetailsView(activeDetailPatient);
-  setPatientInfoEditMode(false);
-  renderPatients();
-  renderArchivedPatients();
-});
-
-document.getElementById("addPatientModal").addEventListener("show.bs.modal", () => {
-  document.getElementById("nextPatientIdBadge").textContent = getNextPatientId();
-  document.getElementById("addPatientForm").reset();
-  document.querySelectorAll("#addPatientForm select.custom-select").forEach(syncSelectDropdowns);
-});
-
-document.getElementById("addPatientForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const newId = getNextPatientId();
-  patientSeq += 1;
-
-  const purokVal = document.getElementById("regPurok").value;
-  patients.unshift({
-    id: newId,
-    firstName: document.getElementById("regFirstName").value.trim(),
-    middleName: document.getElementById("regMiddleName").value.trim(),
-    lastName: document.getElementById("regLastName").value.trim(),
-    purok: purokVal,
-    age: Number(document.getElementById("regAge").value),
-    gender: document.getElementById("regGender").value,
-    status: "Active",
-    birthDate: document.getElementById("regBirthDate").value,
-    contact: document.getElementById("regContact").value.trim(),
-    dispensations: []
-  });
-
-  bootstrap.Modal.getInstance(document.getElementById("addPatientModal")).hide();
-  renderPatients();
-});
-
-document.getElementById("archivedPatientsModal").addEventListener("show.bs.modal", () => {
-  renderArchivedPatients();
+  persistPatients();
+  setImmunizationEditMode(false);
 });
 
 function syncClearBtn(input, btn) {
@@ -1114,76 +916,37 @@ clearSearchBtn.addEventListener("click", () => {
   searchInput.value = "";
   syncClearBtn(searchInput, clearSearchBtn);
   searchInput.focus();
-  renderPatients();
+  renderPatientTable();
 });
 
 searchInput.addEventListener("input", () => {
   syncClearBtn(searchInput, clearSearchBtn);
-  renderPatients();
+  renderPatientTable();
 });
 
-[purokFilter, genderFilter, ageFilter, statusFilter].forEach((el) => {
-  el.addEventListener("change", () => {
-    renderPatients();
-  });
-});
+purokFilter.addEventListener("change", renderPatientTable);
+genderFilter.addEventListener("change", renderPatientTable);
+ageFilter.addEventListener("change", renderPatientTable);
+statusFilter.addEventListener("change", renderPatientTable);
 
 clearArchivedSearchBtn.addEventListener("click", () => {
   archivedSearchInput.value = "";
   syncClearBtn(archivedSearchInput, clearArchivedSearchBtn);
   archivedSearchInput.focus();
-  renderArchivedPatients();
+  renderArchivedTable();
 });
 
 archivedSearchInput.addEventListener("input", () => {
   syncClearBtn(archivedSearchInput, clearArchivedSearchBtn);
-  renderArchivedPatients();
+  renderArchivedTable();
 });
 
-archivedPurokFilter.addEventListener("change", () => {
-  renderArchivedPatients();
-});
-
-/* Fade out before going to another page */
-function initPageLeaveAnimation() {
-  const mainContent = document.querySelector(".main-content");
-  if (!mainContent) return;
-
-  document.querySelectorAll(".sidebar-nav .nav-link[href]").forEach((link) => {
-    link.addEventListener("click", (e) => {
-      const href = link.getAttribute("href");
-      if (!href || href.startsWith("#") || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-
-      e.preventDefault();
-
-      const targetFile = href.split("/").pop();
-      const currentFile = window.location.pathname.split("/").pop();
-      if (targetFile === currentFile) return;
-
-      if (window.innerWidth > 991.98) {
-        saveSidebarCollapsedState(getSidebarCollapsedState());
-      }
-
-      setSidebarTransitionDisabled(true);
-      mainContent.classList.remove("is-page-entering");
-      mainContent.classList.add("is-page-leaving");
-      setTimeout(() => { window.location.href = href; }, 140);
-    });
-  });
-
-  window.addEventListener("pageshow", (e) => {
-    if (!e.persisted) return;
-    setSidebarTransitionDisabled(false);
-    mainContent.classList.remove("is-page-leaving", "is-page-entering");
-    void mainContent.offsetWidth;
-    mainContent.classList.add("is-page-entering");
-  });
-}
+archivedPurokFilter.addEventListener("change", renderArchivedTable);
 
 initSidebarIconStates();
 initSidebarCollapse();
+initPageLeaveAnimation();
 populatePurokSelects();
 enhanceSelectDropdowns();
-initPageLeaveAnimation();
-renderPatients();
-renderArchivedPatients();
+buildImmunizationScheduleRows();
+loadPatients();

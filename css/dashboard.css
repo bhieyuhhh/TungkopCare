@@ -13,7 +13,8 @@
 
 html,
 body {
-  overflow-x: clip;
+  height: 100%;
+  overflow: hidden;
 }
 
 body {
@@ -24,13 +25,13 @@ body {
     radial-gradient(circle at 22% 35%, rgba(110, 231, 183, 0.20) 0%, transparent 45%),
     radial-gradient(circle at 78% 22%, rgba(34, 211, 238, 0.20) 0%, transparent 48%),
     radial-gradient(circle at 65% 78%, rgba(45, 212, 191, 0.15) 0%, transparent 50%);
-  min-height: 100vh;
 }
 
 .app-wrapper {
   position: relative;
-  min-height: 100vh;
-  overflow-x: clip;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
 }
 
 .text-teal {
@@ -43,7 +44,9 @@ body {
   top: 0;
   width: var(--sidebar-width);
   height: 100vh;
+  height: 100dvh;
   max-height: 100vh;
+  max-height: 100dvh;
   overflow: visible;
   background-color: #FFFFFF;
   border-right: 1px solid var(--border-color);
@@ -383,16 +386,21 @@ body {
 /* ==================== MAIN CONTENT & 5 KPI CARDS ==================== */
 .main-content {
   min-width: 0;
-  padding: 1.75rem 2.25rem 2.25rem;
-  overflow-x: clip;
+  height: 100%;
+  padding: 1.35rem 2.25rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .main-content > .page-header {
-  margin-bottom: 1.5rem;
+  flex-shrink: 0;
+  margin-bottom: 1.1rem !important;
 }
 
 .main-content > .row {
-  margin-bottom: 1.25rem;
+  flex-shrink: 0;
+  margin-bottom: 1.1rem !important;
 }
 
 .page-title {
@@ -475,8 +483,8 @@ body {
 
 .kpi-card {
   border-radius: 14px;
-  padding: 1.15rem 1.15rem;
-  min-height: 108px;
+  padding: 1.05rem 1.15rem;
+  min-height: 100px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -573,6 +581,21 @@ body {
   overflow: hidden;
   border: 1px solid rgba(226, 232, 240, 0.85);
   margin-bottom: 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.table-card-accent,
+.recent-toolbar {
+  flex-shrink: 0;
+}
+
+.table-card .table-responsive {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .table-card-accent {
@@ -581,7 +604,7 @@ body {
 }
 
 .recent-toolbar {
-  padding: 1.15rem 1.5rem;
+  padding: 1rem 1.5rem;
   border-bottom: 1px solid #F1F5F9;
 }
 
@@ -716,6 +739,12 @@ body {
   height: 40px;
 }
 
+.txn-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
 .txn-table thead th,
 .items-ledger-table thead th {
   font-size: 0.72rem;
@@ -724,14 +753,14 @@ body {
   letter-spacing: 0.04em;
   background-color: #FAFBFC;
   border-bottom: 1px solid var(--border-color);
-  padding: 0.85rem 1.25rem;
+  padding: 0.75rem 1.25rem;
   white-space: nowrap;
 }
 
 .txn-table tbody td,
 .items-ledger-table tbody td {
   font-size: 0.85rem;
-  padding: 0.85rem 1.25rem;
+  padding: 0.72rem 1.25rem;
   border-bottom: 1px solid #F1F5F9;
   color: #334155;
   white-space: nowrap;
@@ -1141,7 +1170,16 @@ body {
 }
 
 @media (max-width: 991.98px) {
+  html,
+  body {
+    height: auto;
+    overflow-x: clip;
+    overflow-y: auto;
+  }
   .app-wrapper {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
     flex-direction: column;
   }
   .sidebar {
@@ -1165,7 +1203,9 @@ body {
     transform: rotate(90deg);
   }
   .main-content {
+    height: auto;
     padding: 1.5rem 1rem;
+    overflow: visible;
   }
   .recent-search-wrap,
   .recent-type-select {

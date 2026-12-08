@@ -677,7 +677,7 @@ body {
 .hp-modal-topbar {
   background-color: #FFFFFF;
   border-bottom: 1px solid var(--border-color);
-  padding: 0.85rem 1.5rem;
+  padding: 0.75rem 1.5rem;
   flex-shrink: 0;
 }
 
@@ -685,7 +685,7 @@ body {
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
-  padding: 1.25rem 1.5rem 2rem;
+  padding: 0.85rem 1.25rem 1.25rem;
 }
 
 .modal-icon-box {
@@ -706,39 +706,52 @@ body {
   color: var(--text-muted);
 }
 
-/* ==================== CVD/NCD OFFICIAL FORM PAPER ==================== */
+/* ==================== CVD/NCD OFFICIAL FORM PAPER (SLIGHTLY LARGER READABLE FONT) ==================== */
 .ra-form-paper {
-  min-width: 1280px;
+  min-width: 1320px;
+  display: grid;
+  grid-template-columns: 285px 345px 1fr;
+  align-items: stretch;
   background-color: #FFFFFF;
   border: 1.5px solid var(--form-border);
   color: #0F172A;
-  font-size: 0.74rem;
+  font-size: 0.78rem;
 }
 
-.ra-top-grid {
-  display: grid;
-  grid-template-columns: 280px 330px 1fr;
-  border-bottom: 1.5px solid var(--form-border);
-}
-
-.ra-top-left,
-.ra-top-center {
-  border-right: 1.5px solid var(--form-border);
+.ra-col-left,
+.ra-col-center {
   display: flex;
   flex-direction: column;
+  border-right: 1.5px solid var(--form-border);
+}
+
+.ra-col-right {
+  display: flex;
+  flex-direction: column;
+}
+
+.ra-cell-block {
+  padding: 0.3rem 0.45rem;
+  border-bottom: 1px solid #94A3B8;
+}
+
+.ra-cell-block:last-child {
+  border-bottom: none;
+}
+
+.ra-footer-cell {
+  margin-top: auto;
+  border-top: 1.5px solid var(--form-border);
+  background-color: #F8FAFC;
+  padding: 0.36rem 0.48rem;
 }
 
 .ra-field-row {
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.28rem 0.5rem;
-  border-bottom: 1px solid #CBD5E1;
-  font-size: 0.71rem;
-}
-
-.ra-field-row:last-child {
-  border-bottom: none;
+  padding: 0.12rem 0;
+  font-size: 0.76rem;
 }
 
 .ra-field-row label,
@@ -754,9 +767,10 @@ body {
   border: none;
   border-bottom: 1px dashed #64748B;
   background: transparent;
-  font-size: 0.72rem;
+  font-size: 0.77rem;
   color: #0F172A;
   padding: 1px 4px;
+  line-height: 1.25;
 }
 
 .ra-line-input:focus,
@@ -769,33 +783,37 @@ body {
 .ra-form-banner {
   background-color: #E6F4F1;
   border-bottom: 1.5px solid var(--form-border);
-  padding: 0.45rem 0.6rem;
+  padding: 0.36rem 0.55rem;
   text-align: center;
 }
 
 .ra-form-title {
-  font-size: 0.92rem;
+  font-size: 0.96rem;
   font-weight: 700;
   letter-spacing: 0.01em;
+  line-height: 1.2;
 }
 
 .ra-form-subtitle {
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-style: italic;
   color: #334155;
+  line-height: 1.2;
 }
 
 .ra-split-row {
   display: flex;
   border-bottom: 1px solid #CBD5E1;
+  margin: 0 -0.45rem;
 }
 
 .ra-split-cell {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.28rem 0.45rem;
+  gap: 0.28rem;
+  padding: 0.18rem 0.42rem;
   border-right: 1px solid #CBD5E1;
+  font-size: 0.75rem;
 }
 
 .ra-split-cell:last-child {
@@ -808,61 +826,59 @@ body {
 }
 
 .ra-sex-box {
-  width: 95px;
+  width: 96px;
   flex-shrink: 0;
 }
 
-.ra-inline-opts {
+.ra-inline-opts,
+.ra-inline-between {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.38rem;
 }
 
-.ra-top-right {
-  background-color: #FFFFFF;
+.ra-inline-between {
+  justify-content: space-between;
 }
 
 .ra-q-header {
   background-color: #E6F4F1;
   font-weight: 700;
   text-align: center;
-  padding: 0.3rem 0.5rem;
+  padding: 0.26rem 0.48rem;
   border-bottom: 1px solid var(--form-border);
-  font-size: 0.72rem;
+  font-size: 0.77rem;
 }
 
 .ra-q-subhead {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.25rem 0.5rem;
+  gap: 0.7rem;
+  padding: 0.2rem 0.48rem;
   border-bottom: 1px solid #CBD5E1;
   font-weight: 600;
   background-color: #F8FAFC;
+  font-size: 0.75rem;
 }
 
 .ra-q-item {
-  padding: 0.22rem 0.5rem;
+  padding: 0.16rem 0.48rem;
   border-bottom: 1px solid #E2E8F0;
-  font-size: 0.67rem;
-  line-height: 1.25;
-}
-
-.ra-q-item:last-child {
-  border-bottom: none;
+  font-size: 0.71rem;
+  line-height: 1.22;
 }
 
 .ra-q-yn {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.6rem;
   margin-top: 2px;
 }
 
 .ra-skip-note {
-  font-size: 0.62rem;
+  font-size: 0.66rem;
   font-style: italic;
   color: #475569;
 }
@@ -874,7 +890,8 @@ body {
   gap: 3px;
   cursor: pointer;
   margin-bottom: 0;
-  font-size: 0.68rem;
+  font-size: 0.72rem;
+  line-height: 1.2;
 }
 
 .ra-chk input[type="checkbox"],
@@ -886,40 +903,27 @@ body {
   flex-shrink: 0;
 }
 
-.ra-mid-grid {
-  display: grid;
-  grid-template-columns: 280px 330px 1fr;
-  border-bottom: 1.5px solid var(--form-border);
-}
-
-.ra-mid-left,
-.ra-mid-center {
-  padding: 0.45rem 0.5rem;
-  border-right: 1.5px solid var(--form-border);
-}
-
-.ra-mid-right {
-  padding: 0.45rem 0.5rem;
-}
-
 .ra-sec-title {
   font-weight: 700;
-  font-size: 0.73rem;
+  font-size: 0.78rem;
   color: #0F172A;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.14rem;
+  line-height: 1.2;
 }
 
 .ra-small-note {
-  font-size: 0.65rem;
-  line-height: 1.25;
+  font-size: 0.69rem;
+  line-height: 1.2;
   color: #334155;
+  margin-bottom: 0.14rem;
 }
 
 .ra-mini-table,
 .ra-bp-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.67rem;
+  font-size: 0.71rem;
+  margin-top: 0.14rem;
 }
 
 .ra-mini-table th,
@@ -927,7 +931,8 @@ body {
 .ra-bp-table th,
 .ra-bp-table td {
   border: 1px solid #94A3B8;
-  padding: 0.16rem 0.25rem;
+  padding: 0.1rem 0.25rem;
+  line-height: 1.2;
 }
 
 .ra-mini-table th,
@@ -939,14 +944,15 @@ body {
 
 .ra-bmi-grid {
   display: grid;
-  grid-template-columns: 1fr 115px;
+  grid-template-columns: 1fr 116px;
   gap: 0.35rem;
+  margin-top: 0.16rem;
 }
 
 .ra-bmi-result-box {
   border: 1px solid #94A3B8;
   border-radius: 4px;
-  padding: 0.25rem;
+  padding: 0.2rem;
   text-align: center;
   background-color: #F8FAFC;
 }
@@ -954,7 +960,7 @@ body {
 .ra-bmi-input {
   width: 100%;
   border: 1px solid #CBD5E1;
-  border-radius: 4px;
+  border-radius: 3px;
   text-align: center;
   font-weight: 700;
   font-size: 0.8rem;
@@ -962,16 +968,17 @@ body {
 }
 
 .ra-bmi-ref {
-  font-size: 0.58rem;
-  line-height: 1.2;
+  font-size: 0.62rem;
+  line-height: 1.18;
   color: #475569;
   margin-top: 2px;
 }
 
 .ra-formula-note {
-  font-size: 0.61rem;
+  font-size: 0.65rem;
   color: #475569;
-  line-height: 1.2;
+  line-height: 1.18;
+  margin-top: 0.14rem;
 }
 
 .ra-bp-input {
@@ -979,14 +986,14 @@ body {
   border: none;
   background: transparent;
   text-align: center;
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   padding: 0;
 }
 
 .ra-two-col-checks {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.2rem 0.35rem;
+  gap: 0.14rem 0.35rem;
 }
 
 .ra-fiber-row,
@@ -994,70 +1001,56 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 0.35rem;
-  font-size: 0.66rem;
-  margin-bottom: 0.18rem;
+  gap: 0.3rem;
+  font-size: 0.7rem;
+  line-height: 1.18;
+  margin-bottom: 0.12rem;
 }
 
 .ra-alert-banner {
   background-color: #F0FDFA;
-  border: 1px solid #99F6E4;
-  border-radius: 4px;
-  padding: 0.25rem 0.45rem;
-  font-size: 0.64rem;
+  border-bottom: 1px solid #CBD5E1;
+  padding: 0.18rem 0.48rem;
+  font-size: 0.69rem;
   font-weight: 600;
   color: #0F766E;
-  margin-top: 0.25rem;
+  line-height: 1.2;
 }
 
 .ra-labs-split {
   display: grid;
   grid-template-columns: 1fr 1.15fr;
-  gap: 0.5rem;
-  border-top: 1px solid #CBD5E1;
-  padding-top: 0.35rem;
+  border-bottom: 1px solid #94A3B8;
 }
 
 .ra-labs-col-left {
-  border-right: 1px solid #CBD5E1;
-  padding-right: 0.45rem;
+  border-right: 1px solid #94A3B8;
+  padding: 0.28rem 0.45rem;
+}
+
+.ra-labs-col-right {
+  padding: 0.28rem 0.45rem;
 }
 
 .ra-lab-block {
   border-bottom: 1px dashed #CBD5E1;
-  padding-bottom: 0.25rem;
-  margin-bottom: 0.25rem;
+  padding-bottom: 0.18rem;
+  margin-bottom: 0.18rem;
 }
 
 .ra-lab-block:last-child {
   border-bottom: none;
   margin-bottom: 0;
+  padding-bottom: 0;
 }
 
 .ra-mgmt-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.65rem;
-  border-top: 1px solid #CBD5E1;
-  padding-top: 0.35rem;
-  margin-top: 0.35rem;
-}
-
-.ra-bottom-grid {
-  display: grid;
-  grid-template-columns: 280px 330px 1fr;
-  background-color: #F8FAFC;
-}
-
-.ra-bottom-sig,
-.ra-bottom-risk {
-  padding: 0.4rem 0.5rem;
-  border-right: 1.5px solid var(--form-border);
-}
-
-.ra-bottom-findings {
-  padding: 0.4rem 0.5rem;
+  gap: 0.55rem;
+  padding: 0.25rem 0.48rem;
+  font-size: 0.73rem;
 }
 
 /* ==================== RESPONSIVE & PAGE ANIMATIONS ==================== */

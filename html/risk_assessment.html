@@ -222,10 +222,9 @@
           <form id="riskAssessmentForm" autocomplete="off">
             <div class="ra-form-paper">
 
-              <!-- TOP 3-COLUMN HEADER -->
-              <div class="ra-top-grid">
-                <!-- Left: ID No., Date of Assessment, Name, Address, Occupation -->
-                <div class="ra-top-left">
+              <!-- LEFT COLUMN: ID/Demographics + Family History + Obesity/BP + Bottom Signature -->
+              <div class="ra-col-left">
+                <div class="ra-cell-block">
                   <div class="ra-field-row">
                     <label for="raIdNo">ID No.</label>
                     <input type="text" id="raIdNo" name="raIdNo" class="ra-line-input" placeholder="Enter ID No." />
@@ -248,12 +247,106 @@
                   </div>
                 </div>
 
-                <!-- Center: Title + Birth Date / Age, Civil Status / Sex, Contact Numbers, Educational Attainment -->
-                <div class="ra-top-center">
-                  <div class="ra-form-banner">
-                    <div class="ra-form-title">CVD/NCD RISK ASSESSMENT FORM</div>
-                    <div class="ra-form-subtitle">For adults 20 years old and above</div>
+                <div class="ra-cell-block">
+                  <div class="ra-sec-title">Family History</div>
+                  <div class="ra-small-note">Does patient have 1<sup>st</sup> degree relative with:</div>
+                  <table class="ra-mini-table">
+                    <thead>
+                      <tr>
+                        <th></th>
+                        <th>Yes</th>
+                        <th>No</th>
+                      </tr>
+                    </thead>
+                    <tbody id="familyHistoryBody"></tbody>
+                  </table>
+                </div>
+
+                <div class="ra-cell-block">
+                  <div class="ra-inline-between">
+                    <span class="ra-sec-title mb-0">Obesity</span>
+                    <span class="ra-inline-opts">
+                      <label class="ra-chk"><input type="checkbox" name="obesityFlag" value="Yes" /> Yes</label>
+                      <label class="ra-chk"><input type="checkbox" name="obesityFlag" value="No" /> No</label>
+                    </span>
                   </div>
+
+                  <div class="ra-bmi-grid">
+                    <div>
+                      <div class="ra-field-row">
+                        <label for="raHeightCm">Ht (cm)</label>
+                        <input type="number" step="0.1" id="raHeightCm" name="raHeightCm" class="ra-line-input" />
+                      </div>
+                      <div class="ra-field-row">
+                        <label for="raWeightKg">Wt (kg)</label>
+                        <input type="number" step="0.1" id="raWeightKg" name="raWeightKg" class="ra-line-input" />
+                      </div>
+                    </div>
+                    <div class="ra-bmi-result-box">
+                      <div class="fw-bold">BMI</div>
+                      <input type="text" id="raBmiValue" name="raBmiValue" class="ra-bmi-input" readonly placeholder="--" />
+                      <div class="ra-bmi-ref">Overweight: 25.0-29.9<br>Obese: &ge;30.0</div>
+                    </div>
+                  </div>
+                  <div class="ra-formula-note">BMI = [Wt (kg) &divide; Ht (cm) &divide; Ht (cm)] 10,000</div>
+
+                  <div class="ra-field-row">
+                    <span class="ra-lbl">Central Adiposity</span>
+                    <label class="ra-chk"><input type="checkbox" name="centralAdiposity" value="Yes" /> Yes</label>
+                    <label class="ra-chk"><input type="checkbox" name="centralAdiposity" value="No" /> No</label>
+                  </div>
+                  <div class="ra-field-row">
+                    <label for="raWaistCm">Waist circumference (cm)</label>
+                    <input type="number" step="0.1" id="raWaistCm" name="raWaistCm" class="ra-line-input" />
+                  </div>
+
+                  <div class="ra-field-row">
+                    <span class="ra-lbl">Raised BP</span>
+                    <label class="ra-chk"><input type="checkbox" name="raisedBp" value="Yes" /> Yes</label>
+                    <label class="ra-chk"><input type="checkbox" name="raisedBp" value="No" /> No</label>
+                  </div>
+
+                  <table class="ra-bp-table">
+                    <thead>
+                      <tr>
+                        <th></th>
+                        <th>1<sup>st</sup></th>
+                        <th>2<sup>nd</sup></th>
+                        <th>Average</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td class="fw-semibold">Systolic</td>
+                        <td><input type="number" id="bpSys1" name="bpSys1" class="ra-bp-input" /></td>
+                        <td><input type="number" id="bpSys2" name="bpSys2" class="ra-bp-input" /></td>
+                        <td><input type="text" id="bpSysAvg" name="bpSysAvg" class="ra-bp-input fw-bold" readonly /></td>
+                      </tr>
+                      <tr>
+                        <td class="fw-semibold">Diastolic</td>
+                        <td><input type="number" id="bpDia1" name="bpDia1" class="ra-bp-input" /></td>
+                        <td><input type="number" id="bpDia2" name="bpDia2" class="ra-bp-input" /></td>
+                        <td><input type="text" id="bpDiaAvg" name="bpDiaAvg" class="ra-bp-input fw-bold" readonly /></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div class="ra-formula-note">Always get the average of two readings<br>Obtained at least 2 minutes apart.</div>
+                </div>
+
+                <div class="ra-cell-block ra-footer-cell">
+                  <label for="raBottomSignature" class="fw-bold d-block">Name and Signature</label>
+                  <input type="text" id="raBottomSignature" name="raBottomSignature" class="ra-line-input" placeholder="Name and Signature" />
+                </div>
+              </div>
+
+              <!-- CENTER COLUMN: Banner + Birth/Civil/Contact/Edu + Smoking/Alcohol/Diet/Activity/Assessed by + Risk Level -->
+              <div class="ra-col-center">
+                <div class="ra-form-banner">
+                  <div class="ra-form-title">CVD/NCD RISK ASSESSMENT FORM</div>
+                  <div class="ra-form-subtitle">For adults 20 years old and above</div>
+                </div>
+
+                <div class="ra-cell-block">
                   <div class="ra-split-row">
                     <div class="ra-split-cell flex-grow-1">
                       <label for="raBirthDate">Birth Date:</label>
@@ -291,187 +384,40 @@
                   </div>
                 </div>
 
-                <!-- Right: Questionnaire to Determine Probable Angina, Heart Attack, Stroke or TIA -->
-                <div class="ra-top-right">
-                  <div class="ra-q-header">Questionnaire to Determine Probable Angina, Heart Attack, Stroke or Transient Ischemic Attack</div>
-                  <div class="ra-q-subhead">
-                    <span>Angina or Heart Attack:</span>
-                    <label class="ra-chk"><input type="checkbox" name="anginaSummary" value="Yes" /> Yes</label>
-                    <label class="ra-chk"><input type="checkbox" name="anginaSummary" value="No" /> No</label>
-                  </div>
-
-                  <div class="ra-q-item">
-                    <div>1. Have you had any pain or discomfort or any pressure or heaviness in your chest? <em>Nakakaramdam ka ba ng pananalit o kabigatan sa iyong dibdib?</em></div>
-                    <div class="ra-q-yn">
-                      <label class="ra-chk"><input type="checkbox" name="q1ChestPain" value="Yes" /> Yes/Oo</label>
-                      <label class="ra-chk"><input type="checkbox" name="q1ChestPain" value="No" /> No/Hindi</label>
-                      <span class="ra-skip-note">If NO, go to Question 8.</span>
-                    </div>
-                  </div>
-
-                  <div class="ra-q-item">
-                    <div>2. Do you get the pain in the center of the chest or left chest or left arm? <em>Ang sakit ba ay nasa gitna ng dibdib, sa kaliwang bahagi ng dibdib o sa kaliwang braso?</em></div>
-                    <div class="ra-q-yn">
-                      <label class="ra-chk"><input type="checkbox" name="q2ChestLocation" value="Yes" /> Yes/Oo</label>
-                      <label class="ra-chk"><input type="checkbox" name="q2ChestLocation" value="No" /> No/Hindi</label>
-                      <span class="ra-skip-note">If NO, go to Question 8.</span>
-                    </div>
-                  </div>
-
-                  <div class="ra-q-item">
-                    <div>3. Do you get it when you walk uphill or hurry? <em>Nararamdaman mo ba ito kung ikaw ay nagmamadali o naglalakad nang mabilis o paakyat?</em></div>
-                    <div class="ra-q-yn">
-                      <label class="ra-chk"><input type="checkbox" name="q3WalkHurry" value="Yes" /> Yes/Oo</label>
-                      <label class="ra-chk"><input type="checkbox" name="q3WalkHurry" value="No" /> No/Hindi</label>
-                    </div>
-                  </div>
-
-                  <div class="ra-q-item">
-                    <div>4. Do you slowdown if you get the pain while walking? <em>Tumitigil ka ba sa paglalakad kapag sumasakit ang iyong dibdib?</em></div>
-                    <div class="ra-q-yn">
-                      <label class="ra-chk"><input type="checkbox" name="q4SlowDown" value="Yes" /> Yes/Oo</label>
-                      <label class="ra-chk"><input type="checkbox" name="q4SlowDown" value="No" /> No/Hindi</label>
-                    </div>
-                  </div>
-
-                  <div class="ra-q-item">
-                    <div>5. Does the pain go away if you stand still or if you have take a tablet under the tongue? <em>Nawawala ba ang sakit kapag ikaw ay di kumilos o kapag naglagay ka ng gamot sa ilalim ng iyong dila?</em></div>
-                    <div class="ra-q-yn">
-                      <label class="ra-chk"><input type="checkbox" name="q5StandOrTablet" value="Yes" /> Yes/Oo</label>
-                      <label class="ra-chk"><input type="checkbox" name="q5StandOrTablet" value="No" /> No/Hindi</label>
-                    </div>
-                  </div>
-
-                  <div class="ra-q-item">
-                    <div>6. Does the pain go away in less than 10 minutes? <em>Nawawala ba ang sakit sa loob ng 10 minuto?</em></div>
-                    <div class="ra-q-yn">
-                      <label class="ra-chk"><input type="checkbox" name="q6Under10Min" value="Yes" /> Yes/Oo</label>
-                      <label class="ra-chk"><input type="checkbox" name="q6Under10Min" value="No" /> No/Hindi</label>
-                    </div>
-                  </div>
-
-                  <div class="ra-q-item">
-                    <div>7. Have you ever had a severe chest pain across the front of your chest lasting for half an hour or more? <em>Nakaramdam ka na ba ng pananakit ng dibdib na tumagal ng kalahating oras o higit pa?</em></div>
-                    <div class="ra-q-yn">
-                      <label class="ra-chk"><input type="checkbox" name="q7Severe30Min" value="Yes" /> Yes/Oo</label>
-                      <label class="ra-chk"><input type="checkbox" name="q7Severe30Min" value="No" /> No/Hindi</label>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- MIDDLE 3-COLUMN SECTION -->
-              <div class="ra-mid-grid">
-                <!-- Left: Family History, Obesity, Central Adiposity, Raised BP -->
-                <div class="ra-mid-left">
-                  <div class="ra-sec-title">Family History</div>
-                  <div class="ra-small-note mb-1">Does patient have 1<sup>st</sup> degree relative with:</div>
-                  <table class="ra-mini-table mb-2">
-                    <thead>
-                      <tr>
-                        <th>Condition</th>
-                        <th>Yes</th>
-                        <th>No</th>
-                      </tr>
-                    </thead>
-                    <tbody id="familyHistoryBody"></tbody>
-                  </table>
-
-                  <div class="ra-sec-title">Obesity</div>
-                  <div class="d-flex gap-3 mb-2">
-                    <label class="ra-chk"><input type="checkbox" name="obesityFlag" value="Yes" /> Yes</label>
-                    <label class="ra-chk"><input type="checkbox" name="obesityFlag" value="No" /> No</label>
-                  </div>
-                  <div class="ra-bmi-grid mb-2">
-                    <div>
-                      <div class="ra-field-row">
-                        <label for="raHeightCm">Ht (cm)</label>
-                        <input type="number" step="0.1" id="raHeightCm" name="raHeightCm" class="ra-line-input" />
-                      </div>
-                      <div class="ra-field-row">
-                        <label for="raWeightKg">Wt (kg)</label>
-                        <input type="number" step="0.1" id="raWeightKg" name="raWeightKg" class="ra-line-input" />
-                      </div>
-                    </div>
-                    <div class="ra-bmi-result-box">
-                      <div class="fw-bold">BMI</div>
-                      <input type="text" id="raBmiValue" name="raBmiValue" class="ra-bmi-input" readonly placeholder="--" />
-                      <div class="ra-bmi-ref">Overweight: 25.0-29.9<br>Obese: &ge;30.0</div>
-                    </div>
-                  </div>
-                  <div class="ra-formula-note mb-2">BMI = [Wt (kg) &divide; Ht (cm) &divide; Ht (cm)] 10,000</div>
-
-                  <div class="ra-field-row">
-                    <span class="ra-lbl">Central Adiposity</span>
-                    <label class="ra-chk"><input type="checkbox" name="centralAdiposity" value="Yes" /> Yes</label>
-                    <label class="ra-chk"><input type="checkbox" name="centralAdiposity" value="No" /> No</label>
-                  </div>
-                  <div class="ra-field-row mb-2">
-                    <label for="raWaistCm">Waist circumference (cm)</label>
-                    <input type="number" step="0.1" id="raWaistCm" name="raWaistCm" class="ra-line-input" />
-                  </div>
-
-                  <div class="ra-field-row">
-                    <span class="ra-lbl">Raised BP</span>
-                    <label class="ra-chk"><input type="checkbox" name="raisedBp" value="Yes" /> Yes</label>
-                    <label class="ra-chk"><input type="checkbox" name="raisedBp" value="No" /> No</label>
-                  </div>
-                  <table class="ra-bp-table mt-1">
-                    <thead>
-                      <tr>
-                        <th>Reading</th>
-                        <th>1<sup>st</sup></th>
-                        <th>2<sup>nd</sup></th>
-                        <th>Average</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td class="fw-semibold">Systolic</td>
-                        <td><input type="number" id="bpSys1" name="bpSys1" class="ra-bp-input" /></td>
-                        <td><input type="number" id="bpSys2" name="bpSys2" class="ra-bp-input" /></td>
-                        <td><input type="text" id="bpSysAvg" name="bpSysAvg" class="ra-bp-input fw-bold" readonly /></td>
-                      </tr>
-                      <tr>
-                        <td class="fw-semibold">Diastolic</td>
-                        <td><input type="number" id="bpDia1" name="bpDia1" class="ra-bp-input" /></td>
-                        <td><input type="number" id="bpDia2" name="bpDia2" class="ra-bp-input" /></td>
-                        <td><input type="text" id="bpDiaAvg" name="bpDiaAvg" class="ra-bp-input fw-bold" readonly /></td>
-                      </tr>
-                    </tbody>
-                  </table>
-                  <div class="ra-formula-note mt-1">Always get the average of two readings obtained at least 2 minutes apart.</div>
-                </div>
-
-                <!-- Center: Smoking, Alcohol, High Fat/High Salt, Dietary Fiber, Physical Activity, Assessed by -->
-                <div class="ra-mid-center">
+                <div class="ra-cell-block">
                   <div class="ra-sec-title">Smoking (Tobacco/Cigarette)</div>
-                  <div class="ra-two-col-checks mb-2">
+                  <div class="ra-two-col-checks">
                     <label class="ra-chk"><input type="checkbox" name="smoking" value="Never smoke" /> Never smoke</label>
                     <label class="ra-chk"><input type="checkbox" name="smoking" value="Stopped > a year" /> Stopped &gt; a year</label>
                     <label class="ra-chk"><input type="checkbox" name="smoking" value="Current smoker" /> Current smoker</label>
                     <label class="ra-chk"><input type="checkbox" name="smoking" value="Stopped < a year" /> Stopped &lt; a year</label>
                     <label class="ra-chk"><input type="checkbox" name="smoking" value="Passive smoker" /> Passive smoker</label>
                   </div>
+                </div>
 
+                <div class="ra-cell-block">
                   <div class="ra-sec-title">Alcohol Intake</div>
-                  <div class="d-flex gap-3 mb-1">
+                  <div class="d-flex gap-3">
                     <label class="ra-chk"><input type="checkbox" name="alcoholIntake" value="Never consumed" /> Never consumed</label>
                     <label class="ra-chk"><input type="checkbox" name="alcoholIntake" value="Yes" /> Yes</label>
                   </div>
-                  <div class="ra-small-note mb-1"><strong>Excessive Alcohol Intake:</strong> In the past month, had 5 drinks in a row for male or 4 drinks in a row for female in one occasion</div>
-                  <div class="d-flex gap-3 mb-2">
+                  <div class="ra-small-note"><strong>Excessive Alcohol Intake:</strong> In the past month, had 5 drinks in a row for male or 4 drinks in a row for female in one occasion</div>
+                  <div class="d-flex gap-3">
                     <label class="ra-chk"><input type="checkbox" name="excessiveAlcohol" value="Yes" /> Yes</label>
                     <label class="ra-chk"><input type="checkbox" name="excessiveAlcohol" value="No" /> No</label>
                   </div>
+                </div>
 
+                <div class="ra-cell-block">
                   <div class="ra-sec-title">High Fat/High Salt Food Intake</div>
-                  <div class="ra-small-note mb-1">Eats processed/fast foods (e.g. instant noodles, hamburgers, fries, fried chicken skin, etc.) and ihaw-ihaw (e.g. isaw, adidas, etc.) weekly</div>
-                  <div class="d-flex gap-3 mb-2">
+                  <div class="ra-small-note">Eats processed/fast foods (e.g. instant noodles, hamburgers, fries, fried chicken skin, etc.) and ihaw-ihaw (e.g. isaw, adidas, etc.) weekly</div>
+                  <div class="d-flex gap-3">
                     <label class="ra-chk"><input type="checkbox" name="highFatSalt" value="Yes" /> Yes</label>
                     <label class="ra-chk"><input type="checkbox" name="highFatSalt" value="No" /> No</label>
                   </div>
+                </div>
 
+                <div class="ra-cell-block">
                   <div class="ra-sec-title">Dietary Fiber Intake:</div>
                   <div class="ra-fiber-row">
                     <span>3 servings of vegetables daily</span>
@@ -480,190 +426,254 @@
                       <label class="ra-chk"><input type="checkbox" name="vegDaily" value="No" /> No</label>
                     </div>
                   </div>
-                  <div class="ra-fiber-row mb-2">
+                  <div class="ra-fiber-row">
                     <span>2-3 servings of fruits daily</span>
                     <div class="d-flex gap-2">
                       <label class="ra-chk"><input type="checkbox" name="fruitDaily" value="Yes" /> Yes</label>
                       <label class="ra-chk"><input type="checkbox" name="fruitDaily" value="No" /> No</label>
                     </div>
                   </div>
+                </div>
 
+                <div class="ra-cell-block">
                   <div class="ra-sec-title">Physical Activity</div>
-                  <div class="ra-small-note mb-1">Does at least 75 mins/week of vigorous-intensity physical activity of 2 &frac12; hrs/week of moderate-intensity physical activity?</div>
-                  <div class="d-flex gap-3 mb-2">
+                  <div class="ra-small-note">Does at least 75 mins/week of vigorous-intensity physical activity of 2 &frac12; hrs/week of moderate-intensity physical activity?</div>
+                  <div class="d-flex gap-3">
                     <label class="ra-chk"><input type="checkbox" name="physicalActivity" value="Yes" /> Yes</label>
                     <label class="ra-chk"><input type="checkbox" name="physicalActivity" value="No" /> No</label>
                   </div>
-
-                  <div class="ra-field-row mt-2">
+                  <div class="ra-field-row">
                     <label for="raAssessedBy">Assessed by:</label>
                     <input type="text" id="raAssessedBy" name="raAssessedBy" class="ra-line-input" />
                   </div>
                   <div class="ra-field-row">
-                    <label for="raNameSignature">Name and Signature:</label>
+                    <label for="raNameSignature">Name and Signature</label>
                     <input type="text" id="raNameSignature" name="raNameSignature" class="ra-line-input" />
                   </div>
                 </div>
 
-                <!-- Right: Angina/TIA Note, Presence or Absence of Diabetes, Labs, Management -->
-                <div class="ra-mid-right">
-                  <div class="ra-alert-banner">
-                    IF the answer to Questions 3 or 4 or 5 or 6 or 7 is YES, patient may have angina or heart attack and needs to see the doctor.
-                  </div>
-
-                  <div class="ra-q-subhead mt-1">
-                    <span>Stroke and TIA:</span>
-                    <label class="ra-chk"><input type="checkbox" name="strokeTiaFlag" value="Yes" /> Yes</label>
-                    <label class="ra-chk"><input type="checkbox" name="strokeTiaFlag" value="No" /> No</label>
-                  </div>
-                  <div class="ra-q-item">
-                    <div>8. Have you ever had any of the following: difficulty in talking, weakness of arm and/or leg on one side of the body or numbness on one side of the body? <em>Nakaramdam ka na ba ng mga sumusunod: hirap sa pagsasalita, paghihina ng braso at/o ng binti o pamamanhid sa kalahating bahagi ng katawan?</em></div>
-                    <div class="ra-q-yn">
-                      <label class="ra-chk"><input type="checkbox" name="q8StrokeSymptom" value="Yes" /> Yes/Oo</label>
-                      <label class="ra-chk"><input type="checkbox" name="q8StrokeSymptom" value="No" /> No/Hindi</label>
-                    </div>
-                  </div>
-                  <div class="ra-alert-banner mb-2">
-                    IF the answer to Questions 8 is YES, the patient may have had a TIA or stroke and needs to see the doctor.
-                  </div>
-
-                  <div class="ra-labs-split">
-                    <div class="ra-labs-col-left">
-                      <div class="ra-sec-title">Presence or absence of Diabetes</div>
-                      <div class="ra-small-note mb-1">1. Was patient diagnosed as having diabetes?</div>
-                      <div class="d-flex flex-wrap gap-2 mb-1">
-                        <label class="ra-chk"><input type="checkbox" name="dmDiagnosed" value="Yes" /> Yes</label>
-                        <label class="ra-chk"><input type="checkbox" name="dmDiagnosed" value="No" /> No</label>
-                        <label class="ra-chk"><input type="checkbox" name="dmDiagnosed" value="Do not know" /> Do not know</label>
-                      </div>
-                      <div class="d-flex gap-3 mb-1">
-                        <label class="ra-chk"><input type="checkbox" name="dmMeds" value="with medications" /> with medications</label>
-                        <label class="ra-chk"><input type="checkbox" name="dmMeds" value="w/o medications" /> w/o medications</label>
-                      </div>
-                      <div class="ra-small-note mb-1">and perform Urine Test for Ketones. If No or Do not know, proceed to question 2</div>
-                      <div class="ra-small-note mb-1">2. Does patient have the following symptoms?</div>
-                      <div class="ra-sym-row">
-                        <span>Polyphagia</span>
-                        <span class="d-flex gap-2">
-                          <label class="ra-chk"><input type="checkbox" name="symPolyphagia" value="Yes" /> Yes</label>
-                          <label class="ra-chk"><input type="checkbox" name="symPolyphagia" value="No" /> No</label>
-                        </span>
-                      </div>
-                      <div class="ra-sym-row">
-                        <span>Polydipsia</span>
-                        <span class="d-flex gap-2">
-                          <label class="ra-chk"><input type="checkbox" name="symPolydipsia" value="Yes" /> Yes</label>
-                          <label class="ra-chk"><input type="checkbox" name="symPolydipsia" value="No" /> No</label>
-                        </span>
-                      </div>
-                      <div class="ra-sym-row mb-1">
-                        <span>Polyuria</span>
-                        <span class="d-flex gap-2">
-                          <label class="ra-chk"><input type="checkbox" name="symPolyuria" value="Yes" /> Yes</label>
-                          <label class="ra-chk"><input type="checkbox" name="symPolyuria" value="No" /> No</label>
-                        </span>
-                      </div>
-                      <div class="ra-small-note">If two or more of the above symptoms are present, perform a blood glucose test.</div>
-                    </div>
-
-                    <div class="ra-labs-col-right">
-                      <div class="ra-lab-block">
-                        <div class="d-flex justify-content-between align-items-center">
-                          <span class="fw-bold">Raised Blood Glucose</span>
-                          <span class="d-flex gap-2">
-                            <label class="ra-chk"><input type="checkbox" name="raisedGlucose" value="Yes" /> Yes</label>
-                            <label class="ra-chk"><input type="checkbox" name="raisedGlucose" value="No" /> No</label>
-                          </span>
-                        </div>
-                        <div class="ra-field-row">
-                          <label for="raFbsRbs">FBS / RBS</label>
-                          <input type="text" id="raFbsRbs" name="raFbsRbs" class="ra-line-input" />
-                          <label for="raGlucoseDate">Date taken</label>
-                          <input type="date" id="raGlucoseDate" name="raGlucoseDate" class="ra-line-input" />
-                        </div>
-                        <div class="ra-small-note">If YES, perform Urine Test for Ketones</div>
-                      </div>
-
-                      <div class="ra-lab-block">
-                        <div class="d-flex justify-content-between align-items-center">
-                          <span class="fw-bold">Raised Blood Lipids</span>
-                          <span class="d-flex gap-2">
-                            <label class="ra-chk"><input type="checkbox" name="raisedLipids" value="Yes" /> Yes</label>
-                            <label class="ra-chk"><input type="checkbox" name="raisedLipids" value="No" /> No</label>
-                          </span>
-                        </div>
-                        <div class="ra-field-row">
-                          <label for="raCholesterol">Total Cholesterol</label>
-                          <input type="text" id="raCholesterol" name="raCholesterol" class="ra-line-input" />
-                          <label for="raLipidsDate">Date taken</label>
-                          <input type="date" id="raLipidsDate" name="raLipidsDate" class="ra-line-input" />
-                        </div>
-                      </div>
-
-                      <div class="ra-lab-block">
-                        <div class="d-flex justify-content-between align-items-center">
-                          <span class="fw-bold">Presence of Urine Ketones</span>
-                          <span class="d-flex gap-2">
-                            <label class="ra-chk"><input type="checkbox" name="urineKetonesFlag" value="Yes" /> Yes</label>
-                            <label class="ra-chk"><input type="checkbox" name="urineKetonesFlag" value="No" /> No</label>
-                          </span>
-                        </div>
-                        <div class="ra-field-row">
-                          <label for="raUrineKetone">Urine Ketone</label>
-                          <input type="text" id="raUrineKetone" name="raUrineKetone" class="ra-line-input" />
-                          <label for="raKetoneDate">Date taken</label>
-                          <input type="date" id="raKetoneDate" name="raKetoneDate" class="ra-line-input" />
-                        </div>
-                      </div>
-
-                      <div class="ra-lab-block">
-                        <div class="d-flex justify-content-between align-items-center">
-                          <span class="fw-bold">Presence of Urine Protein</span>
-                          <span class="d-flex gap-2">
-                            <label class="ra-chk"><input type="checkbox" name="urineProteinFlag" value="Yes" /> Yes</label>
-                            <label class="ra-chk"><input type="checkbox" name="urineProteinFlag" value="No" /> No</label>
-                          </span>
-                        </div>
-                        <div class="ra-field-row">
-                          <label for="raUrineProtein">Urine Protein</label>
-                          <input type="text" id="raUrineProtein" name="raUrineProtein" class="ra-line-input" />
-                          <label for="raProteinDate">Date taken</label>
-                          <input type="date" id="raProteinDate" name="raProteinDate" class="ra-line-input" />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="ra-mgmt-row">
-                    <span class="fw-bold">Management:</span>
-                    <label class="ra-chk"><input type="checkbox" name="management" value="Lifestyle Modification" /> Lifestyle Modification</label>
-                    <label class="ra-chk"><input type="checkbox" name="management" value="Medications" /> Medications</label>
-                    <div class="ra-field-row flex-grow-1 mb-0">
-                      <label for="raFollowUp">Follow-up:</label>
-                      <input type="text" id="raFollowUp" name="raFollowUp" class="ra-line-input" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- BOTTOM FOOTER: Name and Signature, Risk Level, Findings -->
-              <div class="ra-bottom-grid">
-                <div class="ra-bottom-sig">
-                  <label for="raBottomSignature" class="fw-bold d-block mb-1">Name and Signature</label>
-                  <input type="text" id="raBottomSignature" name="raBottomSignature" class="ra-line-input" placeholder="Name and Signature" />
-                </div>
-                <div class="ra-bottom-risk">
-                  <div class="fw-bold mb-1">Risk Level:</div>
-                  <div class="d-flex flex-wrap gap-3">
+                <div class="ra-cell-block ra-footer-cell">
+                  <div class="fw-bold">Risk Level:</div>
+                  <div class="d-flex flex-wrap gap-2">
                     <label class="ra-chk"><input type="checkbox" name="riskLevel" value="<10%" /> &lt;10%</label>
                     <label class="ra-chk"><input type="checkbox" name="riskLevel" value="10% to <20%" /> 10% to &lt;20%</label>
                     <label class="ra-chk"><input type="checkbox" name="riskLevel" value="20% to <30%" /> 20% to &lt;30%</label>
                     <label class="ra-chk"><input type="checkbox" name="riskLevel" value=">=30%" /> &ge;30%</label>
                   </div>
                 </div>
-                <div class="ra-bottom-findings">
-                  <label for="raFindings" class="fw-bold d-block mb-1">Findings:</label>
-                  <input type="text" id="raFindings" name="raFindings" class="ra-line-input" placeholder="Enter assessment findings" />
+              </div>
+
+              <!-- RIGHT COLUMN: Angina Q1-Q7 + Stroke/TIA Q8 + Diabetes & Labs/Management + Findings -->
+              <div class="ra-col-right">
+                <div class="ra-q-header">Questionnaire to Determine Probable Angina, Heart Attack, Stroke or Transient Ischemic Attack</div>
+                <div class="ra-q-subhead">
+                  <span>Angina or Heart Attack:</span>
+                  <label class="ra-chk"><input type="checkbox" name="anginaSummary" value="Yes" /> Yes</label>
+                  <label class="ra-chk"><input type="checkbox" name="anginaSummary" value="No" /> No</label>
+                </div>
+
+                <div class="ra-q-item">
+                  <div>1. Have you had any pain or discomfort or any pressure or heaviness in your chest? <em>Nakakaramdam ka ba ng pananalit o kabigatan sa iyong dibdib?</em></div>
+                  <div class="ra-q-yn">
+                    <label class="ra-chk"><input type="checkbox" name="q1ChestPain" value="Yes" /> Yes/Oo</label>
+                    <label class="ra-chk"><input type="checkbox" name="q1ChestPain" value="No" /> No/Hindi</label>
+                    <span class="ra-skip-note">If NO, go to Question 8.</span>
+                  </div>
+                </div>
+
+                <div class="ra-q-item">
+                  <div>2. Do you get the pain in the center of the chest or left chest or left arm? <em>Ang sakit ba ay nasa gitna ng dibdib, sa kaliwang bahagi ng dibdib o sa kaliwang braso?</em></div>
+                  <div class="ra-q-yn">
+                    <label class="ra-chk"><input type="checkbox" name="q2ChestLocation" value="Yes" /> Yes/Oo</label>
+                    <label class="ra-chk"><input type="checkbox" name="q2ChestLocation" value="No" /> No/Hindi</label>
+                    <span class="ra-skip-note">If NO, go to Question 8.</span>
+                  </div>
+                </div>
+
+                <div class="ra-q-item">
+                  <div>3. Do you get it when you walk uphill or hurry? <em>Nararamdaman mo ba ito kung ikaw ay nagmamadali o naglalakad nang mabilis o paakyat?</em></div>
+                  <div class="ra-q-yn">
+                    <label class="ra-chk"><input type="checkbox" name="q3WalkHurry" value="Yes" /> Yes/Oo</label>
+                    <label class="ra-chk"><input type="checkbox" name="q3WalkHurry" value="No" /> No/Hindi</label>
+                  </div>
+                </div>
+
+                <div class="ra-q-item">
+                  <div>4. Do you slowdown if you get the pain while walking? <em>Tumitigil ka ba sa paglalakad kapag sumasakit ang iyong dibdib?</em></div>
+                  <div class="ra-q-yn">
+                    <label class="ra-chk"><input type="checkbox" name="q4SlowDown" value="Yes" /> Yes/Oo</label>
+                    <label class="ra-chk"><input type="checkbox" name="q4SlowDown" value="No" /> No/Hindi</label>
+                  </div>
+                </div>
+
+                <div class="ra-q-item">
+                  <div>5. Does the pain go away if you stand still or if you have take a tablet under the tongue? <em>Nawawala ba ang sakit kapag ikaw ay di kumilos o kapag naglagay ka ng gamot sa ilalim ng iyong dila?</em></div>
+                  <div class="ra-q-yn">
+                    <label class="ra-chk"><input type="checkbox" name="q5StandOrTablet" value="Yes" /> Yes/Oo</label>
+                    <label class="ra-chk"><input type="checkbox" name="q5StandOrTablet" value="No" /> No/Hindi</label>
+                  </div>
+                </div>
+
+                <div class="ra-q-item">
+                  <div>6. Does the pain go away in less than 10 minutes? <em>Nawawala ba ang sakit sa loob ng 10 minuto?</em></div>
+                  <div class="ra-q-yn">
+                    <label class="ra-chk"><input type="checkbox" name="q6Under10Min" value="Yes" /> Yes/Oo</label>
+                    <label class="ra-chk"><input type="checkbox" name="q6Under10Min" value="No" /> No/Hindi</label>
+                  </div>
+                </div>
+
+                <div class="ra-q-item">
+                  <div>7. Have you ever had a severe chest pain across the front of your chest lasting for half an hour or more? <em>Nakaramdam ka na ba ng pananakit ng dibdib na tumagal ng kalahating oras o higit pa?</em></div>
+                  <div class="ra-q-yn">
+                    <label class="ra-chk"><input type="checkbox" name="q7Severe30Min" value="Yes" /> Yes/Oo</label>
+                    <label class="ra-chk"><input type="checkbox" name="q7Severe30Min" value="No" /> No/Hindi</label>
+                  </div>
+                </div>
+
+                <div class="ra-alert-banner">
+                  IF the answer to Questions 3 or 4 or 5 or 6 or 7 is YES, patient may have angina or heart attack and needs to see the doctor.
+                </div>
+
+                <div class="ra-q-subhead">
+                  <span>Stroke and TIA</span>
+                  <label class="ra-chk"><input type="checkbox" name="strokeTiaFlag" value="Yes" /> Yes</label>
+                  <label class="ra-chk"><input type="checkbox" name="strokeTiaFlag" value="No" /> No</label>
+                </div>
+
+                <div class="ra-q-item">
+                  <div>8. Have you ever had any of the following: difficulty in talking, weakness of arm and/or leg on one side of the body or numbness on one side of the body? <em>Nakaramdam ka na ba ng mga sumusunod: hirap sa pagsasalita, paghihina ng braso at/o ng binti o pamamanhid sa kalahating bahagi ng katawan?</em></div>
+                  <div class="ra-q-yn">
+                    <label class="ra-chk"><input type="checkbox" name="q8StrokeSymptom" value="Yes" /> Yes/Oo</label>
+                    <label class="ra-chk"><input type="checkbox" name="q8StrokeSymptom" value="No" /> No/Hindi</label>
+                  </div>
+                </div>
+
+                <div class="ra-alert-banner">
+                  IF the answer to Questions 8 is YES, the patient may have had a TIA or stroke and needs to see the doctor.
+                </div>
+
+                <div class="ra-labs-split">
+                  <div class="ra-labs-col-left">
+                    <div class="ra-sec-title">Presence or absence of Diabetes</div>
+                    <div class="ra-small-note">1. Was patient diagnosed as having diabetes?</div>
+                    <div class="d-flex flex-wrap gap-2">
+                      <label class="ra-chk"><input type="checkbox" name="dmDiagnosed" value="Yes" /> Yes</label>
+                      <label class="ra-chk"><input type="checkbox" name="dmDiagnosed" value="No" /> No</label>
+                      <label class="ra-chk"><input type="checkbox" name="dmDiagnosed" value="Do not know" /> Do not know</label>
+                    </div>
+                    <div class="d-flex gap-3">
+                      <label class="ra-chk"><input type="checkbox" name="dmMeds" value="with medications" /> with medications</label>
+                      <label class="ra-chk"><input type="checkbox" name="dmMeds" value="w/o medications" /> w/o medications</label>
+                    </div>
+                    <div class="ra-small-note">and perform Urine Test for Ketones. If No or Do not know, proceed to question 2</div>
+                    <div class="ra-small-note fw-semibold">2. Does patient have the following symptoms?</div>
+                    <div class="ra-sym-row">
+                      <span>Polyphagia</span>
+                      <span class="d-flex gap-2">
+                        <label class="ra-chk"><input type="checkbox" name="symPolyphagia" value="Yes" /> Yes</label>
+                        <label class="ra-chk"><input type="checkbox" name="symPolyphagia" value="No" /> No</label>
+                      </span>
+                    </div>
+                    <div class="ra-sym-row">
+                      <span>Polydipsia</span>
+                      <span class="d-flex gap-2">
+                        <label class="ra-chk"><input type="checkbox" name="symPolydipsia" value="Yes" /> Yes</label>
+                        <label class="ra-chk"><input type="checkbox" name="symPolydipsia" value="No" /> No</label>
+                      </span>
+                    </div>
+                    <div class="ra-sym-row">
+                      <span>Polyuria</span>
+                      <span class="d-flex gap-2">
+                        <label class="ra-chk"><input type="checkbox" name="symPolyuria" value="Yes" /> Yes</label>
+                        <label class="ra-chk"><input type="checkbox" name="symPolyuria" value="No" /> No</label>
+                      </span>
+                    </div>
+                    <div class="ra-small-note">If two or more of the above symptoms are present, perform a blood glucose test.</div>
+                  </div>
+
+                  <div class="ra-labs-col-right">
+                    <div class="ra-lab-block">
+                      <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold">Raised Blood Glucose</span>
+                        <span class="d-flex gap-2">
+                          <label class="ra-chk"><input type="checkbox" name="raisedGlucose" value="Yes" /> Yes</label>
+                          <label class="ra-chk"><input type="checkbox" name="raisedGlucose" value="No" /> No</label>
+                        </span>
+                      </div>
+                      <div class="ra-field-row">
+                        <label for="raFbsRbs">FBS / RBS</label>
+                        <input type="text" id="raFbsRbs" name="raFbsRbs" class="ra-line-input" />
+                        <label for="raGlucoseDate">Date taken</label>
+                        <input type="date" id="raGlucoseDate" name="raGlucoseDate" class="ra-line-input" />
+                      </div>
+                      <div class="ra-small-note">If YES, perform Urine Test for Ketones</div>
+                    </div>
+
+                    <div class="ra-lab-block">
+                      <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold">Raised Blood Lipids</span>
+                        <span class="d-flex gap-2">
+                          <label class="ra-chk"><input type="checkbox" name="raisedLipids" value="Yes" /> Yes</label>
+                          <label class="ra-chk"><input type="checkbox" name="raisedLipids" value="No" /> No</label>
+                        </span>
+                      </div>
+                      <div class="ra-field-row">
+                        <label for="raCholesterol">Total Cholesterol</label>
+                        <input type="text" id="raCholesterol" name="raCholesterol" class="ra-line-input" />
+                        <label for="raLipidsDate">Date taken</label>
+                        <input type="date" id="raLipidsDate" name="raLipidsDate" class="ra-line-input" />
+                      </div>
+                    </div>
+
+                    <div class="ra-lab-block">
+                      <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold">Presence of Urine Ketones</span>
+                        <span class="d-flex gap-2">
+                          <label class="ra-chk"><input type="checkbox" name="urineKetonesFlag" value="Yes" /> Yes</label>
+                          <label class="ra-chk"><input type="checkbox" name="urineKetonesFlag" value="No" /> No</label>
+                        </span>
+                      </div>
+                      <div class="ra-field-row">
+                        <label for="raUrineKetone">Urine Ketone</label>
+                        <input type="text" id="raUrineKetone" name="raUrineKetone" class="ra-line-input" />
+                        <label for="raKetoneDate">Date taken</label>
+                        <input type="date" id="raKetoneDate" name="raKetoneDate" class="ra-line-input" />
+                      </div>
+                    </div>
+
+                    <div class="ra-lab-block">
+                      <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold">Presence of Urine Protein</span>
+                        <span class="d-flex gap-2">
+                          <label class="ra-chk"><input type="checkbox" name="urineProteinFlag" value="Yes" /> Yes</label>
+                          <label class="ra-chk"><input type="checkbox" name="urineProteinFlag" value="No" /> No</label>
+                        </span>
+                      </div>
+                      <div class="ra-field-row">
+                        <label for="raUrineProtein">Urine Protein</label>
+                        <input type="text" id="raUrineProtein" name="raUrineProtein" class="ra-line-input" />
+                        <label for="raProteinDate">Date taken</label>
+                        <input type="date" id="raProteinDate" name="raProteinDate" class="ra-line-input" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="ra-mgmt-row">
+                  <span class="fw-bold">Management:</span>
+                  <label class="ra-chk"><input type="checkbox" name="management" value="Lifestyle Modification" /> Lifestyle Modification</label>
+                  <label class="ra-chk"><input type="checkbox" name="management" value="Medications" /> Medications</label>
+                  <div class="ra-field-row flex-grow-1">
+                    <label for="raFollowUp">Follow-up:</label>
+                    <input type="text" id="raFollowUp" name="raFollowUp" class="ra-line-input" />
+                  </div>
+                </div>
+
+                <div class="ra-cell-block ra-footer-cell">
+                  <div class="ra-field-row">
+                    <label for="raFindings" class="fw-bold">Findings:</label>
+                    <input type="text" id="raFindings" name="raFindings" class="ra-line-input" placeholder="Enter assessment findings" />
+                  </div>
                 </div>
               </div>
 
