@@ -423,6 +423,7 @@ function setFormReadOnly(readOnly) {
   const modalTitle = document.getElementById("formModalTitle");
   const modeBadge = document.getElementById("formModeBadge");
   const editBtn = document.getElementById("editFormBtn");
+  const printBtn = document.getElementById("printFormBtn");
   const resetBtn = document.getElementById("resetModalFormBtn");
   const saveBtn = document.getElementById("saveFormBtn");
 
@@ -447,6 +448,7 @@ function setFormReadOnly(readOnly) {
     if (modalTitle) modalTitle.textContent = "View Form";
     if (modeBadge) modeBadge.textContent = "View Only";
     if (editBtn) editBtn.classList.remove("d-none");
+    if (printBtn) printBtn.classList.remove("d-none");
     if (resetBtn) resetBtn.classList.add("d-none");
     if (saveBtn) saveBtn.classList.add("d-none");
   } else {
@@ -461,6 +463,7 @@ function setFormReadOnly(readOnly) {
         : "Adults 20+ Only";
     }
     if (editBtn) editBtn.classList.add("d-none");
+    if (printBtn) printBtn.classList.add("d-none");
     if (resetBtn) resetBtn.classList.remove("d-none");
     if (saveBtn) saveBtn.classList.remove("d-none");
   }
@@ -826,6 +829,15 @@ if (editFormBtn) {
   });
 }
 
+// Print the risk assessment form from View Form.
+const printFormBtn = document.getElementById("printFormBtn");
+if (printFormBtn) {
+  printFormBtn.addEventListener("click", () => {
+    if (!isFormReadOnly) return;
+    window.print();
+  });
+}
+
 // Reset the risk assessment form.
 const resetModalFormBtn = document.getElementById("resetModalFormBtn");
 if (resetModalFormBtn) {
@@ -837,14 +849,6 @@ if (resetModalFormBtn) {
     } else {
       prepareNewForm();
     }
-  });
-}
-
-// Print the risk assessment form.
-const printFormBtn = document.getElementById("printFormBtn");
-if (printFormBtn) {
-  printFormBtn.addEventListener("click", () => {
-    window.print();
   });
 }
 

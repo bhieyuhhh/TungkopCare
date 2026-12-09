@@ -596,12 +596,17 @@ function setFormReadOnly(readOnly) {
   });
 
   const editBtn = document.getElementById("formModalEditBtn");
+  const printBtn = document.getElementById("printFormBtn");
   const resetBtn = document.getElementById("resetModalFormBtn");
   const saveBtn = document.getElementById("saveProfileBtn");
 
   if (editBtn) {
     editBtn.classList.toggle("d-none", !readOnly);
     editBtn.classList.toggle("d-inline-flex", Boolean(readOnly));
+  }
+  if (printBtn) {
+    printBtn.classList.toggle("d-none", !readOnly);
+    printBtn.classList.toggle("d-inline-flex", Boolean(readOnly));
   }
   if (resetBtn) {
     resetBtn.classList.toggle("d-none", Boolean(readOnly));
@@ -917,7 +922,10 @@ document.getElementById("resetModalFormBtn")?.addEventListener("click", () => {
   prepareNewForm();
 });
 
-document.getElementById("printFormBtn")?.addEventListener("click", () => window.print());
+document.getElementById("printFormBtn")?.addEventListener("click", () => {
+  if (!isFormReadOnly()) return;
+  window.print();
+});
 
 const householdFormEl = document.getElementById("householdProfileForm");
 householdFormEl?.addEventListener("click", preventReadOnlyMutation, true);
