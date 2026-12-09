@@ -1,3 +1,129 @@
+// ==================== SUPABASE TRANSACTIONS API ====================
+
+const TRANSACTIONS_API = "../api/transactions.php";
+
+// LOAD MEDICINES, PATIENTS, AND AVAILABLE STOCK
+async function loadTransactionReferenceData() {
+    try {
+        const [medicineResponse, patientResponse, stockResponse] =
+            await Promise.all([
+                fetch(`${TRANSACTIONS_API}?resource=medicines`),
+                fetch(`${TRANSACTIONS_API}?resource=patients`),
+                fetch(`${TRANSACTIONS_API}?resource=stock`)
+            ]);
+
+        const [medicineResult, patientResult, stockResult] =
+            await Promise.all([
+                medicineResponse.json(),
+                patientResponse.json(),
+                stockResponse.json()
+            ]);
+
+        if (!medicineResponse.ok || !medicineResult.success) {
+            throw new Error(medicineResult.error || "Failed to load medicines.");
+        }
+
+        if (!patientResponse.ok || !patientResult.success) {
+            throw new Error(patientResult.error || "Failed to load patients.");
+        }
+
+        if (!stockResponse.ok || !stockResult.success) {
+            throw new Error(stockResult.error || "Failed to load stock.");
+        }
+
+        // MEDICINES FROM SUPABASE
+        MEDICINE_CATALOG = (medicineResult.data || []).map((medicine) => ({
+            code: medicine.medicineID,
+            id: medicine.medicineID,
+            name: medicine.medicineName,
+            fullTitle: `${medicine.medicineName} ${medicine.dosage || ""} ${medicine.unit || ""}`.trim(),
+            dosage: medicine.dosage || "",
+            unit: medicine.unit || "",
+            category: medicine.category || "",
+            status: medicine.status || "Active"
+        }));
+
+        // PATIENTS FROM SUPABASE
+        PATIENTS_DIRECTORY = (patientResult.data || []).map((patient) => ({
+            id: patient.patient_id,
+            name: [
+                patient.first_name,
+                patient.middle_name,
+                patient.last_name
+            ].filter(Boolean).join(" "),
+            age: patient.age ?? "--",
+            gender: patient.gender || "--",
+            purok: patient.purok || "--"
+        }));
+
+        // AVAILABLE STOCK FROM SUPABASE
+        availableStock = (stockResult.data || []).map((stock) => ({
+            batchId: stock.batchID,
+            batchDetailId: stock.batchDetailID,
+            medicineId: stock.medicineID,
+            name: stock.medicineName,
+            dosage: stock.dosage || "",
+            unit: stock.unit || "",
+            category: stock.category || "",
+            availableQty: Number(stock.remainingQty || 0),
+            earliestExpiry: stock.expirationDate || "--"
+        }));
+
+        console.log("Medicines loaded:", MEDICINE_CATALOG);
+        console.log("Patients loaded:", PATIENTS_DIRECTORY);
+        console.log("Available stock loaded:", availableStock);
+
+    } catch (error) {
+        console.error("Reference data loading error:", error);
+        showError("Unable to load medicines, patients, or available stock from Supabase.");
+    }
+}
+
+
+// LOAD TRANSACTION HISTORY
+async function loadTransactionsFromSupabase() {
+    try {
+        const response = await fetch(TRANSACTIONS_API);
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.error || "Failed to load transactions.");
+        }
+
+        transactions = (result.data || []).map((txn) => ({
+            id: txn.transactionID,
+            type: txn.transactionType,
+            date: txn.transactionDate,
+            time: txn.transactionTime,
+            partyName: txn.partyName,
+            partyCode: txn.partyCode,
+            batchId: txn.batchID,
+            patientInfo: txn.patientInfo,
+            staffName: txn.staffName,
+            staffFullName: txn.staffName,
+
+            items: (txn.items || []).map((item) => ({
+                batchId: item.batchID,
+                batchDetailId: item.batchDetailID,
+                medicineId: item.medicineID,
+                medicineName: item.medicineName,
+                dosage: item.dosage,
+                unit: item.unit,
+                qty: item.quantity,
+                expiration: item.expirationDate
+            }))
+        }));
+
+        renderTransactions();
+
+        console.log("Transactions loaded from Supabase:", transactions);
+
+    } catch (error) {
+        console.error("Transaction loading error:", error);
+        showError(error.message || "Unable to load transaction history from Supabase.");
+    }
+}
+
 /* =========================================================
    TRANSACTIONS.JS
    TungkopCare - Frontend-Only with FEFO & Typed Personnel
@@ -109,263 +235,16 @@ function initSidebarCollapse() {
   });
 }
 
-/* ==================== LOCAL DATA ==================== */
+/*/* ==================== SUPABASE DATA ==================== */
 
-const PATIENTS_DIRECTORY = [
-  { id: "PAT-00412", name: "Juan Dela Cruz", age: 42, gender: "Male", purok: "ACACIA: Katambak" },
-  { id: "PAT-00389", name: "Rosa Morales", age: 54, gender: "Female", purok: "SOUTH: Tulingan" },
-  { id: "PAT-00215", name: "Antonio Bautista", age: 61, gender: "Male", purok: "ACACIA: Katambak" },
-  { id: "PAT-00194", name: "Corazon Ramos", age: 36, gender: "Female", purok: "NAZARETH: Tangigue" },
-  { id: "PAT-00502", name: "Eduardo Mendoza", age: 49, gender: "Male", purok: "MIDORI" },
-  { id: "PAT-00108", name: "Luzviminda Cruz", age: 66, gender: "Female", purok: "BANTAYAN: Blue Marlin" }
-];
+let PATIENTS_DIRECTORY = [];
+let MEDICINE_CATALOG = [];
+let availableStock = [];
+let transactions = [];
 
-const MEDICINE_CATALOG = [
-  {
-    code: "MED-00101",
-    id: "MED-00101",
-    name: "Amoxicillin",
-    fullTitle: "Amoxicillin 500mg Capsule",
-    dosage: "500mg",
-    unit: "Capsule",
-    category: "Antibiotic",
-    status: "Active"
-  },
-  {
-    code: "MED-00102",
-    id: "MED-00102",
-    name: "Paracetamol",
-    fullTitle: "Paracetamol 500mg Tablet",
-    dosage: "500mg",
-    unit: "Tablet",
-    category: "Pain and Fever Medicines",
-    status: "Active"
-  },
-  {
-    code: "MED-00106",
-    id: "MED-00106",
-    name: "Paracetamol",
-    fullTitle: "Paracetamol 250mg/5ml Syrup",
-    dosage: "250mg/5ml",
-    unit: "Bottle",
-    category: "Pain and Fever Medicines",
-    status: "Active"
-  },
-  {
-    code: "MED-00103",
-    id: "MED-00103",
-    name: "Cetirizine",
-    fullTitle: "Cetirizine 10mg Tablet",
-    dosage: "10mg",
-    unit: "Tablet",
-    category: "Antihistamine",
-    status: "Active"
-  }
-];
-
-let availableStock = [
-  {
-    batchId: "BTH-00001",
-    batchDetailId: "BTD-00001",
-    medicineId: "MED-00101",
-    name: "Amoxicillin",
-    dosage: "500mg",
-    unit: "Capsule",
-    category: "Antibiotic",
-    availableQty: 450,
-    earliestExpiry: "2026-08-15"
-  },
-  {
-    batchId: "BTH-00005",
-    batchDetailId: "BTD-00005",
-    medicineId: "MED-00101",
-    name: "Amoxicillin",
-    dosage: "500mg",
-    unit: "Capsule",
-    category: "Antibiotic",
-    availableQty: 400,
-    earliestExpiry: "2027-03-15"
-  },
-  {
-    batchId: "BTH-00002",
-    batchDetailId: "BTD-00002",
-    medicineId: "MED-00102",
-    name: "Paracetamol",
-    dosage: "500mg",
-    unit: "Tablet",
-    category: "Pain and Fever Medicines",
-    availableQty: 600,
-    earliestExpiry: "2026-08-31"
-  },
-  {
-    batchId: "BTH-00004",
-    batchDetailId: "BTD-00004",
-    medicineId: "MED-00102",
-    name: "Paracetamol",
-    dosage: "500mg",
-    unit: "Tablet",
-    category: "Pain and Fever Medicines",
-    availableQty: 500,
-    earliestExpiry: "2026-11-30"
-  },
-  {
-    batchId: "BTH-00006",
-    batchDetailId: "BTD-00006",
-    medicineId: "MED-00106",
-    name: "Paracetamol",
-    dosage: "250mg/5ml",
-    unit: "Bottle",
-    category: "Pain and Fever Medicines",
-    availableQty: 120,
-    earliestExpiry: "2027-01-31"
-  },
-  {
-    batchId: "BTH-00003",
-    batchDetailId: "BTD-00003",
-    medicineId: "MED-00103",
-    name: "Cetirizine",
-    dosage: "10mg",
-    unit: "Tablet",
-    category: "Antihistamine",
-    availableQty: 640,
-    earliestExpiry: "2027-01-31"
-  }
-];
-
-let transactions = [
-  {
-    id: "TXN-00342",
-    type: "Medicine Dispensing",
-    date: "2026-12-09",
-    time: "10:45 AM",
-    partyName: "Juan Dela Cruz",
-    partyCode: "PAT-00412",
-    batchId: "BTH-00001",
-    patientInfo: {
-      id: "PAT-00412",
-      name: "Juan Dela Cruz",
-      age: 42,
-      gender: "Male",
-      purok: "ACACIA: Katambak"
-    },
-    staffName: "Maria Santos",
-    staffFullName: "Maria Santos",
-    items: [
-      {
-        batchId: "BTH-00001",
-        batchDetailId: "BTD-00001",
-        medicineId: "MED-00101",
-        medicineName: "Amoxicillin",
-        dosage: "500mg",
-        unit: "Capsule",
-        qty: 21,
-        expiration: "2026-08-15"
-      },
-      {
-        batchId: "BTH-00002",
-        batchDetailId: "BTD-00002",
-        medicineId: "MED-00102",
-        medicineName: "Paracetamol",
-        dosage: "500mg",
-        unit: "Tablet",
-        qty: 15,
-        expiration: "2026-08-31"
-      }
-    ]
-  },
-  {
-    id: "TXN-00341",
-    type: "Stock Received",
-    date: "2026-12-09",
-    time: "09:30 AM",
-    partyName: "DNC Drug Store",
-    partyCode: "BTH-00001",
-    batchId: "BTH-00001",
-    patientInfo: null,
-    staffName: "Elena Rivera",
-    staffFullName: "Elena Rivera",
-    items: [
-      {
-        batchId: "BTH-00001",
-        batchDetailId: "BTD-00001",
-        medicineId: "MED-00101",
-        medicineName: "Amoxicillin",
-        dosage: "500mg",
-        unit: "Capsule",
-        qty: 300,
-        expiration: "2026-08-15"
-      },
-      {
-        batchId: "BTH-00002",
-        batchDetailId: "BTD-00002",
-        medicineId: "MED-00102",
-        medicineName: "Paracetamol",
-        dosage: "500mg",
-        unit: "Tablet",
-        qty: 200,
-        expiration: "2026-08-31"
-      }
-    ]
-  },
-  {
-    id: "TXN-00340",
-    type: "Medicine Dispensing",
-    date: "2026-12-08",
-    time: "02:15 PM",
-    partyName: "Rosa Morales",
-    partyCode: "PAT-00389",
-    batchId: "BTH-00002",
-    patientInfo: {
-      id: "PAT-00389",
-      name: "Rosa Morales",
-      age: 54,
-      gender: "Female",
-      purok: "SOUTH: Tulingan"
-    },
-    staffName: "Carlos Garcia",
-    staffFullName: "Carlos Garcia",
-    items: [
-      {
-        batchId: "BTH-00002",
-        batchDetailId: "BTD-00002",
-        medicineId: "MED-00102",
-        medicineName: "Paracetamol",
-        dosage: "500mg",
-        unit: "Tablet",
-        qty: 20,
-        expiration: "2026-08-31"
-      }
-    ]
-  },
-  {
-    id: "TXN-00339",
-    type: "Stock Received",
-    date: "2026-12-05",
-    time: "11:00 AM",
-    partyName: "Cebu Surgical",
-    partyCode: "BTH-00004",
-    batchId: "BTH-00004",
-    patientInfo: null,
-    staffName: "Roberto Diaz",
-    staffFullName: "Roberto Diaz",
-    items: [
-      {
-        batchId: "BTH-00004",
-        batchDetailId: "BTD-00004",
-        medicineId: "MED-00102",
-        medicineName: "Paracetamol",
-        dosage: "500mg",
-        unit: "Tablet",
-        qty: 500,
-        expiration: "2026-11-30"
-      }
-    ]
-  }
-];
-
-let txnCounter = 342;
-let batchCounter = 6;
-let batchDetailCounter = 6;
+let txnCounter = 0;
+let batchCounter = 0;
+let batchDetailCounter = 0;
 
 let draftStockItems = [];
 let draftDispenseItems = [];
@@ -919,9 +798,9 @@ function renderStockFormulations() {
 
 document.getElementById("openRecordStockBtn").addEventListener("click", () => {
   draftStockItems = [];
-  currentStockBatchId = getNextBatchId();
+  currentStockBatchId = null;
 
-  document.getElementById("stockNextTxnBadge").textContent = getNextTxnId();
+  document.getElementById("stockNextTxnBadge").textContent = "Generated on save";
   document.getElementById("stockDateReceived").value = todayDate();
   stockReceivedByInput.value = "";
 
@@ -1004,91 +883,90 @@ document.getElementById("addStockItemForm").addEventListener("submit", (event) =
   closeSubModalAndReopenParent("addStockItemModal");
 });
 
-document.getElementById("recordStockForm").addEventListener("submit", (event) => {
-  event.preventDefault();
 
-  const selectedSupplier = stockSupplierSelect.value;
+document.getElementById("recordStockForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-  const supplier = selectedSupplier === "Other"
-    ? customSupplierInput.value.trim()
-    : selectedSupplier;
+    const selectedSupplier = stockSupplierSelect.value;
 
-  const dateReceived = document.getElementById("stockDateReceived").value;
-  const receivedBy = stockReceivedByInput.value.trim();
+    const supplier = selectedSupplier === "Other"
+        ? customSupplierInput.value.trim()
+        : selectedSupplier;
 
-  if (!supplier) {
-    showError("Please select or enter a supplier.");
-    return;
-  }
+    const dateReceived = document.getElementById("stockDateReceived").value;
+    const receivedBy = stockReceivedByInput.value.trim();
 
-  if (!receivedBy) {
-    showError("Please enter who received the stock.");
-    stockReceivedByInput.focus();
-    return;
-  }
+    if (!supplier) {
+        showError("Please select or enter a supplier.");
+        return;
+    }
 
-  if (!dateReceived || draftStockItems.length === 0) {
-    showError("Please enter the date received and add at least one medicine.");
-    return;
-  }
+    if (!receivedBy) {
+        showError("Please enter who received the stock.");
+        stockReceivedByInput.focus();
+        return;
+    }
 
-  txnCounter += 1;
-  batchCounter += 1;
+    if (!dateReceived || draftStockItems.length === 0) {
+        showError("Please enter the date received and add at least one medicine.");
+        return;
+    }
 
-  const newTxnId = `TXN-${String(txnCounter).padStart(5, "0")}`;
-  const newBatchId = currentStockBatchId || `BTH-${String(batchCounter).padStart(5, "0")}`;
+    // Prepare medicine items for the PHP API.
+    const items = draftStockItems.map((item) => ({
+        medicineID: item.medicineID,
+        quantity: item.qty,
+        expirationDate: item.expiration
+    }));
 
-  const savedItems = draftStockItems.map((item) => {
-    batchDetailCounter += 1;
-    const newBatchDetailId = `BTD-${String(batchDetailCounter).padStart(5, "0")}`;
+    const submitButton = event.submitter;
+    if (submitButton) submitButton.disabled = true;
 
-    availableStock.push({
-      batchId: newBatchId,
-      batchDetailId: newBatchDetailId,
-      medicineId: item.medicineID,
-      name: item.medicineName,
-      dosage: item.dosage,
-      unit: item.unit,
-      category: item.category,
-      availableQty: item.qty,
-      earliestExpiry: item.expiration
-    });
+    try {
+        const response = await fetch(TRANSACTIONS_API, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                action: "receive",
+                supplierName: supplier,
+                receivedDate: dateReceived,
+                receivedBy: receivedBy,
+                items: items
+            })
+        });
 
-    return {
-      batchId: newBatchId,
-      batchDetailId: newBatchDetailId,
-      medicineId: item.medicineID,
-      medicineName: item.medicineName,
-      dosage: item.dosage,
-      unit: item.unit,
-      qty: item.qty,
-      expiration: item.expiration
-    };
-  });
+        const result = await response.json();
 
-  transactions.unshift({
-    id: newTxnId,
-    type: "Stock Received",
-    date: dateReceived,
-    time: formatNowTime(),
-    partyName: supplier,
-    partyCode: newBatchId,
-    batchId: newBatchId,
-    patientInfo: null,
-    staffName: receivedBy,
-    staffFullName: receivedBy,
-    items: savedItems
-  });
+        if (!response.ok || !result.success) {
+            throw new Error(result.error || "Failed to save received stock.");
+        }
 
-  bootstrap.Modal.getInstance(
-    document.getElementById("recordStockModal")
-  ).hide();
+        // Reload actual database records.
+        await loadTransactionReferenceData();
+        await loadTransactionsFromSupabase();
 
-  draftStockItems = [];
-  currentStockBatchId = null;
+        // Close and reset the form only after successful saving.
+        bootstrap.Modal.getInstance(
+            document.getElementById("recordStockModal")
+        ).hide();
 
-  renderTransactions();
-  showSuccess(`Stock received (${newTxnId}).`);
+        draftStockItems = [];
+        currentStockBatchId = null;
+
+        renderDraftStockItems();
+
+        showSuccess(
+            result.data?.message || "Stock received and saved successfully!"
+        );
+
+    } catch (error) {
+        console.error("Stock receiving error:", error);
+        showError(error.message || "Unable to save received stock.");
+    } finally {
+        if (submitButton) submitButton.disabled = false;
+    }
 });
 
 /* ==================== PATIENT SEARCH ==================== */
@@ -1867,4 +1745,9 @@ initSidebarCollapse();
 initFloatingSelectBoxes();
 initPageLeaveAnimation();
 
-renderTransactions();
+async function initializeTransactionsPage() {
+    await loadTransactionReferenceData();
+    await loadTransactionsFromSupabase();
+}
+
+initializeTransactionsPage();

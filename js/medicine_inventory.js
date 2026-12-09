@@ -868,64 +868,118 @@ function renderBatchTableRows(med, batches, metaByBatchId = {}) {
 
 /* ==================== LOAD MEDICINE BATCHES ==================== */
 
+
+
 async function loadMedicineBatches(med) {
-  const batchesBody = document.getElementById("detailBatchesTableBody");
+    const tableBody = document.getElementById("detailBatchesTableBody");
 
-  if (usingSampleData) {
-    renderBatchTableRows(med, med.batches || []);
-    return;
-  }
-
-  batchesBody.innerHTML = `
-    <tr>
-      <td colspan="6" class="text-center py-4 text-muted">
-        Loading batch records...
-      </td>
-    </tr>
-  `;
-
-  try {
-    const response = await fetch(
-      `../api/medicine_batch.php?action=by_medicine&medicineID=${encodeURIComponent(med.id)}`
-    );
-
-    const result = await response.json();
-
-    if (!response.ok || !result.success) {
-      throw new Error(result.message || "Failed to load batch records.");
+    if (!tableBody) {
+        console.error("detailBatchesTableBody was not found.");
+        return;
     }
 
-    const batches = result.data || [];
+    tableBody.innerHTML = `
+        <tr>
+            <td colspan="6" style="text-align:center;">
+                Loading batch records...
+            </td>
+        </tr>
+    `;
 
-    const metaByBatchId = {};
     try {
-      const txnResponse = await fetch("../api/transactions.php", { credentials: "same-origin" });
-      if (txnResponse.ok) {
-        const txnResult = await txnResponse.json();
-        const txnList = txnResult?.data?.transactions || [];
-        txnList.forEach((t) => {
-          const bId = String(t.batchId ?? t.batchID ?? t.batchid ?? "").trim();
-          const sName = String(t.supplierName ?? t.suppliername ?? t.supplier_name ?? "").trim();
-          const rBy = String(t.receivedBy ?? t.receivedby ?? t.received_by ?? "").trim();
-          if (!bId) return;
-          if (!metaByBatchId[bId]) {
-            metaByBatchId[bId] = { supplierName: "", receivedBy: "" };
-          }
-          if (sName && !metaByBatchId[bId].supplierName) {
-            metaByBatchId[bId].supplierName = sName;
-          }
-          if (rBy && !metaByBatchId[bId].receivedBy) {
-            metaByBatchId[bId].receivedBy = rBy;
-          }
-        });
-      }
-    } catch (_) {}
+        const medicineID = med.id || med.medicineID;
 
-    renderBatchTableRows(med, batches, metaByBatchId);
-  } catch (error) {
-    console.warn("Falling back to local batch records:", error.message);
-    renderBatchTableRows(med, med.batches || []);
-  }
+        const response = await fetch(
+            `../api/medicine.php?action=by_medicine&medicineID=${encodeURIComponent(medicineID)}`
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Failed to load medicine batches.");
+        }
+
+        const batches = result.data || [];
+
+        if (batches.length === 0) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="6" style="text-align:center;">
+                        No active batch records found for this medicine.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        // Determine FEFO priority based on expiration date.
+        function getFefoPriority(expirationDate) {
+            const today = new Date();
+            const expiry = new Date(expirationDate + "T00:00:00");
+
+            today.setHours(0, 0, 0, 0);
+
+            const daysRemaining = Math.ceil(
+                (expiry - today) / (1000 * 60 * 60 * 24)
+            );
+
+            if (daysRemaining < 0) {
+                return "Expired";
+            }
+
+            if (daysRemaining <= 21) {
+                return "Urgent";
+            }
+
+            if (daysRemaining <= 45) {
+                return "Near Expiry";
+            }
+
+            if (daysRemaining <= 90) {
+                return "Watchlist";
+            }
+
+            return "Normal";
+        }
+
+        tableBody.innerHTML = batches.map(batch => {
+            const priority = getFefoPriority(batch.expirationDate);
+
+            return `
+                <tr>
+                    <td>${batch.batchID || "-"}</td>
+
+                    <td>
+                        ${batch.receivedDate || "-"}<br>
+                        ${batch.supplierName || "-"}
+                    </td>
+
+                    <td>${priority}</td>
+
+                    <td>
+                        ${Number(batch.remainingQty || 0).toLocaleString()}
+                    </td>
+
+                    <td>${batch.expirationDate || "-"}</td>
+
+                    <td>${batch.receivedBy || "-"}</td>
+                </tr>
+            `;
+        }).join("");
+
+        console.log("Medicine batches loaded:", batches);
+
+    } catch (error) {
+        console.error("Medicine batch loading error:", error);
+
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="6" style="text-align:center; color:red;">
+                    Failed to load batch records.
+                </td>
+            </tr>
+        `;
+    }
 }
 
 /* ==================== PREDICTION MODALS (RED & YELLOW/AMBER) ==================== */

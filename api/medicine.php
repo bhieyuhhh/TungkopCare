@@ -28,10 +28,98 @@ if (empty(SUPABASE_SECRET_KEY)) {
     sendResponse(false, 'Supabase Secret Key is not configured.', null, 500);
 }
 
-// GET: Retrieve all medicines
+
+// GET: Retrieve medicines or medicine batch records
 if ($method === 'GET') {
 
-    $result = supabaseRequest('GET', 'tc_medicines', null, 'select=*&order=medicineID.desc');
+    // Retrieve batches for a specific medicine
+    if (($_GET['action'] ?? '') === 'by_medicine') {
+
+        $medicineID = trim($_GET['medicineID'] ?? '');
+
+        if ($medicineID === '') {
+            sendResponse(false, 'Medicine ID is required.', null, 400);
+        }
+
+        // Get batch details for the selected medicine
+        $detailsResult = supabaseRequest(
+            'GET',
+            'tc_medicine_batch_details',
+            null,
+            'select=*&medicineID=eq.' . rawurlencode($medicineID) .
+            '&remainingQty=gt.0&order=expirationDate.asc'
+        );
+
+        if (!$detailsResult['success']) {
+            sendResponse(false, 'Failed to retrieve medicine batch details.', $detailsResult['data'] ?? null, 500);
+        }
+
+        $batchDetails = $detailsResult['data'] ?? [];
+
+        if (empty($batchDetails)) {
+            sendResponse(true, 'No active batch records found.', []);
+        }
+
+        // Collect the batch IDs
+        $batchIDs = array_values(array_unique(array_column($batchDetails, 'batchID')));
+
+        // Retrieve the corresponding batch headers
+        $batchResult = supabaseRequest(
+            'GET',
+            'tc_medicine_batches',
+            null,
+            'select=*&batchID=in.(' .
+            implode(',', array_map('rawurlencode', $batchIDs)) .
+            ')&status=eq.Active'
+        );
+
+        if (!$batchResult['success']) {
+            sendResponse(false, 'Failed to retrieve medicine batch information.', $batchResult['data'] ?? null, 500);
+        }
+
+        // Index batch headers by batchID
+        $batchMap = [];
+
+        foreach (($batchResult['data'] ?? []) as $batch) {
+            $batchMap[$batch['batchID']] = $batch;
+        }
+
+        // Combine batch details with batch header information
+        $combinedBatches = [];
+
+        foreach ($batchDetails as $detail) {
+
+            $batchID = $detail['batchID'];
+
+            // Skip details whose batch header is not active or does not exist
+            if (!isset($batchMap[$batchID])) {
+                continue;
+            }
+
+            $batch = $batchMap[$batchID];
+
+            $combinedBatches[] = array_merge($detail, [
+                'supplierName' => $batch['supplierName'],
+                'receivedDate' => $batch['receivedDate'],
+                'receivedBy' => $batch['receivedBy'],
+                'batchStatus' => $batch['status']
+            ]);
+        }
+
+        sendResponse(
+            true,
+            'Medicine batches retrieved successfully.',
+            $combinedBatches
+        );
+    }
+
+    // Default: Retrieve all medicines
+    $result = supabaseRequest(
+        'GET',
+        'tc_medicines',
+        null,
+        'select=*&order=medicineID.desc'
+    );
 
     if (!$result['success']) {
         sendResponse(false, 'Failed to retrieve medicines.', $result['data'] ?? null, 500);
@@ -39,6 +127,7 @@ if ($method === 'GET') {
 
     sendResponse(true, 'Medicines retrieved successfully.', $result['data']);
 }
+
 
 // POST: Add or restore medicine
 if ($method === 'POST') {
