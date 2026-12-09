@@ -203,6 +203,7 @@ function formatTransactionTime(timeValue) {
 }
 
   async function loadDashboardData() {
+      console.log("LOAD DASHBOARD DATA FUNCTION STARTED!");
       try {
         const [
       medicinesData,
@@ -217,6 +218,10 @@ function formatTransactionTime(timeValue) {
       fetchDashboardResource("transactions"),
       fetchDashboardResource("households")
     ]);
+
+    console.log("MEDICINES DATA:", medicinesData);
+    console.log("STOCK DATA:", stockData);
+    console.log("TRANSACTIONS DATA:", transactionsData);
 
     // Map Supabase medicines to the dashboard format.
     MEDICINE_CATALOG = medicinesData.map((medicine) => ({
@@ -260,6 +265,17 @@ function formatTransactionTime(timeValue) {
       earliestExpiry: stock.expirationDate
     }));
 
+    console.log(
+    "MEDICINE INVENTORY STOCK CHECK:",
+    MEDICINE_CATALOG.map((med) => ({
+        medicineID: med.id,
+        medicineName: med.name,
+        stock: getMedicineStockSummary(med.id)
+    }))
+    );
+
+    console.table(availableStock);
+
     // Map Supabase transactions and their item details.
     transactions = transactionsData.map((transaction) => {
       const patient = PATIENTS_DIRECTORY.find(
@@ -301,6 +317,8 @@ function formatTransactionTime(timeValue) {
         }))
       };
     });
+
+    console.log("SAMPLE TRANSACTION:", transactions[0]);
 
     updateDashboardKpis();
 
@@ -404,30 +422,93 @@ function getMedicineStockSummary(medicineId) {
 }
 
 function getEstimatedDailyBurn(med) {
-  if (Number(med.dailyBurnRate) > 0) return Number(med.dailyBurnRate);
-  const minStock = Math.max(20, Number(med.minStock) || 100);
-  return Math.max(5, Math.round(minStock / 14));
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  // Use the most recent 30 calendar days, including today.
+  const startDate = new Date(today);
+  startDate.setDate(startDate.getDate() - 29);
+
+  const startDateString = [
+    startDate.getFullYear(),
+    String(startDate.getMonth() + 1).padStart(2, "0"),
+    String(startDate.getDate()).padStart(2, "0")
+  ].join("-");
+
+  const todayString = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0")
+  ].join("-");
+
+  const medicineUnit = safeText(med.unit).trim().toLowerCase();
+
+  let totalDispensed = 0;
+
+  transactions.forEach((transaction) => {
+    if (transaction.type !== "Medicine Dispensing") return;
+
+    const transactionDate = safeText(transaction.date).slice(0, 10);
+
+    if (
+      !transactionDate ||
+      transactionDate < startDateString ||
+      transactionDate > todayString
+    ) {
+      return;
+    }
+
+    (transaction.items || []).forEach((item) => {
+      const sameMedicine = item.medicineId === med.id;
+      const itemUnit = safeText(item.unit).trim().toLowerCase();
+      const sameUnit = itemUnit === medicineUnit;
+      const quantity = Number(item.qty) || 0;
+
+      if (sameMedicine && sameUnit && quantity > 0) {
+        totalDispensed += quantity;
+      }
+    });
+  });
+
+  // Average daily dispensing across the 30-day window.
+  return totalDispensed / 30;
 }
 
 function getMedicineDepletionPrediction(med) {
   const summary = getMedicineStockSummary(med.id);
-  const qty = summary.availableQty;
+  const qty = Number(summary.availableQty) || 0;
   const minStock = Number(med.minStock) || 0;
   const dailyRate = getEstimatedDailyBurn(med);
 
+  // No usable stock.
   if (qty <= 0) {
     return {
       hasStock: false,
       usableQty: 0,
       daysLeft: 0,
       dailyRate,
-      deficit: 0 - minStock,
+      deficit: -minStock,
       runoutDateLabel: "No usable stock",
-      badgeText: "0 days left"
+      badgeText: "Out of stock"
     };
   }
 
-  const daysLeft = Math.max(1, Math.ceil(qty / dailyRate));
+  // No reliable dispensing rate is available.
+  if (dailyRate <= 0) {
+    return {
+      hasStock: true,
+      usableQty: qty,
+      daysLeft: null,
+      dailyRate: 0,
+      deficit: qty - minStock,
+      runoutDateLabel: "Insufficient dispensing data",
+      badgeText: "Cannot estimate"
+    };
+  }
+
+  // Calculate estimated days until stock runs out.
+  const daysLeft = Math.ceil(qty / dailyRate);
+
   const runoutDate = new Date();
   runoutDate.setHours(0, 0, 0, 0);
   runoutDate.setDate(runoutDate.getDate() + daysLeft);
@@ -450,14 +531,22 @@ function getMedicineDepletionPrediction(med) {
 }
 
 function getDepletionRiskItems() {
-  const activeMeds = MEDICINE_CATALOG.filter((m) => m.status !== "Archived");
+  const activeMeds = MEDICINE_CATALOG.filter(
+    (med) => med.status !== "Archived"
+  );
+
   return activeMeds
     .map((med) => ({
       med,
       pred: getMedicineDepletionPrediction(med)
     }))
-    .filter(({ med, pred }) => pred.usableQty <= (Number(med.minStock) || 0) || (pred.daysLeft !== null && pred.daysLeft <= 21))
-    .sort((a, b) => (a.pred.daysLeft ?? 999) - (b.pred.daysLeft ?? 999));
+    .filter(({ med, pred }) => {
+      return pred.usableQty <= (Number(med.minStock) || 0);
+    })
+    .sort((a, b) => {
+      return (a.pred.daysLeft ?? Infinity) -
+             (b.pred.daysLeft ?? Infinity);
+    });
 }
 
 function getNearExpiryItems() {
@@ -577,56 +666,84 @@ function closeSubModalAndReopenParent(subModalId) {
 
 /* ==================== PREDICTION MODALS (RED & YELLOW/AMBER) ==================== */
 
+
+
 function openDepletionPredictionsModal() {
   const container = document.getElementById("depletionPredictionsBody");
-  const risks = getDepletionRiskItems();
+  const modalElement = document.getElementById("depletionPredictionsModal");
 
-  if (risks.length === 0) {
-    container.innerHTML = `
-      <div class="prediction-item-card prediction-item-rose text-center py-4 text-muted">
-        No medicines currently have critical stock depletion risk.
-      </div>
-    `;
-  } else {
-    container.innerHTML = risks
-      .map(({ med, pred }) => {
-        const deficitLabel =
-          pred.deficit < 0 ? `${pred.deficit.toLocaleString()} ${med.unit.toLowerCase()}s` : "Near Min.";
-        return `
-          <div class="prediction-item-card prediction-item-rose">
-            <div class="d-flex justify-content-between align-items-start gap-2">
-              <div>
-                <div class="fw-bold text-dark">${med.name} ${med.dosage}</div>
-                <div class="small text-teal fw-medium">${med.id} • ${med.category}</div>
-              </div>
-              <span class="prediction-days-pill days-pill-rose">${pred.badgeText}</span>
-            </div>
-
-            <div class="prediction-metrics-box metrics-box-rose">
-              <div>
-                <div class="metric-mini-label">USABLE STOCK</div>
-                <div class="metric-mini-val-rose">${Number(pred.usableQty).toLocaleString()} ${med.unit.toLowerCase()}s</div>
-              </div>
-              <div>
-                <div class="metric-mini-label">VS MIN. STOCK</div>
-                <div class="metric-mini-val-rose">${deficitLabel}</div>
-              </div>
-              <div>
-                <div class="metric-mini-label">BURN RATE</div>
-                <div class="metric-mini-val-rose">~${pred.dailyRate} /day</div>
-              </div>
-            </div>
-
-            <div class="small text-muted">
-              Estimated runout around <strong class="text-danger">${pred.runoutDateLabel}</strong> based on clinic consumption rate.
-            </div>
-          </div>
-        `;
-      })
-      .join("");
+  if (!container || !modalElement) {
+    console.error("Low-stock prediction modal elements were not found.");
+    return;
   }
 
-  bootstrap.Modal.getOrCreateInstance(document.getElementById("depletionPredictionsModal")).show();
+  const items = getDepletionRiskItems();
+
+  if (items.length === 0) {
+    container.innerHTML = `
+      <div class="prediction-item-card prediction-item-rose text-center py-4">
+        <div class="fw-semibold text-dark">
+          No low-stock medicines found.
+        </div>
+        <div class="small text-muted mt-1">
+          All active medicines currently have stock above their minimum level.
+        </div>
+      </div>
+    `;
+
+    bootstrap.Modal.getOrCreateInstance(modalElement).show();
+    return;
+  }
+
+  container.innerHTML = items.map(({ med, pred }) => {
+    const stockoutMessage = pred.runoutDateLabel;
+
+    return `
+      <div class="prediction-item-card prediction-item-rose mb-3">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <div>
+            <div class="fw-bold text-dark">
+              ${escapeHTML(med.name)} ${escapeHTML(med.dosage)}
+            </div>
+
+            <div class="small text-muted mt-1">
+              ${escapeHTML(med.category)}
+            </div>
+          </div>
+
+          <span class="badge bg-danger">
+            Low Stock
+          </span>
+        </div>
+
+        <div class="prediction-metrics-box mt-3">
+          <div>
+            <div class="metric-mini-label">AVAILABLE STOCK</div>
+            <div class="fw-bold text-dark">
+              ${pred.usableQty.toLocaleString()} ${escapeHTML(med.unit)}
+            </div>
+          </div>
+
+          <div>
+            <div class="metric-mini-label">ESTIMATED STOCKOUT DATE</div>
+            <div class="fw-bold text-dark">
+              ${escapeHTML(stockoutMessage)}
+            </div>
+          </div>
+        </div>
+
+        <div class="small text-muted mt-2">
+          ${
+            pred.dailyRate > 0
+              ? `Estimated daily dispensing: ${pred.dailyRate.toFixed(2)} ${escapeHTML(med.unit)} per day`
+              : "Insufficient dispensing data to estimate a stockout date."
+          }
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  bootstrap.Modal.getOrCreateInstance(modalElement).show();
 }
 
 function openNearExpiryPredictionsModal() {
@@ -679,7 +796,16 @@ function openNearExpiryPredictionsModal() {
   bootstrap.Modal.getOrCreateInstance(document.getElementById("nearExpiryPredictionsModal")).show();
 }
 
-document.getElementById("openLowStockPredictionsBtn").addEventListener("click", openDepletionPredictionsModal);
+document.addEventListener("DOMContentLoaded", () => {
+    const button = document.getElementById("openLowStockPredictionsBtn");
+
+    if (button) {
+        button.addEventListener("click", openDepletionPredictionsModal);
+        console.log("Predictions button event attached!");
+    } else {
+        console.error("Predictions button not found!");
+    }
+});
 document.getElementById("openNearExpiryPredictionsBtn").addEventListener("click", openNearExpiryPredictionsModal);
 
 /* ==================== RECENT TRANSACTIONS TABLE ==================== */
@@ -1684,6 +1810,39 @@ document.addEventListener("click", (event) => {
     });
   }
 });
+
+
+function setupLowStockPredictionButton() {
+    const button = document.getElementById("openLowStockPredictionsBtn");
+
+    if (!button) {
+        console.error("Low Stock Predictions button not found!");
+        return;
+    }
+
+    button.addEventListener("click", function () {
+        console.log("Low Stock Predictions clicked!");
+        openDepletionPredictionsModal();
+    });
+
+    console.log("Low Stock Predictions button is ready!");
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", setupLowStockPredictionButton);
+} else {
+    setupLowStockPredictionButton();
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
 
 initSidebarIconStates();
 initSidebarCollapse();

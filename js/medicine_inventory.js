@@ -248,49 +248,87 @@ const clearArchivedMedSearchBtn = document.getElementById("clearArchivedMedSearc
 
 /* ==================== LOAD DISPENSATION BURN RATES (OPTIONAL API) ==================== */
 
+
 async function loadDispensationRates() {
-  dispensationRateByMedId = {};
-  try {
-    const response = await fetch("../api/transactions.php", { credentials: "same-origin" });
-    if (!response.ok) return;
-    const result = await response.json();
-    const txnList = result?.data?.transactions || [];
+    dispensationRateByMedId = {};
 
-    const totalsByMed = {};
-    const datesByMed = {};
+    try {
+        const response = await fetch(
+            "../api/transactions.php?resource=transactions",
+            { credentials: "same-origin" }
+        );
 
-    txnList.forEach((txn) => {
-      const medId = String(txn.medicineID ?? txn.medicineId ?? txn.medicineid ?? "").trim();
-      const qty = Math.abs(Number(txn.quantityDispensed ?? txn.quantity ?? txn.qty ?? 0));
-      const rawDate = String(txn.dateDispensed ?? txn.dateCreated ?? txn.transactionDate ?? "").trim();
+        const result = await response.json();
 
-      if (!medId || !qty) return;
-      totalsByMed[medId] = (totalsByMed[medId] || 0) + qty;
-
-      const parsedTime = Date.parse(rawDate);
-      if (!Number.isNaN(parsedTime)) {
-        if (!datesByMed[medId]) {
-          datesByMed[medId] = { min: parsedTime, max: parsedTime };
-        } else {
-          datesByMed[medId].min = Math.min(datesByMed[medId].min, parsedTime);
-          datesByMed[medId].max = Math.max(datesByMed[medId].max, parsedTime);
+        if (!response.ok || !result.success || !Array.isArray(result.data)) {
+            throw new Error(result.error || "Unable to load transactions.");
         }
-      }
-    });
 
-    Object.keys(totalsByMed).forEach((medId) => {
-      const spanRange = datesByMed[medId];
-      let windowDays = 30;
-      if (spanRange && spanRange.max > spanRange.min) {
-        const spanDays = Math.round((spanRange.max - spanRange.min) / (1000 * 60 * 60 * 24)) + 1;
-        windowDays = Math.min(30, Math.max(7, spanDays));
-      }
-      const dailyRate = totalsByMed[medId] / windowDays;
-      if (dailyRate > 0) {
-        dispensationRateByMedId[medId] = Number(dailyRate.toFixed(1));
-      }
-    });
-  } catch (_) {}
+        const transactions = result.data;
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const startDate = new Date(today);
+        startDate.setDate(startDate.getDate() - 29);
+
+        const startDateString = [
+            startDate.getFullYear(),
+            String(startDate.getMonth() + 1).padStart(2, "0"),
+            String(startDate.getDate()).padStart(2, "0")
+        ].join("-");
+
+        const todayString = [
+            today.getFullYear(),
+            String(today.getMonth() + 1).padStart(2, "0"),
+            String(today.getDate()).padStart(2, "0")
+        ].join("-");
+
+        const totalsByMedicine = {};
+
+        transactions.forEach((transaction) => {
+            if (transaction.transactionType !== "Medicine Dispensing") {
+                return;
+            }
+
+            const transactionDate = String(
+                transaction.transactionDate || ""
+            ).slice(0, 10);
+
+            if (
+                !transactionDate ||
+                transactionDate < startDateString ||
+                transactionDate > todayString
+            ) {
+                return;
+            }
+
+            (transaction.items || []).forEach((item) => {
+                const medicineID = item.medicineID;
+                const quantity = Number(item.quantity);
+
+                if (
+                    !medicineID ||
+                    !Number.isFinite(quantity) ||
+                    quantity <= 0
+                ) {
+                    return;
+                }
+
+                totalsByMedicine[medicineID] =
+                    (totalsByMedicine[medicineID] || 0) + quantity;
+            });
+        });
+
+        Object.entries(totalsByMedicine).forEach(([medicineID, total]) => {
+            dispensationRateByMedId[medicineID] = total / 30;
+        });
+
+        console.log("Dashboard-matched dispensing rates:", dispensationRateByMedId);
+
+    } catch (error) {
+        console.error("Error loading dispensing rates:", error);
+    }
 }
 
 /* ==================== FEFO, EXPIRY & DEPLETION HELPERS ==================== */
@@ -332,21 +370,47 @@ function getFefoPriority(expirationDate) {
 
 function getUsableBatches(batches = []) {
   return getFefoSortedBatches(batches).filter((b) => {
-    const expRaw = String(b.expirationDate ?? b.expirationdate ?? b.expiration ?? "").trim();
+
+    // Only include batches with remaining stock.
+    const remainingQty = Number(
+      b.remainingQuantity ??
+      b.remainingQty ??
+      b.remainingquantity ??
+      0
+    );
+
+    if (remainingQty <= 0) {
+      return false;
+    }
+
+    // Exclude expired batches.
+    const expRaw = String(
+      b.expirationDate ??
+      b.expirationdate ??
+      b.expiration ??
+      ""
+    ).trim();
+
     const daysLeft = getDaysUntilDate(expRaw);
+
     return daysLeft === null || daysLeft >= 0;
   });
 }
 
 function getEstimatedDailyBurn(med) {
-  if (Number(med.dailyBurnRate) > 0) return Number(med.dailyBurnRate);
+  if (Number(med.dailyBurnRate) > 0) {
+    return Number(med.dailyBurnRate);
+  }
 
   const apiRate = Number(dispensationRateByMedId[med.id]);
-  if (apiRate > 0) return apiRate;
 
-  const minStock = Math.max(20, Number(med.minStock) || 100);
-  return Math.max(5, Math.round(minStock / 14));
+  if (apiRate > 0) {
+    return apiRate;
+  }
+
+  return 0;
 }
+
 
 function getMedicineDepletionPrediction(med) {
   if (med.status === "Archived") {
@@ -362,18 +426,28 @@ function getMedicineDepletionPrediction(med) {
     };
   }
 
-  const usableBatches = getUsableBatches(med.batches || []);
-  const qty = usableBatches.length > 0
-    ? usableBatches.reduce((sum, b) => sum + Number(b.remainingQuantity ?? b.remainingquantity ?? 0), 0)
-    : Number(med.stockQty) || 0;
-  const minStock = Number(med.minStock) || 0;
+  const hasBatchRecords = Array.isArray(med.batches);
 
-  if ((med.batches && med.batches.length > 0 && usableBatches.length === 0) || qty <= 0) {
+  const usableBatches = getUsableBatches(med.batches || []);
+
+  const qty = hasBatchRecords
+    ? usableBatches.reduce((sum, b) => {
+        return sum + Number(
+          b.remainingQuantity ?? b.remainingQty ?? b.remainingquantity ?? 0
+        );
+      }, 0)
+    : Number(med.stockQty) || 0;
+
+  const minStock = Number(med.minStock) || 0;
+  const dailyRate = getEstimatedDailyBurn(med);
+
+  // No usable stock.
+  if (qty <= 0) {
     return {
       hasStock: false,
       daysLeft: 0,
-      dailyRate: getEstimatedDailyBurn(med),
-      deficit: 0 - minStock,
+      dailyRate,
+      deficit: -minStock,
       runoutDateLabel: "No usable stock",
       badgeText: "0 days left",
       badgeClass: "runout-critical",
@@ -381,8 +455,22 @@ function getMedicineDepletionPrediction(med) {
     };
   }
 
-  const dailyRate = getEstimatedDailyBurn(med);
-  const daysLeft = Math.max(1, Math.ceil(qty / dailyRate));
+  // Stock exists, but there is insufficient dispensing data.
+  if (dailyRate <= 0) {
+    return {
+      hasStock: true,
+      daysLeft: null,
+      dailyRate: 0,
+      deficit: qty - minStock,
+      runoutDateLabel: "Insufficient data",
+      badgeText: "No usage data",
+      badgeClass: "runout-muted",
+      summaryText: "Insufficient dispensing history for depletion estimate"
+    };
+  }
+
+  const daysLeft = Math.ceil(qty / dailyRate);
+
   const runoutDate = new Date();
   runoutDate.setHours(0, 0, 0, 0);
   runoutDate.setDate(runoutDate.getDate() + daysLeft);
@@ -394,7 +482,11 @@ function getMedicineDepletionPrediction(med) {
   });
 
   const badgeClass =
-    daysLeft <= 14 ? "runout-critical" : daysLeft <= 30 ? "runout-warning" : "runout-healthy";
+    daysLeft <= 14
+      ? "runout-critical"
+      : daysLeft <= 30
+        ? "runout-warning"
+        : "runout-healthy";
 
   return {
     hasStock: true,
@@ -404,7 +496,7 @@ function getMedicineDepletionPrediction(med) {
     runoutDateLabel: formattedDate,
     badgeText: `~${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`,
     badgeClass,
-    summaryText: `~${daysLeft}d left (~${dailyRate}/day)`
+    summaryText: `~${daysLeft}d left (~${dailyRate.toFixed(2)}/day)`
   };
 }
 
@@ -457,14 +549,53 @@ function getNearExpiryItems() {
 }
 
 function getDepletionRiskItems() {
-  const activeMeds = medicines.filter((m) => !isArchivedMedicine(m) && (m.batches || []).length > 0);
+  const activeMeds = medicines.filter((med) => {
+    return !isArchivedMedicine(med);
+  });
+
   return activeMeds
-    .map((med) => ({
-      med,
-      pred: getMedicineDepletionPrediction(med)
-    }))
-    .filter(({ med, pred }) => med.stockQty <= med.minStock || (pred.daysLeft !== null && pred.daysLeft <= 21))
-    .sort((a, b) => (a.pred.daysLeft ?? 999) - (b.pred.daysLeft ?? 999));
+    .map((med) => {
+      const batches = Array.isArray(med.batches) ? med.batches : [];
+
+      const usableBatches = getUsableBatches(batches);
+
+      const actualStock = usableBatches.reduce((total, batch) => {
+        return total + Number(
+          batch.remainingQuantity ??
+          batch.remainingQty ??
+          batch.remainingquantity ??
+          0
+        );
+      }, 0);
+
+      const minStock = Number(med.minStock) || 0;
+
+      const pred = getMedicineDepletionPrediction({
+        ...med,
+        stockQty: actualStock,
+        batches
+      });
+
+      return {
+        med: {
+          ...med,
+          stockQty: actualStock
+        },
+        pred
+      };
+    })
+    .filter(({ med, pred }) => {
+      const isLowStock = med.stockQty <= Number(med.minStock || 0);
+
+      const isDepletionRisk =
+        pred.daysLeft !== null &&
+        pred.daysLeft <= 21;
+
+      return isLowStock || isDepletionRisk;
+    })
+    .sort((a, b) => {
+      return (a.pred.daysLeft ?? 999) - (b.pred.daysLeft ?? 999);
+    });
 }
 
 /* ==================== LOAD MEDICINES ==================== */
@@ -495,6 +626,7 @@ function applySampleFallback() {
   renderArchivedMedicines();
 }
 
+
 async function loadMedicines() {
   try {
     await loadDispensationRates();
@@ -507,13 +639,14 @@ async function loadMedicines() {
     }
 
     usingSampleData = false;
+
     medicines = result.data.map((med) => ({
       id: med.medicineID,
       name: med.medicineName,
       dosage: med.dosage,
       unit: med.unit,
       category: med.category,
-      minStock: Number(med.minimumStock),
+      minStock: Number(med.minimumStock) || 0,
       stockQty: 0,
       earliestExpiry: "--",
       nearExpiry: false,
@@ -522,11 +655,88 @@ async function loadMedicines() {
       batches: []
     }));
 
+    // Load actual batches for every active medicine.
+    const activeMedicines = medicines.filter(
+      (med) => !isArchivedMedicine(med)
+    );
+
+    await Promise.all(
+      activeMedicines.map(async (med) => {
+        try {
+          const batchResponse = await fetch(
+            `../api/medicine.php?action=by_medicine&medicineID=${encodeURIComponent(med.id)}`
+          );
+
+          const batchResult = await batchResponse.json();
+
+          if (!batchResponse.ok || !batchResult.success) {
+            throw new Error(
+              batchResult.message || "Failed to load medicine batches."
+            );
+          }
+
+          const batches = Array.isArray(batchResult.data)
+            ? batchResult.data
+            : [];
+
+          med.batches = batches.map((batch) => ({
+            ...batch,
+            remainingQuantity: Number(batch.remainingQty) || 0,
+            expirationDate: batch.expirationDate
+          }));
+
+          // Calculate actual remaining stock.
+          med.stockQty = med.batches.reduce((total, batch) => {
+            return total + batch.remainingQuantity;
+          }, 0);
+
+          // Find the earliest expiry among batches with remaining stock.
+          const expiryDates = med.batches
+            .filter((batch) => batch.remainingQuantity > 0)
+            .map((batch) => batch.expirationDate)
+            .filter((date) => date);
+
+          expiryDates.sort(
+            (a, b) => new Date(a) - new Date(b)
+          );
+
+          med.earliestExpiry = expiryDates.length > 0
+            ? expiryDates[0]
+            : "--";
+
+          // Check whether any remaining batch expires within 30 days.
+          med.nearExpiry = med.batches.some((batch) => {
+            if (batch.remainingQuantity <= 0 || !batch.expirationDate) {
+              return false;
+            }
+
+            const daysLeft = getDaysUntilDate(batch.expirationDate);
+
+            return daysLeft !== null && daysLeft >= 0 && daysLeft <= 30;
+          });
+
+        } catch (batchError) {
+          console.error(
+            `Failed to load batches for ${med.name}:`,
+            batchError
+          );
+        }
+      })
+    );
+
+    console.log("Medicines with loaded batches:", medicines);
+
+    // Render only after batch data has been loaded.
     updateKpiSummary();
     renderMedicines();
     renderArchivedMedicines();
+
   } catch (error) {
-    console.warn("Medicine API unavailable, using SAMPLE_MEDICINES:", error.message);
+    console.warn(
+      "Medicine API unavailable, using SAMPLE_MEDICINES:",
+      error.message
+    );
+
     applySampleFallback();
   }
 }
@@ -867,9 +1077,6 @@ function renderBatchTableRows(med, batches, metaByBatchId = {}) {
 }
 
 /* ==================== LOAD MEDICINE BATCHES ==================== */
-
-
-
 async function loadMedicineBatches(med) {
     const tableBody = document.getElementById("detailBatchesTableBody");
 
@@ -900,6 +1107,18 @@ async function loadMedicineBatches(med) {
         }
 
         const batches = result.data || [];
+
+        // Store actual batch records for depletion predictions.
+        med.batches = batches.map(batch => ({
+            ...batch,
+            remainingQuantity: Number(batch.remainingQty) || 0,
+            expirationDate: batch.expirationDate
+        }));
+
+        // Calculate total remaining quantity.
+        med.stockQty = med.batches.reduce((total, batch) => {
+            return total + batch.remainingQuantity;
+        }, 0);
 
         if (batches.length === 0) {
             tableBody.innerHTML = `
@@ -984,9 +1203,15 @@ async function loadMedicineBatches(med) {
 
 /* ==================== PREDICTION MODALS (RED & YELLOW/AMBER) ==================== */
 
+
 function openDepletionPredictionsModal() {
   const container = document.getElementById("depletionPredictionsBody");
   const risks = getDepletionRiskItems();
+
+  if (!container) {
+    console.error("depletionPredictionsBody was not found.");
+    return;
+  }
 
   if (risks.length === 0) {
     container.innerHTML = `
@@ -997,8 +1222,28 @@ function openDepletionPredictionsModal() {
   } else {
     container.innerHTML = risks
       .map(({ med, pred }) => {
+
+        const usableStock = getUsableBatches(med.batches || [])
+          .reduce((sum, batch) => {
+            return sum + Number(
+              batch.remainingQuantity ??
+              batch.remainingQty ??
+              batch.remainingquantity ??
+              0
+            );
+          }, 0);
+
         const deficitLabel =
-          pred.deficit < 0 ? `${pred.deficit.toLocaleString()} ${med.unit.toLowerCase()}s` : "Near Min.";
+          pred.deficit < 0
+            ? `${Math.abs(pred.deficit).toLocaleString()} ${med.unit.toLowerCase()}`
+            : "At or above minimum";
+
+        const hasRate = pred.dailyRate > 0;
+
+        const runoutMessage = hasRate
+          ? `Estimated runout around <strong class="text-danger">${pred.runoutDateLabel}</strong> based on dispensing history.`
+          : `<strong class="text-muted">Runout date unavailable.</strong> Insufficient dispensing history.`;
+
         return `
           <div class="prediction-item-card prediction-item-rose">
             <div class="d-flex justify-content-between align-items-start gap-2">
@@ -1006,26 +1251,35 @@ function openDepletionPredictionsModal() {
                 <div class="fw-bold text-dark">${med.name} ${med.dosage}</div>
                 <div class="small text-teal fw-medium">${med.id} • ${med.category}</div>
               </div>
-              <span class="prediction-days-pill days-pill-rose">${pred.badgeText}</span>
+
+              <span class="prediction-days-pill days-pill-rose">
+                ${pred.badgeText}
+              </span>
             </div>
 
             <div class="prediction-metrics-box metrics-box-rose">
               <div>
                 <div class="metric-mini-label">USABLE STOCK</div>
-                <div class="metric-mini-val-rose">${Number(med.stockQty).toLocaleString()} ${med.unit.toLowerCase()}s</div>
+                <div class="metric-mini-val-rose">
+                  ${usableStock.toLocaleString()} ${med.unit.toLowerCase()}
+                </div>
               </div>
+
               <div>
                 <div class="metric-mini-label">VS MIN. STOCK</div>
                 <div class="metric-mini-val-rose">${deficitLabel}</div>
               </div>
+
               <div>
                 <div class="metric-mini-label">BURN RATE</div>
-                <div class="metric-mini-val-rose">~${pred.dailyRate} /day</div>
+                <div class="metric-mini-val-rose">
+                  ${hasRate ? `~${pred.dailyRate.toFixed(2)} /day` : "Unavailable"}
+                </div>
               </div>
             </div>
 
             <div class="small text-muted">
-              Estimated runout around <strong class="text-danger">${pred.runoutDateLabel}</strong> based on clinic consumption rate.
+              ${runoutMessage}
             </div>
           </div>
         `;
@@ -1033,7 +1287,9 @@ function openDepletionPredictionsModal() {
       .join("");
   }
 
-  new bootstrap.Modal(document.getElementById("depletionPredictionsModal")).show();
+  new bootstrap.Modal(
+    document.getElementById("depletionPredictionsModal")
+  ).show();
 }
 
 function openNearExpiryPredictionsModal() {
@@ -1377,7 +1633,7 @@ document
           category,
           minStock,
           stockQty: 0,
-          dailyBurnRate: Math.max(5, Math.round(minStock / 14)),
+          dailyBurnRate: 0,
           earliestExpiry: "--",
           status: minStock > 0 ? "Low Stock" : "Active",
           dateArchived: null,
