@@ -125,6 +125,7 @@ const SAMPLE_MEDICINES = [
         dateReceived: "2026-06-10",
         supplierName: "DOH Central Depot",
         dosage: "500mg",
+        receivedQuantity: 1200,
         remainingQuantity: 1000,
         expirationDate: "2027-02-15",
         receivedBy: "Clara Reyes"
@@ -149,6 +150,7 @@ const SAMPLE_MEDICINES = [
         dateReceived: "2026-03-05",
         supplierName: "Metro Health Distribution",
         dosage: "500mg",
+        receivedQuantity: 250,
         remainingQuantity: 60,
         expirationDate: "2026-12-26",
         receivedBy: "Elena Santos"
@@ -173,6 +175,7 @@ const SAMPLE_MEDICINES = [
         dateReceived: "2026-04-22",
         supplierName: "DOH Central Depot",
         dosage: "20.5g",
+        receivedQuantity: 150,
         remainingQuantity: 95,
         expirationDate: "2027-01-08",
         receivedBy: "Clara Reyes"
@@ -182,6 +185,7 @@ const SAMPLE_MEDICINES = [
         dateReceived: "2025-08-10",
         supplierName: "DOH Central Depot",
         dosage: "20.5g",
+        receivedQuantity: 100,
         remainingQuantity: 40,
         expirationDate: "2026-10-15",
         receivedBy: "Rosa Cruz"
@@ -210,6 +214,7 @@ let medicines = [];
 let dispensationRateByMedId = {};
 let usingSampleData = false;
 let sampleSeqCounter = 103;
+let sampleBatchCounter = 3;
 
 const CATEGORY_COLOR_MAP = {
   "Antibiotics": "cat-1",
@@ -248,90 +253,96 @@ const clearArchivedMedSearchBtn = document.getElementById("clearArchivedMedSearc
 
 /* ==================== LOAD DISPENSATION BURN RATES (OPTIONAL API) ==================== */
 
-
 async function loadDispensationRates() {
-    dispensationRateByMedId = {};
+  dispensationRateByMedId = {};
 
-    try {
-        const response = await fetch(
-            "../api/transactions.php?resource=transactions",
-            { credentials: "same-origin" }
-        );
+  try {
+    const response = await fetch(
+      "../api/transactions.php?resource=transactions",
+      { credentials: "same-origin" }
+    );
 
-        const result = await response.json();
+    const result = await response.json();
 
-        if (!response.ok || !result.success || !Array.isArray(result.data)) {
-            throw new Error(result.error || "Unable to load transactions.");
+    if (!response.ok || !result.success || !Array.isArray(result.data)) {
+      throw new Error(result.error || "Unable to load transactions.");
+    }
+
+    const transactions = result.data;
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const startDate = new Date(today);
+    startDate.setDate(startDate.getDate() - 29);
+
+    const startDateString = [
+      startDate.getFullYear(),
+      String(startDate.getMonth() + 1).padStart(2, "0"),
+      String(startDate.getDate()).padStart(2, "0")
+    ].join("-");
+
+    const todayString = [
+      today.getFullYear(),
+      String(today.getMonth() + 1).padStart(2, "0"),
+      String(today.getDate()).padStart(2, "0")
+    ].join("-");
+
+    const totalsByMedicine = {};
+
+    transactions.forEach((transaction) => {
+      if (transaction.transactionType !== "Medicine Dispensing") {
+        return;
+      }
+
+      const transactionDate = String(
+        transaction.transactionDate || ""
+      ).slice(0, 10);
+
+      if (
+        !transactionDate ||
+        transactionDate < startDateString ||
+        transactionDate > todayString
+      ) {
+        return;
+      }
+
+      (transaction.items || []).forEach((item) => {
+        const medicineID = item.medicineID;
+        const quantity = Number(item.quantity);
+
+        if (
+          !medicineID ||
+          !Number.isFinite(quantity) ||
+          quantity <= 0
+        ) {
+          return;
         }
 
-        const transactions = result.data;
+        totalsByMedicine[medicineID] =
+          (totalsByMedicine[medicineID] || 0) + quantity;
+      });
+    });
 
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
+    Object.entries(totalsByMedicine).forEach(([medicineID, total]) => {
+      dispensationRateByMedId[medicineID] = total / 30;
+    });
 
-        const startDate = new Date(today);
-        startDate.setDate(startDate.getDate() - 29);
-
-        const startDateString = [
-            startDate.getFullYear(),
-            String(startDate.getMonth() + 1).padStart(2, "0"),
-            String(startDate.getDate()).padStart(2, "0")
-        ].join("-");
-
-        const todayString = [
-            today.getFullYear(),
-            String(today.getMonth() + 1).padStart(2, "0"),
-            String(today.getDate()).padStart(2, "0")
-        ].join("-");
-
-        const totalsByMedicine = {};
-
-        transactions.forEach((transaction) => {
-            if (transaction.transactionType !== "Medicine Dispensing") {
-                return;
-            }
-
-            const transactionDate = String(
-                transaction.transactionDate || ""
-            ).slice(0, 10);
-
-            if (
-                !transactionDate ||
-                transactionDate < startDateString ||
-                transactionDate > todayString
-            ) {
-                return;
-            }
-
-            (transaction.items || []).forEach((item) => {
-                const medicineID = item.medicineID;
-                const quantity = Number(item.quantity);
-
-                if (
-                    !medicineID ||
-                    !Number.isFinite(quantity) ||
-                    quantity <= 0
-                ) {
-                    return;
-                }
-
-                totalsByMedicine[medicineID] =
-                    (totalsByMedicine[medicineID] || 0) + quantity;
-            });
-        });
-
-        Object.entries(totalsByMedicine).forEach(([medicineID, total]) => {
-            dispensationRateByMedId[medicineID] = total / 30;
-        });
-
-        console.log("Dashboard-matched dispensing rates:", dispensationRateByMedId);
-
-    } catch (error) {
-        console.error("Error loading dispensing rates:", error);
-    }
+    console.log("Dashboard-matched dispensing rates:", dispensationRateByMedId);
+  } catch (error) {
+    console.error("Error loading dispensing rates:", error);
+  }
 }
 
 /* ==================== FEFO, EXPIRY & DEPLETION HELPERS ==================== */
+
+function getTodayDateString() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
 
 function getDaysUntilDate(dateStr) {
   if (!dateStr) return null;
@@ -370,8 +381,6 @@ function getFefoPriority(expirationDate) {
 
 function getUsableBatches(batches = []) {
   return getFefoSortedBatches(batches).filter((b) => {
-
-    // Only include batches with remaining stock.
     const remainingQty = Number(
       b.remainingQuantity ??
       b.remainingQty ??
@@ -383,7 +392,6 @@ function getUsableBatches(batches = []) {
       return false;
     }
 
-    // Exclude expired batches.
     const expRaw = String(
       b.expirationDate ??
       b.expirationdate ??
@@ -410,7 +418,6 @@ function getEstimatedDailyBurn(med) {
 
   return 0;
 }
-
 
 function getMedicineDepletionPrediction(med) {
   if (med.status === "Archived") {
@@ -441,7 +448,6 @@ function getMedicineDepletionPrediction(med) {
   const minStock = Number(med.minStock) || 0;
   const dailyRate = getEstimatedDailyBurn(med);
 
-  // No usable stock.
   if (qty <= 0) {
     return {
       hasStock: false,
@@ -455,7 +461,6 @@ function getMedicineDepletionPrediction(med) {
     };
   }
 
-  // Stock exists, but there is insufficient dispensing data.
   if (dailyRate <= 0) {
     return {
       hasStock: true,
@@ -626,7 +631,6 @@ function applySampleFallback() {
   renderArchivedMedicines();
 }
 
-
 async function loadMedicines() {
   try {
     await loadDispensationRates();
@@ -655,7 +659,6 @@ async function loadMedicines() {
       batches: []
     }));
 
-    // Load actual batches for every active medicine.
     const activeMedicines = medicines.filter(
       (med) => !isArchivedMedicine(med)
     );
@@ -685,12 +688,10 @@ async function loadMedicines() {
             expirationDate: batch.expirationDate
           }));
 
-          // Calculate actual remaining stock.
           med.stockQty = med.batches.reduce((total, batch) => {
             return total + batch.remainingQuantity;
           }, 0);
 
-          // Find the earliest expiry among batches with remaining stock.
           const expiryDates = med.batches
             .filter((batch) => batch.remainingQuantity > 0)
             .map((batch) => batch.expirationDate)
@@ -704,7 +705,6 @@ async function loadMedicines() {
             ? expiryDates[0]
             : "--";
 
-          // Check whether any remaining batch expires within 30 days.
           med.nearExpiry = med.batches.some((batch) => {
             if (batch.remainingQuantity <= 0 || !batch.expirationDate) {
               return false;
@@ -714,7 +714,6 @@ async function loadMedicines() {
 
             return daysLeft !== null && daysLeft >= 0 && daysLeft <= 30;
           });
-
         } catch (batchError) {
           console.error(
             `Failed to load batches for ${med.name}:`,
@@ -726,11 +725,9 @@ async function loadMedicines() {
 
     console.log("Medicines with loaded batches:", medicines);
 
-    // Render only after batch data has been loaded.
     updateKpiSummary();
     renderMedicines();
     renderArchivedMedicines();
-
   } catch (error) {
     console.warn(
       "Medicine API unavailable, using SAMPLE_MEDICINES:",
@@ -962,7 +959,7 @@ function renderBatchTableRows(med, batches, metaByBatchId = {}) {
 
     batchesBody.innerHTML = `
       <tr>
-        <td colspan="6" class="text-center py-4 text-muted">
+        <td colspan="7" class="text-center py-4 text-muted">
           No active batch records found for this medicine.
         </td>
       </tr>
@@ -1031,6 +1028,17 @@ function renderBatchTableRows(med, batches, metaByBatchId = {}) {
       batchMeta.receivedBy ||
       "--";
     const expiryDate = pickBatchField(batch, "expirationDate", "expirationdate") || "--";
+    const receivedQtyRaw = pickBatchField(
+      batch,
+      "receivedQuantity",
+      "receivedquantity",
+      "receivedQty",
+      "received_qty",
+      "initialQty",
+      "initialquantity",
+      "quantity"
+    );
+    const receivedQty = receivedQtyRaw !== "" ? Number(receivedQtyRaw) : null;
     const qty = Number(pickBatchField(batch, "remainingQuantity", "remainingquantity") || 0);
     const priority = getFefoPriority(expiryDate);
     const isExpired = priority.level === "expired";
@@ -1053,6 +1061,14 @@ function renderBatchTableRows(med, batches, metaByBatchId = {}) {
     const priorityCell = document.createElement("td");
     priorityCell.innerHTML = `<span class="fefo-badge ${priority.badgeClass}">${priority.label}</span>`;
     row.appendChild(priorityCell);
+
+    const receivedQtyCell = document.createElement("td");
+    receivedQtyCell.classList.add("text-end", "fw-medium");
+    receivedQtyCell.textContent =
+      receivedQty !== null && !Number.isNaN(receivedQty)
+        ? receivedQty.toLocaleString()
+        : "--";
+    row.appendChild(receivedQtyCell);
 
     const qtyCell = document.createElement("td");
     qtyCell.classList.add("text-end", "fw-semibold");
@@ -1077,131 +1093,141 @@ function renderBatchTableRows(med, batches, metaByBatchId = {}) {
 
 /* ==================== LOAD MEDICINE BATCHES ==================== */
 async function loadMedicineBatches(med) {
-    const tableBody = document.getElementById("detailBatchesTableBody");
+  const tableBody = document.getElementById("detailBatchesTableBody");
 
-    if (!tableBody) {
-        console.error("detailBatchesTableBody was not found.");
-        return;
+  if (!tableBody) {
+    console.error("detailBatchesTableBody was not found.");
+    return;
+  }
+
+  tableBody.innerHTML = `
+    <tr>
+      <td colspan="7" style="text-align:center;">
+        Loading batch records...
+      </td>
+    </tr>
+  `;
+
+  try {
+    const medicineID = med.id || med.medicineID;
+
+    const response = await fetch(
+      `../api/medicine.php?action=by_medicine&medicineID=${encodeURIComponent(medicineID)}`
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Failed to load medicine batches.");
     }
+
+    const batches = result.data || [];
+
+    med.batches = batches.map(batch => ({
+      ...batch,
+      remainingQuantity: Number(batch.remainingQty) || 0,
+      expirationDate: batch.expirationDate
+    }));
+
+    med.stockQty = med.batches.reduce((total, batch) => {
+      return total + batch.remainingQuantity;
+    }, 0);
+
+    if (batches.length === 0) {
+      tableBody.innerHTML = `
+        <tr>
+          <td colspan="7" style="text-align:center;">
+            No active batch records found for this medicine.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    function getFefoPriorityLabel(expirationDate) {
+      const today = new Date();
+      const expiry = new Date(expirationDate + "T00:00:00");
+
+      today.setHours(0, 0, 0, 0);
+
+      const daysRemaining = Math.ceil(
+        (expiry - today) / (1000 * 60 * 60 * 24)
+      );
+
+      if (daysRemaining < 0) {
+        return "Expired";
+      }
+
+      if (daysRemaining <= 21) {
+        return "Urgent";
+      }
+
+      if (daysRemaining <= 45) {
+        return "Near Expiry";
+      }
+
+      if (daysRemaining <= 90) {
+        return "Watchlist";
+      }
+
+      return "Normal";
+    }
+
+    tableBody.innerHTML = batches.map(batch => {
+      const priority = getFefoPriorityLabel(batch.expirationDate);
+      const receivedQtyVal =
+        batch.receivedQty ??
+        batch.receivedQuantity ??
+        batch.initialQty ??
+        batch.quantity ??
+        null;
+
+      const receivedQtyDisplay =
+        receivedQtyVal !== null && receivedQtyVal !== "" && !Number.isNaN(Number(receivedQtyVal))
+          ? Number(receivedQtyVal).toLocaleString()
+          : "--";
+
+      return `
+        <tr>
+          <td>${batch.batchID || "-"}</td>
+
+          <td>
+            ${batch.receivedDate || "-"}<br>
+            ${batch.supplierName || "-"}
+          </td>
+
+          <td>${priority}</td>
+
+          <td class="text-end fw-medium">
+            ${receivedQtyDisplay}
+          </td>
+
+          <td class="text-end fw-semibold">
+            ${Number(batch.remainingQty || 0).toLocaleString()}
+          </td>
+
+          <td>${batch.expirationDate || "-"}</td>
+
+          <td>${batch.receivedBy || "-"}</td>
+        </tr>
+      `;
+    }).join("");
+
+    console.log("Medicine batches loaded:", batches);
+  } catch (error) {
+    console.error("Medicine batch loading error:", error);
 
     tableBody.innerHTML = `
-        <tr>
-            <td colspan="6" style="text-align:center;">
-                Loading batch records...
-            </td>
-        </tr>
+      <tr>
+        <td colspan="7" style="text-align:center; color:red;">
+          Failed to load batch records.
+        </td>
+      </tr>
     `;
-
-    try {
-        const medicineID = med.id || med.medicineID;
-
-        const response = await fetch(
-            `../api/medicine.php?action=by_medicine&medicineID=${encodeURIComponent(medicineID)}`
-        );
-
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
-            throw new Error(result.message || "Failed to load medicine batches.");
-        }
-
-        const batches = result.data || [];
-
-        // Store actual batch records for depletion predictions.
-        med.batches = batches.map(batch => ({
-            ...batch,
-            remainingQuantity: Number(batch.remainingQty) || 0,
-            expirationDate: batch.expirationDate
-        }));
-
-        // Calculate total remaining quantity.
-        med.stockQty = med.batches.reduce((total, batch) => {
-            return total + batch.remainingQuantity;
-        }, 0);
-
-        if (batches.length === 0) {
-            tableBody.innerHTML = `
-                <tr>
-                    <td colspan="6" style="text-align:center;">
-                        No active batch records found for this medicine.
-                    </td>
-                </tr>
-            `;
-            return;
-        }
-
-        // Determine FEFO priority based on expiration date.
-        function getFefoPriority(expirationDate) {
-            const today = new Date();
-            const expiry = new Date(expirationDate + "T00:00:00");
-
-            today.setHours(0, 0, 0, 0);
-
-            const daysRemaining = Math.ceil(
-                (expiry - today) / (1000 * 60 * 60 * 24)
-            );
-
-            if (daysRemaining < 0) {
-                return "Expired";
-            }
-
-            if (daysRemaining <= 21) {
-                return "Urgent";
-            }
-
-            if (daysRemaining <= 45) {
-                return "Near Expiry";
-            }
-
-            if (daysRemaining <= 90) {
-                return "Watchlist";
-            }
-
-            return "Normal";
-        }
-
-        tableBody.innerHTML = batches.map(batch => {
-            const priority = getFefoPriority(batch.expirationDate);
-
-            return `
-                <tr>
-                    <td>${batch.batchID || "-"}</td>
-
-                    <td>
-                        ${batch.receivedDate || "-"}<br>
-                        ${batch.supplierName || "-"}
-                    </td>
-
-                    <td>${priority}</td>
-
-                    <td>
-                        ${Number(batch.remainingQty || 0).toLocaleString()}
-                    </td>
-
-                    <td>${batch.expirationDate || "-"}</td>
-
-                    <td>${batch.receivedBy || "-"}</td>
-                </tr>
-            `;
-        }).join("");
-
-        console.log("Medicine batches loaded:", batches);
-
-    } catch (error) {
-        console.error("Medicine batch loading error:", error);
-
-        tableBody.innerHTML = `
-            <tr>
-                <td colspan="6" style="text-align:center; color:red;">
-                    Failed to load batch records.
-                </td>
-            </tr>
-        `;
-    }
+  }
 }
 
 /* ==================== PREDICTION MODALS (RED & YELLOW/AMBER) ==================== */
-
 
 function openDepletionPredictionsModal() {
   const container = document.getElementById("depletionPredictionsBody");
@@ -1221,7 +1247,6 @@ function openDepletionPredictionsModal() {
   } else {
     container.innerHTML = risks
       .map(({ med, pred }) => {
-
         const usableStock = getUsableBatches(med.batches || [])
           .reduce((sum, batch) => {
             return sum + Number(
@@ -1405,6 +1430,27 @@ async function openMedicineDetailsModal(medId) {
 
 /* ==================== ADD MEDICINE MODAL ==================== */
 
+function setInitialStockSectionVisible(visible) {
+  const section = document.getElementById("initialStockSection");
+  if (section) {
+    section.classList.toggle("d-none", !visible);
+  }
+}
+
+function resetInitialStockFields() {
+  const qtyEl = document.getElementById("medInitialQtyInput");
+  const supplierEl = document.getElementById("medInitialSupplierInput");
+  const expiryEl = document.getElementById("medInitialExpiryInput");
+  const dateRecEl = document.getElementById("medInitialDateReceivedInput");
+  const recByEl = document.getElementById("medInitialReceivedByInput");
+
+  if (qtyEl) qtyEl.value = "";
+  if (supplierEl) supplierEl.value = "";
+  if (expiryEl) expiryEl.value = "";
+  if (dateRecEl) dateRecEl.value = getTodayDateString();
+  if (recByEl) recByEl.value = "";
+}
+
 function openAddMedicineModal() {
   editingMedId = null;
 
@@ -1417,12 +1463,14 @@ function openAddMedicineModal() {
   document.getElementById("medFormModeBadge").textContent = "New Entry";
 
   document.getElementById("medFormModalSubtitle").textContent =
-    "Enter medicine details and initial inventory specifications to register into the health center pharmaceutical stock.";
+    "Enter medicine details and optional initial stock batch to register into the health center pharmaceutical stock.";
 
   document.getElementById("medFormSubmitLabel").textContent =
     "Save Medicine";
 
   document.getElementById("medicineForm").reset();
+  setInitialStockSectionVisible(true);
+  resetInitialStockFields();
 
   new bootstrap.Modal(
     document.getElementById("medicineFormModal")
@@ -1456,6 +1504,8 @@ function openEditMedicineModal(medId) {
   document.getElementById("medUnitInput").value = med.unit;
   document.getElementById("medMinStockInput").value = med.minStock;
   document.getElementById("medCategoryInput").value = med.category;
+  setInitialStockSectionVisible(false);
+  resetInitialStockFields();
 
   const detailsModal = bootstrap.Modal.getInstance(
     document.getElementById("medicineDetailsModal")
@@ -1568,7 +1618,7 @@ function findDuplicateMedicine(candidate, ignoreMedId = null) {
   }) || null;
 }
 
-/* ==================== SAVE MEDICINE ==================== */
+/* ==================== SAVE MEDICINE (WITH OPTIONAL INITIAL STOCK IN) ==================== */
 
 document
   .getElementById("medicineForm")
@@ -1588,6 +1638,24 @@ document
     if (!name || !dosage || !unit || !category || Number.isNaN(minStock) || minStock < 0) {
       alert("Please complete all required fields with valid values.");
       return;
+    }
+
+    const initialQtyRaw = document.getElementById("medInitialQtyInput")?.value ?? "";
+    const initialQty = initialQtyRaw === "" ? 0 : Number(initialQtyRaw);
+    const initialSupplier = (document.getElementById("medInitialSupplierInput")?.value ?? "").trim();
+    const initialExpiry = document.getElementById("medInitialExpiryInput")?.value ?? "";
+    const initialDateReceived = document.getElementById("medInitialDateReceivedInput")?.value || getTodayDateString();
+    const initialReceivedBy = (document.getElementById("medInitialReceivedByInput")?.value ?? "").trim();
+
+    if (!editingMedId && initialQty > 0) {
+      if (!Number.isInteger(initialQty) || initialQty <= 0) {
+        alert("Initial stock quantity must be a whole number greater than 0.");
+        return;
+      }
+      if (!initialExpiry) {
+        alert("Please enter an expiration date for the initial stock batch.");
+        return;
+      }
     }
 
     const medicineData = {
@@ -1618,19 +1686,41 @@ document
         }
       } else {
         sampleSeqCounter += 1;
+        const newMedId = `MED-${String(sampleSeqCounter).padStart(5, "0")}`;
+        const batches = [];
+        let usableQty = 0;
+        let earliestExpiry = "--";
+
+        if (initialQty > 0) {
+          sampleBatchCounter += 1;
+          const batchId = `BTH-${String(sampleBatchCounter).padStart(5, "0")}`;
+          batches.push({
+            batchID: batchId,
+            dateReceived: initialDateReceived,
+            supplierName: initialSupplier || "Initial Stock In",
+            dosage,
+            receivedQuantity: initialQty,
+            remainingQuantity: initialQty,
+            expirationDate: initialExpiry,
+            receivedBy: initialReceivedBy || "Health Center Staff"
+          });
+          usableQty = initialQty;
+          earliestExpiry = initialExpiry;
+        }
+
         medicines.unshift({
-          id: `MED-${String(sampleSeqCounter).padStart(5, "0")}`,
+          id: newMedId,
           name,
           dosage,
           unit,
           category,
           minStock,
-          stockQty: 0,
+          stockQty: usableQty,
           dailyBurnRate: 0,
-          earliestExpiry: "--",
-          status: minStock > 0 ? "Low Stock" : "Active",
+          earliestExpiry,
+          status: usableQty <= minStock ? "Low Stock" : "Active",
           dateArchived: null,
-          batches: []
+          batches
         });
       }
 
@@ -1647,6 +1737,7 @@ document
 
     try {
       let response;
+      let createdMedId = editingMedId;
 
       if (editingMedId) {
         response = await fetch("../api/medicine.php", {
@@ -1675,6 +1766,46 @@ document
         throw new Error(result.message || "Failed to save medicine.");
       }
 
+      if (!editingMedId) {
+        createdMedId =
+          result.data?.medicineID ||
+          result.medicineID ||
+          result.data?.id ||
+          null;
+      }
+
+      if (!editingMedId && initialQty > 0) {
+        if (!createdMedId) {
+          throw new Error("Medicine was created, but its Medicine ID was not returned for initial stock.");
+        }
+
+        const stockResponse = await fetch("../api/transactions.php", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            action: "receive",
+            supplierName: initialSupplier || "Initial Stock In",
+            receivedDate: initialDateReceived,
+            receivedBy: initialReceivedBy || "Health Center Staff",
+            items: [
+              {
+                medicineID: createdMedId,
+                quantity: initialQty,
+                expirationDate: initialExpiry
+              }
+            ]
+          })
+        });
+
+        const stockResult = await stockResponse.json();
+
+        if (!stockResponse.ok || !stockResult.success) {
+          throw new Error(stockResult.error || stockResult.message || "Medicine saved, but initial stock failed.");
+        }
+      }
+
       const modal = bootstrap.Modal.getInstance(
         document.getElementById("medicineFormModal")
       );
@@ -1686,7 +1817,9 @@ document
       alert(
         editingMedId
           ? "Medicine successfully updated."
-          : "Medicine successfully added."
+          : initialQty > 0
+            ? "Medicine and initial stock batch successfully saved."
+            : "Medicine successfully added."
       );
 
       editingMedId = null;
