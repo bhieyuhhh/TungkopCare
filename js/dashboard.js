@@ -746,14 +746,6 @@ function openDepletionPredictionsModal() {
             </div>
           </div>
         </div>
-
-        <div class="small text-muted mt-2">
-          ${
-            pred.dailyRate > 0
-              ? `Estimated daily dispensing: ${pred.dailyRate.toFixed(2)} ${escapeHTML(med.unit)} per day`
-              : "Insufficient dispensing data to estimate a stockout date."
-          }
-        </div>
       </div>
     `;
   }).join("");

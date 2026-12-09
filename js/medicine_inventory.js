@@ -893,7 +893,6 @@ function renderMedicines() {
       ? `<span class="runout-pill runout-muted">--</span>`
       : `
         <span class="runout-pill ${pred.badgeClass}">${pred.badgeText}</span>
-        <div class="stock-sub text-muted">~${pred.dailyRate}/day</div>
       `;
 
     const row = document.createElement("tr");
@@ -1270,12 +1269,6 @@ function openDepletionPredictionsModal() {
                 <div class="metric-mini-val-rose">${deficitLabel}</div>
               </div>
 
-              <div>
-                <div class="metric-mini-label">BURN RATE</div>
-                <div class="metric-mini-val-rose">
-                  ${hasRate ? `~${pred.dailyRate.toFixed(2)} /day` : "Unavailable"}
-                </div>
-              </div>
             </div>
 
             <div class="small text-muted">
