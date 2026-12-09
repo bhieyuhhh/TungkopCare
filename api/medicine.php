@@ -31,12 +31,7 @@ if (empty(SUPABASE_SECRET_KEY)) {
 // GET: Retrieve all medicines
 if ($method === 'GET') {
 
-    $result = supabaseRequest(
-        'GET',
-        'tc_medicines',
-        null,
-        'select=*&order=medicineID.asc'
-    );
+    $result = supabaseRequest('GET', 'tc_medicines', null, 'select=*&order=medicineID.desc');
 
     if (!$result['success']) {
         sendResponse(false, 'Failed to retrieve medicines.', $result['data'] ?? null, 500);
