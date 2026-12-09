@@ -1,3 +1,5 @@
+/* ==================== SIDEBAR ==================== */
+
 function getSidebarCollapsedState() {
   const sidebar = document.getElementById("sidebar");
   if (!sidebar) return false;
@@ -51,6 +53,7 @@ function initSidebarIconStates() {
 function initSidebarCollapse() {
   const sidebar = document.getElementById("sidebar");
   const toggleBtn = document.getElementById("sidebarToggleBtn");
+
   if (!sidebar || !toggleBtn) return;
 
   const isMobile = () => window.innerWidth <= 991.98;
@@ -85,6 +88,7 @@ function initSidebarCollapse() {
       sidebar.classList.toggle("is-collapsed");
       return;
     }
+
     const nextCollapsed = !sidebar.classList.contains("is-collapsed");
     sidebar.classList.toggle("is-collapsed", nextCollapsed);
     saveSidebarCollapsedState(nextCollapsed);
@@ -100,264 +104,89 @@ function initSidebarCollapse() {
   });
 }
 
-let medicines = [  {    id: "MED-00101",    name: "Amoxicillin Trihydrate",    dosage: "500mg",    unit: "Capsule",    category: "Antibiotics",    minStock: 250,    stockQty: 1450,    earliestExpiry: "2025-10-14",    nearExpiry: false,    status: "Active",    dateArchived: null,    batches: [      {        batchNo: "BTH-00001",        dateArrived: "2024-01-15",        supplier: "DOH Central Depot",        unit: "Capsules",        dosage: "500mg",        remainingQty: 850,        totalQty: 1000,        expiration: "2025-10-14",        receivedBy: "Maria Flores Santos",        staffId: "STF-00024"      },      {        batchNo: "BTH-00002",        dateArrived: "2024-04-10",        supplier: "Zuellig Pharma",        unit: "Capsules",        dosage: "500mg",        remainingQty: 600,        totalQty: 600,        expiration: "2026-01-20",        receivedBy: "Maria Flores Santos",        staffId: "STF-00024"      }    ]
-  },
+/* ==================== EASY-TO-REMOVE SAMPLE DATA (CLEAR OR DELETE WHEN USING LIVE API) ==================== */
+
+const SAMPLE_MEDICINES = [
   {
-    id: "MED-00102",
-    name: "Paracetamol",
+    id: "MED-00101",
+    name: "Amoxicillin Trihydrate",
     dosage: "500mg",
-    unit: "Tablet",
-    category: "Pain and Fever Medicines",
-    minStock: 500,
-    stockQty: 3800,
-    earliestExpiry: "2026-08-31",
-    nearExpiry: false,
+    unit: "Capsule",
+    category: "Antibiotics",
+    minStock: 250,
+    stockQty: 1000,
+    dailyBurnRate: 25,
+    earliestExpiry: "2027-02-15",
     status: "Active",
     dateArchived: null,
     batches: [
       {
-        batchNo: "BTH-00003",
-        dateArrived: "2024-02-20",
-        supplier: "DNC Drug Store",
-        unit: "Tablets",
+        batchID: "BTH-00001",
+        dateReceived: "2026-06-10",
+        supplierName: "DOH Central Depot",
         dosage: "500mg",
-        remainingQty: 3800,
-        totalQty: 4000,
-        expiration: "2026-08-31",
-        receivedBy: "Elena Rivera",
-        staffId: "STF-00008"
+        remainingQuantity: 1000,
+        expirationDate: "2027-02-15",
+        receivedBy: "Clara Reyes"
       }
     ]
   },
   {
-    id: "MED-00103",
+    id: "MED-00102",
     name: "Metformin Hydrochloride",
     dosage: "500mg",
     unit: "Tablet",
     category: "Non-Communicable Disease Medicines",
     minStock: 200,
     stockQty: 60,
-    earliestExpiry: "2025-07-15",
-    nearExpiry: true,
+    dailyBurnRate: 18,
+    earliestExpiry: "2026-12-26",
     status: "Low Stock",
     dateArchived: null,
     batches: [
       {
-        batchNo: "BTH-00004",
-        dateArrived: "2024-03-05",
-        supplier: "Metro Health Distribution",
-        unit: "Tablets",
+        batchID: "BTH-00002",
+        dateReceived: "2026-03-05",
+        supplierName: "Metro Health Distribution",
         dosage: "500mg",
-        remainingQty: 60,
-        totalQty: 300,
-        expiration: "2025-07-15",
-        receivedBy: "Roberto Diaz",
-        staffId: "STF-00019"
+        remainingQuantity: 60,
+        expirationDate: "2026-12-26",
+        receivedBy: "Elena Santos"
       }
     ]
   },
   {
-    id: "MED-00104",
-    name: "Losartan Potassium",
-    dosage: "50mg",
-    unit: "Tablet",
-    category: "Maintenance Medicines",
-    minStock: 150,
-    stockQty: 680,
-    earliestExpiry: "2026-11-30",
-    nearExpiry: false,
-    status: "Active",
-    dateArchived: null,
-    batches: [
-      {
-        batchNo: "BTH-00005",
-        dateArrived: "2024-05-12",
-        supplier: "DNC Drug Store",
-        unit: "Tablets",
-        dosage: "50mg",
-        remainingQty: 680,
-        totalQty: 750,
-        expiration: "2026-11-30",
-        receivedBy: "Maria Flores Santos",
-        staffId: "STF-00024"
-      }
-    ]
-  },
-  {
-    id: "MED-00106",
-    name: "Doxycycline Hyclate",
-    dosage: "100mg",
-    unit: "Capsule",
-    category: "Communicable Disease Medicines",
-    minStock: 180,
-    stockQty: 540,
-    earliestExpiry: "2026-09-18",
-    nearExpiry: false,
-    status: "Active",
-    dateArchived: null,
-    batches: [
-      {
-        batchNo: "BTH-00006",
-        dateArrived: "2024-06-01",
-        supplier: "DOH Central Depot",
-        unit: "Capsules",
-        dosage: "100mg",
-        remainingQty: 540,
-        totalQty: 600,
-        expiration: "2026-09-18",
-        receivedBy: "Maria Flores Santos",
-        staffId: "STF-00024"
-      }
-    ]
-  },
-  {
-    id: "MED-00107",
-    name: "Levonorgestrel + Ethinyl Estradiol",
-    dosage: "150/30mcg",
-    unit: "Tablet",
-    category: "Family Planning",
-    minStock: 120,
-    stockQty: 420,
-    earliestExpiry: "2027-02-10",
-    nearExpiry: false,
-    status: "Active",
-    dateArchived: null,
-    batches: [
-      {
-        batchNo: "BTH-00007",
-        dateArrived: "2024-06-14",
-        supplier: "Zuellig Pharma",
-        unit: "Tablets",
-        dosage: "150/30mcg",
-        remainingQty: 420,
-        totalQty: 500,
-        expiration: "2027-02-10",
-        receivedBy: "Elena Rivera",
-        staffId: "STF-00008"
-      }
-    ]
-  },
-  {
-    id: "MED-00108",
+    id: "MED-00103",
     name: "Oral Rehydration Salts (ORS)",
     dosage: "20.5g",
     unit: "Sachet",
     category: "Child Health Medicines",
     minStock: 200,
-    stockQty: 120,
-    earliestExpiry: "2025-12-05",
-    nearExpiry: false,
+    stockQty: 95,
+    dailyBurnRate: 12,
+    earliestExpiry: "2027-01-08",
     status: "Low Stock",
     dateArchived: null,
     batches: [
       {
-        batchNo: "BTH-00008",
-        dateArrived: "2024-04-22",
-        supplier: "Metro Health Distribution",
-        unit: "Sachets",
+        batchID: "BTH-00003",
+        dateReceived: "2026-04-22",
+        supplierName: "DOH Central Depot",
         dosage: "20.5g",
-        remainingQty: 120,
-        totalQty: 400,
-        expiration: "2025-12-05",
-        receivedBy: "Roberto Diaz",
-        staffId: "STF-00019"
-      }
-    ]
-  },
-  {
-    id: "MED-00109",
-    name: "Ascorbic Acid (Vitamin C)",
-    dosage: "500mg",
-    unit: "Tablet",
-    category: "Vitamins and Supplements",
-    minStock: 300,
-    stockQty: 1650,
-    earliestExpiry: "2026-10-25",
-    nearExpiry: false,
-    status: "Active",
-    dateArchived: null,
-    batches: [
+        remainingQuantity: 95,
+        expirationDate: "2027-01-08",
+        receivedBy: "Clara Reyes"
+      },
       {
-        batchNo: "BTH-00009",
-        dateArrived: "2024-05-03",
-        supplier: "DNC Drug Store",
-        unit: "Tablets",
-        dosage: "500mg",
-        remainingQty: 1650,
-        totalQty: 2000,
-        expiration: "2026-10-25",
-        receivedBy: "Maria Flores Santos",
-        staffId: "STF-00024"
+        batchID: "BTH-00000",
+        dateReceived: "2025-08-10",
+        supplierName: "DOH Central Depot",
+        dosage: "20.5g",
+        remainingQuantity: 40,
+        expirationDate: "2026-10-15",
+        receivedBy: "Rosa Cruz"
       }
     ]
-  },
-  {
-    id: "MED-00110",
-    name: "Carbocisteine",
-    dosage: "500mg",
-    unit: "Capsule",
-    category: "Cough and Cold Medicines",
-    minStock: 200,
-    stockQty: 920,
-    earliestExpiry: "2026-07-19",
-    nearExpiry: false,
-    status: "Active",
-    dateArchived: null,
-    batches: [
-      {
-        batchNo: "BTH-00010",
-        dateArrived: "2024-05-28",
-        supplier: "Zuellig Pharma",
-        unit: "Capsules",
-        dosage: "500mg",
-        remainingQty: 920,
-        totalQty: 1000,
-        expiration: "2026-07-19",
-        receivedBy: "Elena Rivera",
-        staffId: "STF-00008"
-      }
-    ]
-  },
-  {
-    id: "MED-00111",
-    name: "Albendazole",
-    dosage: "400mg",
-    unit: "Tablet",
-    category: "Deworming Medicines",
-    minStock: 150,
-    stockQty: 85,
-    earliestExpiry: "2025-09-12",
-    nearExpiry: true,
-    status: "Low Stock",
-    dateArchived: null,
-    batches: [
-      {
-        batchNo: "BTH-00011",
-        dateArrived: "2024-03-18",
-        supplier: "DOH Central Depot",
-        unit: "Tablets",
-        dosage: "400mg",
-        remainingQty: 85,
-        totalQty: 300,
-        expiration: "2025-09-12",
-        receivedBy: "Roberto Diaz",
-        staffId: "STF-00019"
-      }
-    ]
-  },
-  {
-    id: "MED-00105",
-    name: "Ferrous Sulfate + Folic Acid",
-    dosage: "60/400mg",
-    unit: "Tablet",
-    category: "Maternal Health Medicines",
-    minStock: 200,
-    stockQty: 0,
-    earliestExpiry: "--",
-    nearExpiry: false,
-    status: "Archived",
-    dateArchived: "2024-03-05",
-    batches: []
   },
   {
     id: "MED-00088",
@@ -367,34 +196,20 @@ let medicines = [  {    id: "MED-00101",    name: "Amoxicillin Trihydrate",    d
     category: "Antibiotics",
     minStock: 150,
     stockQty: 0,
+    dailyBurnRate: 0,
     earliestExpiry: "--",
-    nearExpiry: false,
     status: "Archived",
-    dateArchived: "2024-06-20",
-    batches: []
-  },
-  {
-    id: "MED-00042",
-    name: "Ranitidine HCl",
-    dosage: "150mg",
-    unit: "Tablet",
-    category: "Maintenance Medicines",
-    minStock: 100,
-    stockQty: 0,
-    earliestExpiry: "--",
-    nearExpiry: false,
-    status: "Archived",
-    dateArchived: "2024-04-11",
+    dateArchived: "2026-08-19",
     batches: []
   }
 ];
 
-const KPI_BASELINE = {
-  extraMedicines: 81,
-  extraStockQty: 8260,
-  extraLowStock: 6,
-  extraNearExpiry: 11
-};
+/* ==================== STATE & DOM REFERENCES ==================== */
+
+let medicines = [];
+let dispensationRateByMedId = {};
+let usingSampleData = false;
+let sampleSeqCounter = 103;
 
 const CATEGORY_COLOR_MAP = {
   "Antibiotics": "cat-1",
@@ -409,13 +224,14 @@ function getCategoryColorClass(categoryName) {
   if (CATEGORY_COLOR_MAP[categoryName]) return CATEGORY_COLOR_MAP[categoryName];
 
   let hash = 0;
+
   for (let i = 0; i < categoryName.length; i += 1) {
     hash = (hash * 31 + categoryName.charCodeAt(i)) % 11;
   }
+
   return `cat-${(Math.abs(hash) % 11) + 1}`;
 }
 
-let medSeqCounter = 105;
 let selectedMedId = null;
 let editingMedId = null;
 
@@ -430,39 +246,387 @@ const archivedMedSearchInput = document.getElementById("archivedMedSearchInput")
 const archivedMedCategoryFilter = document.getElementById("archivedMedCategoryFilter");
 const clearArchivedMedSearchBtn = document.getElementById("clearArchivedMedSearchBtn");
 
+/* ==================== LOAD DISPENSATION BURN RATES (OPTIONAL API) ==================== */
+
+async function loadDispensationRates() {
+  dispensationRateByMedId = {};
+  try {
+    const response = await fetch("../api/transactions.php", { credentials: "same-origin" });
+    if (!response.ok) return;
+    const result = await response.json();
+    const txnList = result?.data?.transactions || [];
+
+    const totalsByMed = {};
+    const datesByMed = {};
+
+    txnList.forEach((txn) => {
+      const medId = String(txn.medicineID ?? txn.medicineId ?? txn.medicineid ?? "").trim();
+      const qty = Math.abs(Number(txn.quantityDispensed ?? txn.quantity ?? txn.qty ?? 0));
+      const rawDate = String(txn.dateDispensed ?? txn.dateCreated ?? txn.transactionDate ?? "").trim();
+
+      if (!medId || !qty) return;
+      totalsByMed[medId] = (totalsByMed[medId] || 0) + qty;
+
+      const parsedTime = Date.parse(rawDate);
+      if (!Number.isNaN(parsedTime)) {
+        if (!datesByMed[medId]) {
+          datesByMed[medId] = { min: parsedTime, max: parsedTime };
+        } else {
+          datesByMed[medId].min = Math.min(datesByMed[medId].min, parsedTime);
+          datesByMed[medId].max = Math.max(datesByMed[medId].max, parsedTime);
+        }
+      }
+    });
+
+    Object.keys(totalsByMed).forEach((medId) => {
+      const spanRange = datesByMed[medId];
+      let windowDays = 30;
+      if (spanRange && spanRange.max > spanRange.min) {
+        const spanDays = Math.round((spanRange.max - spanRange.min) / (1000 * 60 * 60 * 24)) + 1;
+        windowDays = Math.min(30, Math.max(7, spanDays));
+      }
+      const dailyRate = totalsByMed[medId] / windowDays;
+      if (dailyRate > 0) {
+        dispensationRateByMedId[medId] = Number(dailyRate.toFixed(1));
+      }
+    });
+  } catch (_) {}
+}
+
+/* ==================== FEFO, EXPIRY & DEPLETION HELPERS ==================== */
+
+function getDaysUntilDate(dateStr) {
+  if (!dateStr) return null;
+  const cleanStr = String(dateStr).trim().slice(0, 10);
+  const parsed = new Date(`${cleanStr}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return null;
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.ceil((parsed - today) / (1000 * 60 * 60 * 24));
+}
+
+function getFefoSortedBatches(batches = []) {
+  return [...batches]
+    .filter((b) => Number(b.remainingQuantity ?? b.remainingquantity ?? b.remainingQty ?? 0) > 0)
+    .sort((a, b) => {
+      const expA = String(a.expirationDate ?? a.expirationdate ?? a.expiration ?? "");
+      const expB = String(b.expirationDate ?? b.expirationdate ?? b.expiration ?? "");
+      if (expA !== expB) return expA.localeCompare(expB);
+
+      const recA = String(a.dateReceived ?? a.datereceived ?? "");
+      const recB = String(b.dateReceived ?? b.datereceived ?? "");
+      return recA.localeCompare(recB);
+    });
+}
+
+function getFefoPriority(expirationDate) {
+  const daysLeft = getDaysUntilDate(expirationDate);
+  if (daysLeft === null) return { level: "unknown", label: "No Expiry", badgeClass: "fefo-expired" };
+  if (daysLeft < 0) return { level: "expired", label: "Expired", badgeClass: "fefo-expired" };
+  if (daysLeft <= 21) return { level: "urgent", label: "Dispense First (≤21d)", badgeClass: "fefo-urgent" };
+  if (daysLeft <= 45) return { level: "soon", label: "Near Expiry (22–45d)", badgeClass: "fefo-soon" };
+  if (daysLeft <= 90) return { level: "watch", label: "Watchlist (46–90d)", badgeClass: "fefo-watch" };
+  return { level: "normal", label: "Normal Shelf Life", badgeClass: "fefo-normal" };
+}
+
+function getUsableBatches(batches = []) {
+  return getFefoSortedBatches(batches).filter((b) => {
+    const expRaw = String(b.expirationDate ?? b.expirationdate ?? b.expiration ?? "").trim();
+    const daysLeft = getDaysUntilDate(expRaw);
+    return daysLeft === null || daysLeft >= 0;
+  });
+}
+
+function getEstimatedDailyBurn(med) {
+  if (Number(med.dailyBurnRate) > 0) return Number(med.dailyBurnRate);
+
+  const apiRate = Number(dispensationRateByMedId[med.id]);
+  if (apiRate > 0) return apiRate;
+
+  const minStock = Math.max(20, Number(med.minStock) || 100);
+  return Math.max(5, Math.round(minStock / 14));
+}
+
+function getMedicineDepletionPrediction(med) {
+  if (med.status === "Archived") {
+    return {
+      hasStock: false,
+      daysLeft: null,
+      dailyRate: 0,
+      deficit: 0,
+      runoutDateLabel: "--",
+      badgeText: "Archived",
+      badgeClass: "runout-muted",
+      summaryText: "Archived medicine"
+    };
+  }
+
+  const usableBatches = getUsableBatches(med.batches || []);
+  const qty = usableBatches.length > 0
+    ? usableBatches.reduce((sum, b) => sum + Number(b.remainingQuantity ?? b.remainingquantity ?? 0), 0)
+    : Number(med.stockQty) || 0;
+  const minStock = Number(med.minStock) || 0;
+
+  if ((med.batches && med.batches.length > 0 && usableBatches.length === 0) || qty <= 0) {
+    return {
+      hasStock: false,
+      daysLeft: 0,
+      dailyRate: getEstimatedDailyBurn(med),
+      deficit: 0 - minStock,
+      runoutDateLabel: "No usable stock",
+      badgeText: "0 days left",
+      badgeClass: "runout-critical",
+      summaryText: "No usable stock remaining"
+    };
+  }
+
+  const dailyRate = getEstimatedDailyBurn(med);
+  const daysLeft = Math.max(1, Math.ceil(qty / dailyRate));
+  const runoutDate = new Date();
+  runoutDate.setHours(0, 0, 0, 0);
+  runoutDate.setDate(runoutDate.getDate() + daysLeft);
+
+  const formattedDate = runoutDate.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric"
+  });
+
+  const badgeClass =
+    daysLeft <= 14 ? "runout-critical" : daysLeft <= 30 ? "runout-warning" : "runout-healthy";
+
+  return {
+    hasStock: true,
+    daysLeft,
+    dailyRate,
+    deficit: qty - minStock,
+    runoutDateLabel: formattedDate,
+    badgeText: `~${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`,
+    badgeClass,
+    summaryText: `~${daysLeft}d left (~${dailyRate}/day)`
+  };
+}
+
+function getNearExpiryItems() {
+  const items = [];
+  const activeMeds = medicines.filter((m) => !isArchivedMedicine(m));
+
+  activeMeds.forEach((med) => {
+    const fefoBatches = getFefoSortedBatches(med.batches || []);
+    fefoBatches.forEach((batch) => {
+      const expiryRaw = String(
+        batch.expirationDate ?? batch.expirationdate ?? batch.expiration ?? ""
+      ).trim();
+      const daysLeft = getDaysUntilDate(expiryRaw);
+      if (daysLeft === null || daysLeft < 0 || daysLeft > 90) return;
+
+      const qty = Number(batch.remainingQuantity ?? batch.remainingquantity ?? batch.remainingQty ?? 0);
+      if (qty <= 0) return;
+
+      const batchCode = String(batch.batchID ?? batch.batchid ?? batch.batchNo ?? "Batch").trim();
+      const expiryFormatted = new Date(`${expiryRaw.slice(0, 10)}T00:00:00`).toLocaleDateString("en-US", {
+        month: "long",
+        day: "2-digit",
+        year: "numeric"
+      });
+
+      const priority = getFefoPriority(expiryRaw);
+      const statusLabel = priority.label;
+
+      items.push({
+        medId: med.id,
+        medName: med.name,
+        dosage: med.dosage,
+        unit: med.unit,
+        category: med.category,
+        batchCode,
+        qty,
+        expiryRaw,
+        expiryFormatted,
+        daysLeft,
+        statusLabel
+      });
+    });
+  });
+
+  return items.sort((a, b) => {
+    if (a.daysLeft !== b.daysLeft) return a.daysLeft - b.daysLeft;
+    return String(a.expiryRaw).localeCompare(String(b.expiryRaw));
+  });
+}
+
+function getDepletionRiskItems() {
+  const activeMeds = medicines.filter((m) => !isArchivedMedicine(m) && (m.batches || []).length > 0);
+  return activeMeds
+    .map((med) => ({
+      med,
+      pred: getMedicineDepletionPrediction(med)
+    }))
+    .filter(({ med, pred }) => med.stockQty <= med.minStock || (pred.daysLeft !== null && pred.daysLeft <= 21))
+    .sort((a, b) => (a.pred.daysLeft ?? 999) - (b.pred.daysLeft ?? 999));
+}
+
+/* ==================== LOAD MEDICINES ==================== */
+
+function applySampleFallback() {
+  if (!Array.isArray(SAMPLE_MEDICINES) || SAMPLE_MEDICINES.length === 0) {
+    usingSampleData = false;
+    medicines = [];
+    updateKpiSummary();
+    renderMedicines();
+    renderArchivedMedicines();
+    return;
+  }
+
+  usingSampleData = true;
+  medicines = SAMPLE_MEDICINES.map((med) => {
+    const clonedBatches = (med.batches || []).map((b) => ({ ...b }));
+    const usable = getUsableBatches(clonedBatches);
+    const usableQty = usable.reduce((sum, b) => sum + Number(b.remainingQuantity || 0), 0);
+    return {
+      ...med,
+      stockQty: clonedBatches.length > 0 ? usableQty : Number(med.stockQty || 0),
+      batches: clonedBatches
+    };
+  });
+  updateKpiSummary();
+  renderMedicines();
+  renderArchivedMedicines();
+}
+
+async function loadMedicines() {
+  try {
+    await loadDispensationRates();
+
+    const response = await fetch("../api/medicine.php");
+    const result = await response.json();
+
+    if (!response.ok || !result.success || !Array.isArray(result.data)) {
+      throw new Error(result.message || "Failed to load medicines.");
+    }
+
+    usingSampleData = false;
+    medicines = result.data.map((med) => ({
+      id: med.medicineID,
+      name: med.medicineName,
+      dosage: med.dosage,
+      unit: med.unit,
+      category: med.category,
+      minStock: Number(med.minimumStock),
+      stockQty: 0,
+      earliestExpiry: "--",
+      nearExpiry: false,
+      status: med.status,
+      dateArchived: med.dateArchived || null,
+      batches: []
+    }));
+
+    updateKpiSummary();
+    renderMedicines();
+    renderArchivedMedicines();
+  } catch (error) {
+    console.warn("Medicine API unavailable, using SAMPLE_MEDICINES:", error.message);
+    applySampleFallback();
+  }
+}
+
+/* ==================== MEDICINE STATUS ==================== */
+
 function computeMedicineStatus(med) {
   if (med.status === "Archived") return "Archived";
-  return Number(med.stockQty) <= Number(med.minStock) ? "Low Stock" : "Active";
+  if (med.batches && med.batches.length > 0) {
+    return Number(med.stockQty) <= Number(med.minStock) ? "Low Stock" : "Active";
+  }
+  return med.status;
 }
 
 function getStockDeltaInfo(med) {
+  if (med.status === "Archived") {
+    return {
+      text: "Archived Formulation",
+      cls: "text-muted"
+    };
+  }
+
+  if (!med.batches || med.batches.length === 0) {
+    return {
+      text: "Stock information unavailable",
+      cls: "text-muted"
+    };
+  }
+
   const qty = Number(med.stockQty) || 0;
   const min = Number(med.minStock) || 0;
-  const delta = qty - min;
 
-  if (med.status === "Archived") {
-    return { text: "Archived Formulation", cls: "text-muted" };
-  }
-  if (delta < 0) {
-    return { text: `↓ Deficit (${delta.toLocaleString()})`, cls: "text-danger fw-medium" };
-  }
-  return { text: `Safe Level (+${delta.toLocaleString()})`, cls: "text-teal fw-medium" };
+  return {
+    text: qty <= min
+      ? "Below minimum stock"
+      : "Stock level sufficient",
+    cls: qty <= min
+      ? "text-danger"
+      : "text-success"
+  };
+}
+
+/* ==================== KPI SUMMARY ==================== */
+
+function normalizeDetailText(value) {
+  return String(value ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+}
+
+function getMedicineSpecificationKey(med) {
+  const name = normalizeDetailText(med.name);
+  const dosage = normalizeDetailText(med.dosage);
+  const category = normalizeDetailText(med.category);
+
+  return JSON.stringify([name, dosage, category]);
+}
+
+function isArchivedMedicine(med) {
+  return String(computeMedicineStatus(med) ?? "").trim().toLowerCase() === "archived";
 }
 
 function updateKpiSummary() {
-  const liveQty = medicines.reduce((sum, m) => sum + (Number(m.stockQty) || 0), 0);
-  const liveLow = medicines.filter((m) => computeMedicineStatus(m) === "Low Stock").length;
-  const liveNearExp = medicines.filter((m) => m.status !== "Archived" && m.nearExpiry).length;
+  const activeMedicines = medicines.filter(
+    (m) => !isArchivedMedicine(m)
+  );
+
+  const countedSpecs = new Set();
+  for (const med of activeMedicines) {
+    const specKey = getMedicineSpecificationKey(med);
+    if (!countedSpecs.has(specKey)) {
+      countedSpecs.add(specKey);
+    }
+  }
+
+  const lowStockMedicines = activeMedicines.filter(
+    (m) => m.batches.length > 0 && m.stockQty <= m.minStock
+  );
+
+  const depletionRisks = getDepletionRiskItems();
+  const nearExpiryItems = getNearExpiryItems();
 
   document.getElementById("kpiTotalMedicines").textContent =
-    (medicines.length + KPI_BASELINE.extraMedicines).toLocaleString();
-  document.getElementById("kpiStockQuantity").textContent =
-    (liveQty + KPI_BASELINE.extraStockQty).toLocaleString();
+    countedSpecs.size.toLocaleString();
+
   document.getElementById("kpiLowStock").textContent =
-    (liveLow + KPI_BASELINE.extraLowStock).toLocaleString();
+    lowStockMedicines.length.toLocaleString();
+
+  const riskLabelEl = document.getElementById("kpiDepletionRiskLabel");
+  if (riskLabelEl) {
+    riskLabelEl.textContent =
+      `${depletionRisks.length} ${depletionRisks.length === 1 ? "Depletion Risk" : "Depletion Risks"}`;
+  }
+
   document.getElementById("kpiNearExpiration").textContent =
-    (liveNearExp + KPI_BASELINE.extraNearExpiry).toLocaleString();
+    nearExpiryItems.length.toLocaleString();
 }
+
+/* ==================== RENDER MEDICINES ==================== */
 
 function renderMedicines() {
   const query = searchInput.value.toLowerCase().trim();
@@ -472,25 +636,33 @@ function renderMedicines() {
   const filtered = medicines.filter((m) => {
     const computedStatus = computeMedicineStatus(m);
     const displayLabel = `${m.name} (${m.dosage})`;
-    const batchMatch = (m.batches || []).some((b) => b.batchNo.toLowerCase().includes(query));
 
     const matchesText =
       !query ||
       m.id.toLowerCase().includes(query) ||
       m.name.toLowerCase().includes(query) ||
       displayLabel.toLowerCase().includes(query) ||
-      m.category.toLowerCase().includes(query) ||
-      batchMatch;
+      m.category.toLowerCase().includes(query);
 
-    const matchesCategory = !selectedCategory || m.category === selectedCategory;
-    const matchesStatus = !selectedStatus || computedStatus === selectedStatus;
+    const matchesCategory =
+      !selectedCategory || m.category === selectedCategory;
+
+    const matchesStatus =
+      !selectedStatus || computedStatus === selectedStatus;
+
     return matchesText && matchesCategory && matchesStatus;
   });
 
   medicineTableBody.innerHTML = "";
 
   if (filtered.length === 0) {
-    medicineTableBody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted">No medicine records match your filter.</td></tr>`;
+    medicineTableBody.innerHTML = `
+      <tr>
+        <td colspan="6" class="text-center py-4 text-muted">
+          No medicine records match your filter.
+        </td>
+      </tr>
+    `;
     return;
   }
 
@@ -499,6 +671,7 @@ function renderMedicines() {
     const isArchived = computedStatus === "Archived";
     const isLow = computedStatus === "Low Stock";
     const delta = getStockDeltaInfo(m);
+    const pred = getMedicineDepletionPrediction(m);
 
     const badgeClass = isArchived
       ? "status-archived"
@@ -506,16 +679,31 @@ function renderMedicines() {
       ? "status-low-stock"
       : "status-active";
 
+    const runoutCellHtml = !m.batches || m.batches.length === 0 || isArchived
+      ? `<span class="runout-pill runout-muted">--</span>`
+      : `
+        <span class="runout-pill ${pred.badgeClass}">${pred.badgeText}</span>
+        <div class="stock-sub text-muted">~${pred.dailyRate}/day</div>
+      `;
+
     const row = document.createElement("tr");
     row.className = `clickable-row ${isArchived ? "row-archived" : ""}`;
+
     row.innerHTML = `
       <td class="med-id-cell">${m.id}</td>
       <td class="med-name-cell">${m.name} (${m.dosage})</td>
-      <td><span class="category-pill ${getCategoryColorClass(m.category)}">${m.category}</span></td>
+      <td>
+        <span class="category-pill ${getCategoryColorClass(m.category)}">
+          ${m.category}
+        </span>
+      </td>
       <td class="text-end">
-        <div class="fw-bold ${isLow ? "text-danger" : "text-dark"}">${Number(m.stockQty).toLocaleString()}</div>
+        <div class="fw-bold text-dark">
+          ${m.batches.length > 0 ? m.stockQty.toLocaleString() : "--"}
+        </div>
         <div class="stock-sub ${delta.cls}">${delta.text}</div>
       </td>
+      <td>${runoutCellHtml}</td>
       <td>
         <span class="status-badge ${badgeClass}">
           <span class="status-dot"></span>
@@ -523,103 +711,442 @@ function renderMedicines() {
         </span>
       </td>
     `;
+
     row.addEventListener("click", () => openMedicineDetailsModal(m.id));
+
     medicineTableBody.appendChild(row);
   });
 }
 
-function openMedicineDetailsModal(medId) {
+/* ==================== RENDER BATCH LEDGER ROWS (FEFO + EXPIRED QUARANTINE) ==================== */
+
+function renderBatchTableRows(med, batches, metaByBatchId = {}) {
+  const batchesBody = document.getElementById("detailBatchesTableBody");
+  const stockNote = document.getElementById("detailStockHealthNote");
+  const depletionValEl = document.getElementById("detailDepletionDaysVal");
+  const depletionSubEl = document.getElementById("detailDepletionSubNote");
+
+  const fefoSorted = getFefoSortedBatches(batches);
+  const usableBatches = getUsableBatches(batches);
+  const expiredCount = fefoSorted.length - usableBatches.length;
+
+  const usableStock = usableBatches.reduce(
+    (total, batch) => total + Number(batch.remainingQuantity ?? batch.remainingquantity ?? 0),
+    0
+  );
+
+  med.batches = batches;
+  med.stockQty = usableStock;
+
+  document.getElementById("detailTotalStockVal").textContent =
+    usableStock.toLocaleString();
+
+  if (fefoSorted.length === 0) {
+    med.earliestExpiry = "--";
+
+    document.getElementById("detailEarliestExpiryVal").textContent = "--";
+    if (depletionValEl) depletionValEl.textContent = "--";
+    if (depletionSubEl) depletionSubEl.textContent = "No active batch stock";
+
+    stockNote.textContent = "No active batch records available";
+    stockNote.className = "small fw-medium text-muted";
+
+    batchesBody.innerHTML = `
+      <tr>
+        <td colspan="6" class="text-center py-4 text-muted">
+          No active batch records found for this medicine.
+        </td>
+      </tr>
+    `;
+
+    updateKpiSummary();
+    renderMedicines();
+    return;
+  }
+
+  if (usableBatches.length > 0) {
+    med.earliestExpiry = String(
+      usableBatches[0].expirationDate ?? usableBatches[0].expirationdate ?? "--"
+    ).trim();
+    document.getElementById("detailEarliestExpiryVal").textContent = med.earliestExpiry;
+  } else {
+    med.earliestExpiry = "--";
+    document.getElementById("detailEarliestExpiryVal").textContent = "All Expired";
+  }
+
+  const pred = getMedicineDepletionPrediction(med);
+  if (depletionValEl) {
+    depletionValEl.textContent = pred.badgeText;
+  }
+  if (depletionSubEl) {
+    depletionSubEl.textContent = usableBatches.length > 0
+      ? `~${pred.dailyRate}/day • Est. runout ${pred.runoutDateLabel}`
+      : "Quarantine expired stock; do not dispense";
+  }
+
+  if (usableStock <= Number(med.minStock)) {
+    stockNote.textContent = expiredCount > 0
+      ? `Low usable stock (${expiredCount} expired batch${expiredCount === 1 ? "" : "es"} excluded)`
+      : "Low stock - replenishment recommended";
+    stockNote.className = "small fw-medium text-danger";
+  } else {
+    stockNote.textContent = expiredCount > 0
+      ? `Stock level sufficient (${expiredCount} expired batch${expiredCount === 1 ? "" : "es"} excluded)`
+      : "Stock level is sufficient";
+    stockNote.className = "small fw-medium text-success";
+  }
+
+  batchesBody.innerHTML = "";
+
+  function pickBatchField(batch, ...keys) {
+    for (const key of keys) {
+      if (batch && batch[key] !== undefined && batch[key] !== null && String(batch[key]).trim() !== "") {
+        return String(batch[key]).trim();
+      }
+    }
+    return "";
+  }
+
+  fefoSorted.forEach((batch) => {
+    const row = document.createElement("tr");
+
+    const batchCode = pickBatchField(batch, "batchID", "batchid");
+    const batchMeta = batchCode ? (metaByBatchId[batchCode] || {}) : {};
+    const dateReceived = pickBatchField(batch, "dateReceived", "datereceived") || "--";
+    const supplierName =
+      pickBatchField(batch, "supplierName", "suppliername", "supplier_name") ||
+      batchMeta.supplierName ||
+      "--";
+    const receivedBy =
+      pickBatchField(batch, "receivedBy", "receivedby", "received_by") ||
+      batchMeta.receivedBy ||
+      "--";
+    const expiryDate = pickBatchField(batch, "expirationDate", "expirationdate") || "--";
+    const qty = Number(pickBatchField(batch, "remainingQuantity", "remainingquantity") || 0);
+    const priority = getFefoPriority(expiryDate);
+    const isExpired = priority.level === "expired";
+
+    if (isExpired) {
+      row.className = "row-expired";
+    }
+
+    const batchCell = document.createElement("td");
+    batchCell.textContent = batchCode || "--";
+    row.appendChild(batchCell);
+
+    const dateSupplierCell = document.createElement("td");
+    dateSupplierCell.innerHTML = `
+      <div class="fw-semibold ${isExpired ? "text-muted" : "text-dark"}">${dateReceived}</div>
+      <div class="stock-sub text-muted">${supplierName}</div>
+    `;
+    row.appendChild(dateSupplierCell);
+
+    const priorityCell = document.createElement("td");
+    priorityCell.innerHTML = `<span class="fefo-badge ${priority.badgeClass}">${priority.label}</span>`;
+    row.appendChild(priorityCell);
+
+    const qtyCell = document.createElement("td");
+    qtyCell.classList.add("text-end", "fw-semibold");
+    qtyCell.textContent = qty.toLocaleString();
+    row.appendChild(qtyCell);
+
+    const expiryCell = document.createElement("td");
+    expiryCell.textContent = expiryDate;
+    row.appendChild(expiryCell);
+
+    const receivedByCell = document.createElement("td");
+    receivedByCell.className = isExpired ? "text-muted" : "fw-medium text-dark";
+    receivedByCell.textContent = receivedBy;
+    row.appendChild(receivedByCell);
+
+    batchesBody.appendChild(row);
+  });
+
+  updateKpiSummary();
+  renderMedicines();
+}
+
+/* ==================== LOAD MEDICINE BATCHES ==================== */
+
+async function loadMedicineBatches(med) {
+  const batchesBody = document.getElementById("detailBatchesTableBody");
+
+  if (usingSampleData) {
+    renderBatchTableRows(med, med.batches || []);
+    return;
+  }
+
+  batchesBody.innerHTML = `
+    <tr>
+      <td colspan="6" class="text-center py-4 text-muted">
+        Loading batch records...
+      </td>
+    </tr>
+  `;
+
+  try {
+    const response = await fetch(
+      `../api/medicine_batch.php?action=by_medicine&medicineID=${encodeURIComponent(med.id)}`
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Failed to load batch records.");
+    }
+
+    const batches = result.data || [];
+
+    const metaByBatchId = {};
+    try {
+      const txnResponse = await fetch("../api/transactions.php", { credentials: "same-origin" });
+      if (txnResponse.ok) {
+        const txnResult = await txnResponse.json();
+        const txnList = txnResult?.data?.transactions || [];
+        txnList.forEach((t) => {
+          const bId = String(t.batchId ?? t.batchID ?? t.batchid ?? "").trim();
+          const sName = String(t.supplierName ?? t.suppliername ?? t.supplier_name ?? "").trim();
+          const rBy = String(t.receivedBy ?? t.receivedby ?? t.received_by ?? "").trim();
+          if (!bId) return;
+          if (!metaByBatchId[bId]) {
+            metaByBatchId[bId] = { supplierName: "", receivedBy: "" };
+          }
+          if (sName && !metaByBatchId[bId].supplierName) {
+            metaByBatchId[bId].supplierName = sName;
+          }
+          if (rBy && !metaByBatchId[bId].receivedBy) {
+            metaByBatchId[bId].receivedBy = rBy;
+          }
+        });
+      }
+    } catch (_) {}
+
+    renderBatchTableRows(med, batches, metaByBatchId);
+  } catch (error) {
+    console.warn("Falling back to local batch records:", error.message);
+    renderBatchTableRows(med, med.batches || []);
+  }
+}
+
+/* ==================== PREDICTION MODALS (RED & YELLOW/AMBER) ==================== */
+
+function openDepletionPredictionsModal() {
+  const container = document.getElementById("depletionPredictionsBody");
+  const risks = getDepletionRiskItems();
+
+  if (risks.length === 0) {
+    container.innerHTML = `
+      <div class="prediction-item-card prediction-item-rose text-center py-4 text-muted">
+        No medicines currently have critical stock depletion risk.
+      </div>
+    `;
+  } else {
+    container.innerHTML = risks
+      .map(({ med, pred }) => {
+        const deficitLabel =
+          pred.deficit < 0 ? `${pred.deficit.toLocaleString()} ${med.unit.toLowerCase()}s` : "Near Min.";
+        return `
+          <div class="prediction-item-card prediction-item-rose">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div>
+                <div class="fw-bold text-dark">${med.name} ${med.dosage}</div>
+                <div class="small text-teal fw-medium">${med.id} • ${med.category}</div>
+              </div>
+              <span class="prediction-days-pill days-pill-rose">${pred.badgeText}</span>
+            </div>
+
+            <div class="prediction-metrics-box metrics-box-rose">
+              <div>
+                <div class="metric-mini-label">USABLE STOCK</div>
+                <div class="metric-mini-val-rose">${Number(med.stockQty).toLocaleString()} ${med.unit.toLowerCase()}s</div>
+              </div>
+              <div>
+                <div class="metric-mini-label">VS MIN. STOCK</div>
+                <div class="metric-mini-val-rose">${deficitLabel}</div>
+              </div>
+              <div>
+                <div class="metric-mini-label">BURN RATE</div>
+                <div class="metric-mini-val-rose">~${pred.dailyRate} /day</div>
+              </div>
+            </div>
+
+            <div class="small text-muted">
+              Estimated runout around <strong class="text-danger">${pred.runoutDateLabel}</strong> based on clinic consumption rate.
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  new bootstrap.Modal(document.getElementById("depletionPredictionsModal")).show();
+}
+
+function openNearExpiryPredictionsModal() {
+  const container = document.getElementById("nearExpiryPredictionsBody");
+  const items = getNearExpiryItems();
+
+  if (items.length === 0) {
+    container.innerHTML = `
+      <div class="prediction-item-card prediction-item-amber text-center py-4 text-muted">
+        No batches expiring within the next 90 days.
+      </div>
+    `;
+  } else {
+    container.innerHTML = items
+      .map(
+        (item) => `
+          <div class="prediction-item-card prediction-item-amber">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div>
+                <div class="fw-bold text-dark">${item.medName} ${item.dosage}</div>
+                <div class="small text-teal fw-medium">${item.category} • ${item.batchCode}</div>
+              </div>
+              <span class="prediction-days-pill days-pill-amber">~${item.daysLeft} ${item.daysLeft === 1 ? "Day Left" : "Days Left"}</span>
+            </div>
+
+            <div class="prediction-metrics-box metrics-box-amber">
+              <div>
+                <div class="metric-mini-label">CURRENT</div>
+                <div class="metric-mini-val-amber">${item.qty.toLocaleString()} ${item.unit.toLowerCase()}s</div>
+              </div>
+              <div>
+                <div class="metric-mini-label">EXPIRY DATE</div>
+                <div class="metric-mini-val-amber">${item.expiryFormatted}</div>
+              </div>
+              <div>
+                <div class="metric-mini-label">FEFO PRIORITY</div>
+                <div class="metric-mini-val-amber">${item.statusLabel}</div>
+              </div>
+            </div>
+
+            <div class="small text-muted">
+              Dispense first under FEFO guidelines to minimize medicine wastage.
+            </div>
+          </div>
+        `
+      )
+      .join("");
+  }
+
+  new bootstrap.Modal(document.getElementById("nearExpiryPredictionsModal")).show();
+}
+
+document
+  .getElementById("openLowStockPredictionsBtn")
+  .addEventListener("click", openDepletionPredictionsModal);
+
+document
+  .getElementById("openNearExpiryPredictionsBtn")
+  .addEventListener("click", openNearExpiryPredictionsModal);
+
+/* ==================== MEDICINE DETAILS MODAL ==================== */
+
+async function openMedicineDetailsModal(medId) {
   const med = medicines.find((m) => m.id === medId);
   if (!med) return;
 
   selectedMedId = med.id;
+
   const computedStatus = computeMedicineStatus(med);
   const isArchived = computedStatus === "Archived";
   const isLow = computedStatus === "Low Stock";
-  const delta = getStockDeltaInfo(med);
 
   document.getElementById("detailMedId").textContent = med.id;
   document.getElementById("detailMedGenericName").textContent = med.name;
   document.getElementById("detailMedDosageChip").textContent = med.dosage;
+  const unitChip = document.getElementById("detailMedUnitChip");
+  if (unitChip) {
+    unitChip.textContent = med.unit || "--";
+  }
 
   const catChip = document.getElementById("detailMedCategoryChip");
   catChip.className = `category-pill ${getCategoryColorClass(med.category)}`;
   catChip.textContent = med.category;
 
-  document.getElementById("detailMedMinStockChip").textContent = `Min. Stock: ${med.minStock}`;
+  document.getElementById("detailMedMinStockChip").textContent =
+    `Min. Stock: ${med.minStock}`;
 
   const statusBadge = document.getElementById("detailMedStatusBadge");
-  statusBadge.className = `status-badge ${isArchived ? "status-archived" : isLow ? "status-low-stock" : "status-active"}`;
+
+  statusBadge.className = `status-badge ${
+    isArchived
+      ? "status-archived"
+      : isLow
+      ? "status-low-stock"
+      : "status-active"
+  }`;
+
   statusBadge.innerHTML = `<span class="status-dot"></span>${computedStatus}`;
 
-  document.getElementById("detailTotalStockVal").textContent =
-    `${Number(med.stockQty).toLocaleString()} ${med.unit.toLowerCase()}s`;
-  const stockNoteEl = document.getElementById("detailStockHealthNote");
-  stockNoteEl.className = `small fw-medium ${delta.cls}`;
-  stockNoteEl.textContent = delta.text;
-
-  document.getElementById("detailEarliestExpiryVal").textContent = med.earliestExpiry || "--";
-  document.getElementById("archiveMedicineBtn").classList.toggle("d-none", isArchived);
-
-  const batchesBody = document.getElementById("detailBatchesTableBody");
-  batchesBody.innerHTML = "";
-
-  const batches = med.batches || [];
-  if (batches.length === 0) {
-    batchesBody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">No active stock batches recorded for this medicine.</td></tr>`;
-  } else {
-    batches.forEach((b) => {
-      batchesBody.insertAdjacentHTML("beforeend", `
-        <tr>
-          <td class="med-id-cell">${b.batchNo}</td>
-          <td>
-            <div class="fw-semibold text-dark">${b.dateArrived}</div>
-            <div class="small text-muted">${b.supplier}</div>
-          </td>
-          <td>${b.unit}</td>
-          <td>${b.dosage}</td>
-          <td class="text-end">
-            <div class="fw-bold text-dark">${Number(b.remainingQty).toLocaleString()}</div>
-            <div class="small text-muted">of ${Number(b.totalQty).toLocaleString()}</div>
-          </td>
-          <td>${b.expiration}</td>
-          <td>
-            <div class="fw-medium text-dark">${b.receivedBy}</div>
-            <div class="small text-muted">${b.staffId}</div>
-          </td>
-        </tr>
-      `);
-    });
+  document.getElementById("detailTotalStockVal").textContent = "--";
+  document.getElementById("detailEarliestExpiryVal").textContent = "--";
+  if (document.getElementById("detailDepletionDaysVal")) {
+    document.getElementById("detailDepletionDaysVal").textContent = "--";
   }
 
-  new bootstrap.Modal(document.getElementById("medicineDetailsModal")).show();
+  document.getElementById("detailStockHealthNote").textContent =
+    "Loading stock information...";
+
+  document.getElementById("archiveMedicineBtn").classList.toggle(
+    "d-none",
+    isArchived
+  );
+
+  new bootstrap.Modal(
+    document.getElementById("medicineDetailsModal")
+  ).show();
+
+  await loadMedicineBatches(med);
 }
+
+/* ==================== ADD MEDICINE MODAL ==================== */
 
 function openAddMedicineModal() {
   editingMedId = null;
-  medSeqCounter += 1;
-  document.getElementById("medFormModalTitle").textContent = "Add New Medicine";
-  document.getElementById("medFormIdBadge").textContent = `MED-${String(medSeqCounter).padStart(5, "0")}`;
+
+  document.getElementById("medFormModalTitle").textContent =
+    "Add New Medicine";
+
+  document.getElementById("medFormIdBadge").textContent =
+    "Automatically Generated";
+
   document.getElementById("medFormModeBadge").textContent = "New Entry";
+
   document.getElementById("medFormModalSubtitle").textContent =
     "Enter medicine details and initial inventory specifications to register into the health center pharmaceutical stock.";
-  document.getElementById("medFormSubmitLabel").textContent = "Save Medicine";
+
+  document.getElementById("medFormSubmitLabel").textContent =
+    "Save Medicine";
 
   document.getElementById("medicineForm").reset();
-  new bootstrap.Modal(document.getElementById("medicineFormModal")).show();
+
+  new bootstrap.Modal(
+    document.getElementById("medicineFormModal")
+  ).show();
 }
+
+/* ==================== EDIT MEDICINE MODAL ==================== */
 
 function openEditMedicineModal(medId) {
   const med = medicines.find((m) => m.id === medId);
   if (!med) return;
 
   editingMedId = med.id;
-  document.getElementById("medFormModalTitle").textContent = "Edit Medicine";
+
+  document.getElementById("medFormModalTitle").textContent =
+    "Edit Medicine";
+
   document.getElementById("medFormIdBadge").textContent = med.id;
-  document.getElementById("medFormModeBadge").textContent = "Update Record";
+
+  document.getElementById("medFormModeBadge").textContent =
+    "Update Record";
+
   document.getElementById("medFormModalSubtitle").textContent =
     "Update pharmaceutical specification, dosage, unit, or minimum stock threshold.";
-  document.getElementById("medFormSubmitLabel").textContent = "Update Medicine";
+
+  document.getElementById("medFormSubmitLabel").textContent =
+    "Update Medicine";
 
   document.getElementById("medNameInput").value = med.name;
   document.getElementById("medDosageInput").value = med.dosage;
@@ -627,83 +1154,257 @@ function openEditMedicineModal(medId) {
   document.getElementById("medMinStockInput").value = med.minStock;
   document.getElementById("medCategoryInput").value = med.category;
 
-  const detailsModal = bootstrap.Modal.getInstance(document.getElementById("medicineDetailsModal"));
+  const detailsModal = bootstrap.Modal.getInstance(
+    document.getElementById("medicineDetailsModal")
+  );
+
   if (detailsModal) detailsModal.hide();
 
-  new bootstrap.Modal(document.getElementById("medicineFormModal")).show();
+  new bootstrap.Modal(
+    document.getElementById("medicineFormModal")
+  ).show();
 }
 
-document.getElementById("openAddMedicineBtn").addEventListener("click", openAddMedicineModal);
-document.getElementById("editMedicineBtn").addEventListener("click", () => {
-  if (selectedMedId) openEditMedicineModal(selectedMedId);
-});
+/* ==================== OPEN ADD / EDIT MEDICINE ==================== */
 
-document.getElementById("archiveMedicineBtn").addEventListener("click", () => {
-  const med = medicines.find((m) => m.id === selectedMedId);
-  if (!med) return;
+document
+  .getElementById("openAddMedicineBtn")
+  .addEventListener("click", openAddMedicineModal);
 
-  med.status = "Archived";
-  med.dateArchived = new Date().toISOString().split("T")[0];
-
-  bootstrap.Modal.getInstance(document.getElementById("medicineDetailsModal")).hide();
-  updateKpiSummary();
-  renderMedicines();
-  renderArchivedMedicines();
-});
-
-document.getElementById("medicineForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-
-  const name = document.getElementById("medNameInput").value.trim();
-  const dosage = document.getElementById("medDosageInput").value.trim();
-  const unit = document.getElementById("medUnitInput").value;
-  const minStock = Number(document.getElementById("medMinStockInput").value);
-  const category = document.getElementById("medCategoryInput").value;
-
-  if (!name || !dosage || !unit || !category) return;
-
-  if (editingMedId) {
-    const existing = medicines.find((m) => m.id === editingMedId);
-    if (existing) {
-      existing.name = name;
-      existing.dosage = dosage;
-      existing.unit = unit;
-      existing.minStock = minStock;
-      existing.category = category;
-      if (existing.status !== "Archived") {
-        existing.status = computeMedicineStatus(existing);
-      }
+document
+  .getElementById("editMedicineBtn")
+  .addEventListener("click", () => {
+    if (selectedMedId) {
+      openEditMedicineModal(selectedMedId);
     }
-  } else {
-    const nextId = `MED-${String(medSeqCounter).padStart(5, "0")}`;
-    medicines.unshift({
-      id: nextId,
-      name,
-      dosage,
-      unit,
-      category,
-      minStock,
-      stockQty: 0,
-      earliestExpiry: "--",
-      nearExpiry: false,
-      status: minStock > 0 ? "Low Stock" : "Active",
-      dateArchived: null,
-      batches: []
-    });
-  }
+  });
 
-  bootstrap.Modal.getInstance(document.getElementById("medicineFormModal")).hide();
-  updateKpiSummary();
-  renderMedicines();
-  renderArchivedMedicines();
-});
+/* ==================== ARCHIVE MEDICINE ==================== */
+
+document
+  .getElementById("archiveMedicineBtn")
+  .addEventListener("click", async () => {
+    if (!selectedMedId) return;
+
+    const confirmed = confirm(
+      "Are you sure you want to archive this medicine?"
+    );
+
+    if (!confirmed) return;
+
+    if (usingSampleData) {
+      const target = medicines.find((m) => m.id === selectedMedId);
+      if (target) {
+        target.status = "Archived";
+        target.dateArchived = new Date().toISOString().slice(0, 10);
+      }
+      bootstrap.Modal.getInstance(document.getElementById("medicineDetailsModal")).hide();
+      updateKpiSummary();
+      renderMedicines();
+      renderArchivedMedicines();
+      alert("Medicine successfully archived.");
+      return;
+    }
+
+    try {
+      const response = await fetch("../api/medicine.php", {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          medicineID: selectedMedId
+        })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Failed to archive medicine.");
+      }
+
+      bootstrap.Modal.getInstance(
+        document.getElementById("medicineDetailsModal")
+      ).hide();
+
+      await loadMedicines();
+
+      alert("Medicine successfully archived.");
+    } catch (error) {
+      console.error("Archive error:", error);
+      alert(error.message || "Unable to archive medicine.");
+    }
+  });
+
+/* ==================== DUPLICATE MEDICINE HELPER ==================== */
+
+function normalizeSpecValue(value) {
+  return String(value ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+}
+
+function findDuplicateMedicine(candidate, ignoreMedId = null) {
+  const candName = normalizeSpecValue(candidate.medicineName);
+  const candDosage = normalizeSpecValue(candidate.dosage);
+  const candUnit = normalizeSpecValue(candidate.unit);
+  const candMinStock = Number(candidate.minimumStock);
+  const candCategory = normalizeSpecValue(candidate.category);
+
+  return medicines.find((med) => {
+    if (ignoreMedId && med.id === ignoreMedId) return false;
+
+    return (
+      normalizeSpecValue(med.name) === candName &&
+      normalizeSpecValue(med.dosage) === candDosage &&
+      normalizeSpecValue(med.unit) === candUnit &&
+      Number(med.minStock) === candMinStock &&
+      normalizeSpecValue(med.category) === candCategory
+    );
+  }) || null;
+}
+
+/* ==================== SAVE MEDICINE ==================== */
+
+document
+  .getElementById("medicineForm")
+  .addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById("medNameInput").value.trim();
+    const dosage = document.getElementById("medDosageInput").value.trim();
+    const unit = document.getElementById("medUnitInput").value;
+
+    const minStock = Number(
+      document.getElementById("medMinStockInput").value
+    );
+
+    const category = document.getElementById("medCategoryInput").value;
+
+    if (!name || !dosage || !unit || !category || Number.isNaN(minStock) || minStock < 0) {
+      alert("Please complete all required fields with valid values.");
+      return;
+    }
+
+    const medicineData = {
+      medicineName: name,
+      dosage: dosage,
+      unit: unit,
+      minimumStock: minStock,
+      category: category
+    };
+
+    const duplicateMed = findDuplicateMedicine(medicineData, editingMedId);
+    if (duplicateMed) {
+      alert(
+        `A medicine with the exact same details already exists (${duplicateMed.id}: ${duplicateMed.name} ${duplicateMed.dosage}, ${duplicateMed.unit}, Min. Stock: ${duplicateMed.minStock}, ${duplicateMed.category}).`
+      );
+      return;
+    }
+
+    if (usingSampleData) {
+      if (editingMedId) {
+        const existing = medicines.find((m) => m.id === editingMedId);
+        if (existing) {
+          existing.name = name;
+          existing.dosage = dosage;
+          existing.unit = unit;
+          existing.minStock = minStock;
+          existing.category = category;
+        }
+      } else {
+        sampleSeqCounter += 1;
+        medicines.unshift({
+          id: `MED-${String(sampleSeqCounter).padStart(5, "0")}`,
+          name,
+          dosage,
+          unit,
+          category,
+          minStock,
+          stockQty: 0,
+          dailyBurnRate: Math.max(5, Math.round(minStock / 14)),
+          earliestExpiry: "--",
+          status: minStock > 0 ? "Low Stock" : "Active",
+          dateArchived: null,
+          batches: []
+        });
+      }
+
+      const modal = bootstrap.Modal.getInstance(document.getElementById("medicineFormModal"));
+      if (modal) modal.hide();
+
+      updateKpiSummary();
+      renderMedicines();
+      renderArchivedMedicines();
+      alert(editingMedId ? "Medicine successfully updated." : "Medicine successfully added.");
+      editingMedId = null;
+      return;
+    }
+
+    try {
+      let response;
+
+      if (editingMedId) {
+        response = await fetch("../api/medicine.php", {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            medicineID: editingMedId,
+            ...medicineData
+          })
+        });
+      } else {
+        response = await fetch("../api/medicine.php", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(medicineData)
+        });
+      }
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Failed to save medicine.");
+      }
+
+      const modal = bootstrap.Modal.getInstance(
+        document.getElementById("medicineFormModal")
+      );
+
+      if (modal) modal.hide();
+
+      await loadMedicines();
+
+      alert(
+        editingMedId
+          ? "Medicine successfully updated."
+          : "Medicine successfully added."
+      );
+
+      editingMedId = null;
+    } catch (error) {
+      console.error("Medicine save error:", error);
+      alert(error.message || "Unable to save medicine.");
+    }
+  });
+
+/* ==================== ARCHIVED MEDICINES ==================== */
 
 function renderArchivedMedicines() {
   const query = archivedMedSearchInput.value.toLowerCase().trim();
   const selectedCat = archivedMedCategoryFilter.value;
 
-  const archivedList = medicines.filter((m) => computeMedicineStatus(m) === "Archived");
-  document.getElementById("archivedMedCountBadge").textContent = `${archivedList.length} Archived Records`;
+  const archivedList = medicines.filter(
+    (m) => computeMedicineStatus(m) === "Archived"
+  );
+
+  document.getElementById("archivedMedCountBadge").textContent =
+    `${archivedList.length} Archived Records`;
 
   const filtered = archivedList.filter((m) => {
     const matchesText =
@@ -714,70 +1415,161 @@ function renderArchivedMedicines() {
       m.category.toLowerCase().includes(query);
 
     const matchesCat = !selectedCat || m.category === selectedCat;
+
     return matchesText && matchesCat;
   });
 
   archivedMedTableBody.innerHTML = "";
 
   if (filtered.length === 0) {
-    archivedMedTableBody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted">No archived medicine records found.</td></tr>`;
+    archivedMedTableBody.innerHTML = `
+      <tr>
+        <td colspan="5" class="text-center py-4 text-muted">
+          No archived medicine records found.
+        </td>
+      </tr>
+    `;
     return;
   }
 
   filtered.forEach((m) => {
     const tr = document.createElement("tr");
     tr.className = "clickable-row";
+
     tr.innerHTML = `
       <td class="med-id-cell">${m.id}</td>
       <td class="med-name-cell">${m.name} (${m.dosage})</td>
-      <td><span class="category-pill ${getCategoryColorClass(m.category)}">${m.category}</span></td>
+      <td>
+        <span class="category-pill ${getCategoryColorClass(m.category)}">
+          ${m.category}
+        </span>
+      </td>
       <td>${m.dateArchived || "--"}</td>
       <td class="text-end">
-        <button type="button" class="btn btn-restore-outline d-inline-flex align-items-center gap-1" data-restore-med="${m.id}">
-          <img src="../images/restore.svg" alt="" class="ui-icon-sm ui-icon-teal" />
-          <span>Restore</span>
+        <button
+          type="button"
+          class="restore-medicine-btn"
+          data-medicine-id="${m.id}"
+          title="Restore Medicine">
+          <img src="../images/restore.svg" alt="">
+          Restore
         </button>
       </td>
     `;
 
-    tr.addEventListener("click", () => {
-      const modalInst = bootstrap.Modal.getInstance(document.getElementById("archivedMedicinesModal"));
-      if (modalInst) modalInst.hide();
-      openMedicineDetailsModal(m.id);
+    const restoreBtn = tr.querySelector(".restore-medicine-btn");
+    restoreBtn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+
+      const medIdToRestore = restoreBtn.dataset.medicineId;
+      if (!medIdToRestore) return;
+
+      const confirmed = confirm(
+        `Restore ${m.name} (${m.dosage}) back to active medicine inventory?`
+      );
+      if (!confirmed) return;
+
+      if (usingSampleData) {
+        m.status = Number(m.stockQty) <= Number(m.minStock) ? "Low Stock" : "Active";
+        m.dateArchived = null;
+        const archivedModal = bootstrap.Modal.getInstance(
+          document.getElementById("archivedMedicinesModal")
+        );
+        if (archivedModal) archivedModal.hide();
+        updateKpiSummary();
+        renderMedicines();
+        renderArchivedMedicines();
+        alert("Medicine successfully restored to active inventory.");
+        return;
+      }
+
+      restoreBtn.disabled = true;
+
+      try {
+        const response = await fetch("../api/medicine.php", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            action: "restore",
+            medicineID: medIdToRestore
+          })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Failed to restore medicine.");
+        }
+
+        const archivedModal = bootstrap.Modal.getInstance(
+          document.getElementById("archivedMedicinesModal")
+        );
+        if (archivedModal) archivedModal.hide();
+
+        await loadMedicines();
+
+        alert("Medicine successfully restored to active inventory.");
+      } catch (error) {
+        console.error("Restore error:", error);
+        alert(error.message || "Unable to restore medicine.");
+        restoreBtn.disabled = false;
+      }
     });
 
-    tr.querySelector("[data-restore-med]").addEventListener("click", (e) => {
-      e.stopPropagation();
-      m.status = Number(m.stockQty) <= Number(m.minStock) ? "Low Stock" : "Active";
-      m.dateArchived = null;
-      updateKpiSummary();
-      renderMedicines();
-      renderArchivedMedicines();
+    tr.addEventListener("click", () => {
+      const modalInst = bootstrap.Modal.getInstance(
+        document.getElementById("archivedMedicinesModal")
+      );
+
+      if (modalInst) modalInst.hide();
+
+      openMedicineDetailsModal(m.id);
     });
 
     archivedMedTableBody.appendChild(tr);
   });
 }
 
-document.getElementById("openArchivedMedsBtn").addEventListener("click", () => {
-  renderArchivedMedicines();
-  new bootstrap.Modal(document.getElementById("archivedMedicinesModal")).show();
-});
+/* ==================== OPEN ARCHIVED MEDICINES ==================== */
+
+document
+  .getElementById("openArchivedMedsBtn")
+  .addEventListener("click", () => {
+    renderArchivedMedicines();
+
+    new bootstrap.Modal(
+      document.getElementById("archivedMedicinesModal")
+    ).show();
+  });
+
+/* ==================== SEARCH AND FILTERS ==================== */
 
 function syncClearBtn(inputEl, btnEl) {
-  btnEl.classList.toggle("d-none", inputEl.value.trim().length === 0);
+  btnEl.classList.toggle(
+    "d-none",
+    inputEl.value.trim().length === 0
+  );
 }
 
 clearSearchBtn.addEventListener("click", () => {
   searchInput.value = "";
+
   syncClearBtn(searchInput, clearSearchBtn);
+
   searchInput.focus();
   renderMedicines();
 });
 
 clearArchivedMedSearchBtn.addEventListener("click", () => {
   archivedMedSearchInput.value = "";
-  syncClearBtn(archivedMedSearchInput, clearArchivedMedSearchBtn);
+
+  syncClearBtn(
+    archivedMedSearchInput,
+    clearArchivedMedSearchBtn
+  );
+
   archivedMedSearchInput.focus();
   renderArchivedMedicines();
 });
@@ -788,67 +1580,119 @@ searchInput.addEventListener("input", () => {
 });
 
 archivedMedSearchInput.addEventListener("input", () => {
-  syncClearBtn(archivedMedSearchInput, clearArchivedMedSearchBtn);
+  syncClearBtn(
+    archivedMedSearchInput,
+    clearArchivedMedSearchBtn
+  );
+
   renderArchivedMedicines();
 });
 
 [categoryFilter, statusFilter].forEach((el) => {
   el.addEventListener("change", (e) => {
     renderMedicines();
+
     requestAnimationFrame(() => e.target.blur());
   });
 });
 
 archivedMedCategoryFilter.addEventListener("change", (e) => {
   renderArchivedMedicines();
+
   requestAnimationFrame(() => e.target.blur());
 });
 
 document.addEventListener("click", (e) => {
   if (!e.target.closest(".custom-select, .search-field")) {
-    document.querySelectorAll(".custom-select, .search-field").forEach((ctrl) => ctrl.blur());
+    document
+      .querySelectorAll(".custom-select, .search-field")
+      .forEach((ctrl) => ctrl.blur());
   }
 });
 
-/* ==================== FLOATING BOX DROPDOWN MENUS ==================== */
-function initFloatingSelectBoxes() {
-  const activeMenus = new Set();
+/* ==================== FLOATING DROPDOWN MENUS ==================== */
 
-  function closeAllMenus(exceptEl = null) {
-    activeMenus.forEach((menu) => {
-      if (menu !== exceptEl) menu.classList.add("d-none");
+function initFloatingSelectBoxes() {
+  const activeEntries = [];
+
+  function closeAllMenus(exceptMenu = null) {
+    activeEntries.forEach(({ menu }) => {
+      if (menu !== exceptMenu) {
+        menu.classList.add("d-none");
+      }
     });
+  }
+
+  function positionMenu(selectEl, menuEl) {
+    const rect = selectEl.getBoundingClientRect();
+    const maxAllowedHeight = 185;
+    const gap = 4;
+    const margin = 12;
+
+    menuEl.style.left = `${Math.max(margin, rect.left)}px`;
+    menuEl.style.width = `${rect.width}px`;
+
+    const spaceBelow = window.innerHeight - rect.bottom - gap - margin;
+    const spaceAbove = rect.top - gap - margin;
+    const desiredHeight = Math.min(maxAllowedHeight, menuEl.scrollHeight || maxAllowedHeight);
+
+    if (spaceBelow < desiredHeight && spaceAbove > spaceBelow) {
+      menuEl.style.top = "auto";
+      menuEl.style.bottom = `${window.innerHeight - rect.top + gap}px`;
+      menuEl.style.maxHeight = `${Math.min(maxAllowedHeight, Math.max(110, spaceAbove))}px`;
+    } else {
+      menuEl.style.top = `${rect.bottom + gap}px`;
+      menuEl.style.bottom = "auto";
+      menuEl.style.maxHeight = `${Math.min(maxAllowedHeight, Math.max(110, spaceBelow))}px`;
+    }
   }
 
   document.querySelectorAll("select.custom-select").forEach((selectEl) => {
     if (selectEl.dataset.floatingBound === "true") return;
+
     selectEl.dataset.floatingBound = "true";
 
     const wrapper = document.createElement("div");
     wrapper.className = "position-relative";
+
     selectEl.parentNode.insertBefore(wrapper, selectEl);
     wrapper.appendChild(selectEl);
 
     const menuEl = document.createElement("div");
     menuEl.className = "bhcmis-dropdown-box d-none";
+
     wrapper.appendChild(menuEl);
-    activeMenus.add(menuEl);
+    activeEntries.push({ select: selectEl, menu: menuEl });
 
     const buildOptions = () => {
       menuEl.innerHTML = "";
+
       Array.from(selectEl.options).forEach((opt) => {
         if (opt.disabled) return;
+
         const item = document.createElement("div");
         const isSelected = opt.value === selectEl.value;
-        item.className = `bhcmis-dropdown-option ${isSelected ? "is-selected" : ""}`;
+
+        item.className =
+          `bhcmis-dropdown-option ${
+            isSelected ? "is-selected" : ""
+          }`;
+
         item.textContent = opt.textContent;
+
         item.addEventListener("mousedown", (e) => {
           e.preventDefault();
+
           selectEl.value = opt.value;
-          selectEl.dispatchEvent(new Event("change", { bubbles: true }));
+
+          selectEl.dispatchEvent(
+            new Event("change", { bubbles: true })
+          );
+
           menuEl.classList.add("d-none");
           selectEl.blur();
         });
+
         menuEl.appendChild(item);
       });
     };
@@ -857,11 +1701,14 @@ function initFloatingSelectBoxes() {
       closeAllMenus(menuEl);
       buildOptions();
       menuEl.classList.remove("d-none");
+      positionMenu(selectEl, menuEl);
     };
 
     selectEl.addEventListener("mousedown", (e) => {
       if (e.button !== 0) return;
+
       e.preventDefault();
+
       if (!menuEl.classList.contains("d-none")) {
         menuEl.classList.add("d-none");
       } else {
@@ -870,7 +1717,11 @@ function initFloatingSelectBoxes() {
     });
 
     selectEl.addEventListener("keydown", (e) => {
-      if (e.key === " " || e.key === "Enter" || e.key === "ArrowDown") {
+      if (
+        e.key === " " ||
+        e.key === "Enter" ||
+        e.key === "ArrowDown"
+      ) {
         e.preventDefault();
         openMenu();
       } else if (e.key === "Escape") {
@@ -879,42 +1730,90 @@ function initFloatingSelectBoxes() {
     });
 
     const observer = new MutationObserver(buildOptions);
-    observer.observe(selectEl, { childList: true, subtree: true });
+
+    observer.observe(selectEl, {
+      childList: true,
+      subtree: true
+    });
   });
 
   document.addEventListener("click", (e) => {
-    if (!e.target.closest(".bhcmis-dropdown-box, select.custom-select")) {
+    if (
+      !e.target.closest(
+        ".bhcmis-dropdown-box, select.custom-select"
+      )
+    ) {
       closeAllMenus();
     }
   });
+
+  window.addEventListener("resize", () => {
+    activeEntries.forEach(({ select, menu }) => {
+      if (!menu.classList.contains("d-none")) {
+        positionMenu(select, menu);
+      }
+    });
+  });
+
+  document.addEventListener(
+    "scroll",
+    (event) => {
+      if (
+        event.target &&
+        event.target.classList &&
+        event.target.classList.contains("bhcmis-dropdown-box")
+      ) {
+        return;
+      }
+      closeAllMenus();
+    },
+    true
+  );
 }
 
-/* Fade out before going to another page */
+/* ==================== PAGE LEAVE ANIMATION ==================== */
+
 function initPageLeaveAnimation() {
   const mainContent = document.querySelector(".main-content");
   if (!mainContent) return;
 
-  document.querySelectorAll(".sidebar-nav .nav-link[href]").forEach((link) => {
-    link.addEventListener("click", (e) => {
-      const href = link.getAttribute("href");
-      if (!href || href.startsWith("#") || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  document
+    .querySelectorAll(".sidebar-nav .nav-link[href]")
+    .forEach((link) => {
+      link.addEventListener("click", (e) => {
+        const href = link.getAttribute("href");
 
-      e.preventDefault();
+        if (
+          !href ||
+          href.startsWith("#") ||
+          e.metaKey ||
+          e.ctrlKey ||
+          e.shiftKey ||
+          e.altKey
+        ) {
+          return;
+        }
 
-      const targetFile = href.split("/").pop();
-      const currentFile = window.location.pathname.split("/").pop();
-      if (targetFile === currentFile) return;
+        const targetFile = href.split("/").pop();
 
-      if (window.innerWidth > 991.98) {
-        saveSidebarCollapsedState(getSidebarCollapsedState());
-      }
+        const currentFile = window.location.pathname
+          .split("/")
+          .pop();
 
-      setSidebarTransitionDisabled(true);
-      mainContent.classList.remove("is-page-entering");
-      mainContent.classList.add("is-page-leaving");
-      setTimeout(() => { window.location.href = href; }, 140);
+        if (targetFile === currentFile) return;
+
+        e.preventDefault();
+
+        if (window.innerWidth > 991.98) {
+          saveSidebarCollapsedState(getSidebarCollapsedState());
+        }
+
+        setSidebarTransitionDisabled(true);
+        mainContent.classList.remove("is-page-entering");
+        mainContent.classList.add("is-page-leaving");
+        setTimeout(() => { window.location.href = href; }, 140);
+      });
     });
-  });
 
   window.addEventListener("pageshow", (e) => {
     if (!e.persisted) return;
@@ -925,10 +1824,11 @@ function initPageLeaveAnimation() {
   });
 }
 
+/* ==================== INITIALIZE MEDICINE INVENTORY ==================== */
+
 initSidebarIconStates();
 initSidebarCollapse();
 initFloatingSelectBoxes();
 initPageLeaveAnimation();
-updateKpiSummary();
-renderMedicines();
-renderArchivedMedicines();
+
+loadMedicines();
