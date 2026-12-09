@@ -129,6 +129,19 @@ function getPatients()
     );
 }
 
+// ======================================================
+// GET HOUSEHOLD PROFILES
+// ======================================================
+
+function getHouseholds()
+{
+    return databaseRequest(
+        "GET",
+        "tc_household_profiles",
+        null,
+        "select=household_profile_id"
+    );
+}
 
 // ======================================================
 // GET AVAILABLE BATCH STOCK
@@ -333,6 +346,10 @@ try {
 
             case "patients":
                 sendResponse(true, getPatients());
+                break;
+
+            case "households":
+                sendResponse(true, getHouseholds());
                 break;
 
             case "stock":

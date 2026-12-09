@@ -135,299 +135,15 @@ function initPageLeaveAnimation() {
   });
 }
 
-const PATIENTS_DIRECTORY = [
-  { id: "PAT-00412", name: "Juan Dela Cruz", age: 42, gender: "Male", purok: "ACACIA: Katambak" },
-  { id: "PAT-00389", name: "Rosa Morales", age: 54, gender: "Female", purok: "SOUTH: Tulingan" },
-  { id: "PAT-00215", name: "Antonio Bautista", age: 61, gender: "Male", purok: "ACACIA: Katambak" },
-  { id: "PAT-00194", name: "Corazon Ramos", age: 36, gender: "Female", purok: "NAZARETH: Tangigue" },
-  { id: "PAT-00502", name: "Eduardo Mendoza", age: 49, gender: "Male", purok: "MIDORI" },
-  { id: "PAT-00108", name: "Luzviminda Cruz", age: 66, gender: "Female", purok: "BANTAYAN: Blue Marlin" }
-];
 
-const MEDICINE_CATALOG = [
-  {
-    code: "MED-00101",
-    id: "MED-00101",
-    name: "Amoxicillin",
-    fullTitle: "Amoxicillin 500mg Capsule",
-    dosage: "500mg",
-    unit: "Capsule",
-    category: "Antibiotics",
-    minStock: 250,
-    dailyBurnRate: 25,
-    status: "Active"
-  },
-  {
-    code: "MED-00102",
-    id: "MED-00102",
-    name: "Paracetamol",
-    fullTitle: "Paracetamol 500mg Tablet",
-    dosage: "500mg",
-    unit: "Tablet",
-    category: "Pain and Fever Medicines",
-    minStock: 200,
-    dailyBurnRate: 18,
-    status: "Active"
-  },
-  {
-    code: "MED-00106",
-    id: "MED-00106",
-    name: "Paracetamol",
-    fullTitle: "Paracetamol 250mg/5ml Syrup",
-    dosage: "250mg/5ml",
-    unit: "Bottle",
-    category: "Pain and Fever Medicines",
-    minStock: 150,
-    dailyBurnRate: 12,
-    status: "Active"
-  },
-  {
-    code: "MED-00103",
-    id: "MED-00103",
-    name: "Cetirizine",
-    fullTitle: "Cetirizine 10mg Tablet",
-    dosage: "10mg",
-    unit: "Tablet",
-    category: "Non-Communicable Disease Medicines",
-    minStock: 200,
-    dailyBurnRate: 15,
-    status: "Active"
-  }
-];
+let txnCounter = 0;
+let batchCounter = 0;
+let batchDetailCounter = 0;
 
-let availableStock = [
-  {
-    batchId: "BTH-00001",
-    batchDetailId: "BTD-00001",
-    medicineId: "MED-00101",
-    name: "Amoxicillin",
-    dosage: "500mg",
-    unit: "Capsule",
-    category: "Antibiotics",
-    availableQty: 450,
-    earliestExpiry: "2026-12-26"
-  },
-  {
-    batchId: "BTH-00005",
-    batchDetailId: "BTD-00005",
-    medicineId: "MED-00101",
-    name: "Amoxicillin",
-    dosage: "500mg",
-    unit: "Capsule",
-    category: "Antibiotics",
-    availableQty: 400,
-    earliestExpiry: "2027-03-15"
-  },
-  {
-    batchId: "BTH-00002",
-    batchDetailId: "BTD-00002",
-    medicineId: "MED-00102",
-    name: "Paracetamol",
-    dosage: "500mg",
-    unit: "Tablet",
-    category: "Pain and Fever Medicines",
-    availableQty: 140,
-    earliestExpiry: "2027-01-08"
-  },
-  {
-    batchId: "BTH-00004",
-    batchDetailId: "BTD-00004",
-    medicineId: "MED-00102",
-    name: "Paracetamol",
-    dosage: "500mg",
-    unit: "Tablet",
-    category: "Pain and Fever Medicines",
-    availableQty: 40,
-    earliestExpiry: "2027-05-30"
-  },
-  {
-    batchId: "BTH-00006",
-    batchDetailId: "BTD-00006",
-    medicineId: "MED-00106",
-    name: "Paracetamol",
-    dosage: "250mg/5ml",
-    unit: "Bottle",
-    category: "Pain and Fever Medicines",
-    availableQty: 95,
-    earliestExpiry: "2027-02-10"
-  },
-  {
-    batchId: "BTH-00003",
-    batchDetailId: "BTD-00003",
-    medicineId: "MED-00103",
-    name: "Cetirizine",
-    dosage: "10mg",
-    unit: "Tablet",
-    category: "Non-Communicable Disease Medicines",
-    availableQty: 640,
-    earliestExpiry: "2027-06-30"
-  }
-];
-
-let transactions = [
-  {
-    id: "TXN-00342",
-    type: "Medicine Dispensing",
-    date: "2026-12-09",
-    time: "10:45 AM",
-    partyName: "Juan Dela Cruz",
-    partyCode: "PAT-00412",
-    batchId: "BTH-00001",
-    patientInfo: {
-      id: "PAT-00412",
-      name: "Juan Dela Cruz",
-      age: 42,
-      gender: "Male",
-      purok: "ACACIA: Katambak"
-    },
-    staffName: "Maria Santos",
-    staffFullName: "Maria Santos",
-    items: [
-      {
-        batchId: "BTH-00001",
-        batchDetailId: "BTD-00001",
-        medicineId: "MED-00101",
-        medicineName: "Amoxicillin",
-        dosage: "500mg",
-        unit: "Capsule",
-        qty: 21,
-        expiration: "2026-12-26"
-      },
-      {
-        batchId: "BTH-00002",
-        batchDetailId: "BTD-00002",
-        medicineId: "MED-00102",
-        medicineName: "Paracetamol",
-        dosage: "500mg",
-        unit: "Tablet",
-        qty: 15,
-        expiration: "2027-01-08"
-      }
-    ]
-  },
-  {
-    id: "TXN-00341",
-    type: "Stock Received",
-    date: "2026-12-09",
-    time: "09:30 AM",
-    partyName: "DNC Drug Store",
-    partyCode: "BTH-00001",
-    batchId: "BTH-00001",
-    patientInfo: null,
-    staffName: "Elena Rivera",
-    staffFullName: "Elena Rivera",
-    items: [
-      {
-        batchId: "BTH-00001",
-        batchDetailId: "BTD-00001",
-        medicineId: "MED-00101",
-        medicineName: "Amoxicillin",
-        dosage: "500mg",
-        unit: "Capsule",
-        qty: 300,
-        expiration: "2026-12-26"
-      },
-      {
-        batchId: "BTH-00002",
-        batchDetailId: "BTD-00002",
-        medicineId: "MED-00102",
-        medicineName: "Paracetamol",
-        dosage: "500mg",
-        unit: "Tablet",
-        qty: 200,
-        expiration: "2027-01-08"
-      }
-    ]
-  },
-  {
-    id: "TXN-00340",
-    type: "Medicine Dispensing",
-    date: "2026-12-08",
-    time: "02:15 PM",
-    partyName: "Rosa Morales",
-    partyCode: "PAT-00389",
-    batchId: "BTH-00002",
-    patientInfo: {
-      id: "PAT-00389",
-      name: "Rosa Morales",
-      age: 54,
-      gender: "Female",
-      purok: "SOUTH: Tulingan"
-    },
-    staffName: "Carlos Garcia",
-    staffFullName: "Carlos Garcia",
-    items: [
-      {
-        batchId: "BTH-00002",
-        batchDetailId: "BTD-00002",
-        medicineId: "MED-00102",
-        medicineName: "Paracetamol",
-        dosage: "500mg",
-        unit: "Tablet",
-        qty: 20,
-        expiration: "2027-01-08"
-      }
-    ]
-  },
-  {
-    id: "TXN-00339",
-    type: "Stock Received",
-    date: "2026-12-05",
-    time: "11:00 AM",
-    partyName: "Cebu Surgical",
-    partyCode: "BTH-00004",
-    batchId: "BTH-00004",
-    patientInfo: null,
-    staffName: "Roberto Diaz",
-    staffFullName: "Roberto Diaz",
-    items: [
-      {
-        batchId: "BTH-00004",
-        batchDetailId: "BTD-00004",
-        medicineId: "MED-00102",
-        medicineName: "Paracetamol",
-        dosage: "500mg",
-        unit: "Tablet",
-        qty: 500,
-        expiration: "2027-05-30"
-      }
-    ]
-  },
-  {
-    id: "TXN-00338",
-    type: "Medicine Dispensing",
-    date: "2026-12-04",
-    time: "03:50 PM",
-    partyName: "Antonio Bautista",
-    partyCode: "PAT-00215",
-    batchId: "BTH-00003",
-    patientInfo: {
-      id: "PAT-00215",
-      name: "Antonio Bautista",
-      age: 61,
-      gender: "Male",
-      purok: "ACACIA: Katambak"
-    },
-    staffName: "Maria Santos",
-    staffFullName: "Maria Santos",
-    items: [
-      {
-        batchId: "BTH-00003",
-        batchDetailId: "BTD-00003",
-        medicineId: "MED-00103",
-        medicineName: "Cetirizine",
-        dosage: "10mg",
-        unit: "Tablet",
-        qty: 10,
-        expiration: "2027-06-30"
-      }
-    ]
-  }
-];
-
-let txnCounter = 342;
-let batchCounter = 6;
-let batchDetailCounter = 6;
+let PATIENTS_DIRECTORY = [];
+let MEDICINE_CATALOG = [];
+let availableStock = [];
+let transactions = [];
 
 let draftStockItems = [];
 let draftDispenseItems = [];
@@ -452,6 +168,160 @@ const dispensePatientSearchInput = document.getElementById("dispensePatientSearc
 const dispensePatientDropdown = document.getElementById("dispensePatientDropdown");
 const clearDispensePatientBtn = document.getElementById("clearDispensePatientBtn");
 const dispenseByInput = document.getElementById("dispenseByInput");
+
+/* ==================== SUPABASE DASHBOARD DATA ==================== */
+
+const DASHBOARD_API_URL = "../api/transactions.php";
+
+async function fetchDashboardResource(resource) {
+  const response = await fetch(
+    `${DASHBOARD_API_URL}?resource=${encodeURIComponent(resource)}`
+  );
+
+  const result = await response.json();
+
+  if (!response.ok || !result.success) {
+    throw new Error(result.error || `Failed to load ${resource}.`);
+  }
+
+  return result.data || [];
+}
+
+function formatTransactionTime(timeValue) {
+  if (!timeValue) return "--";
+
+  const parts = String(timeValue).split(":");
+  if (parts.length < 2) return timeValue;
+
+  const date = new Date();
+  date.setHours(Number(parts[0]), Number(parts[1]), Number(parts[2] || 0));
+
+  return date.toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
+  async function loadDashboardData() {
+      try {
+        const [
+      medicinesData,
+      patientsData,
+      stockData,
+      transactionsData,
+      householdsData
+    ] = await Promise.all([
+      fetchDashboardResource("medicines"),
+      fetchDashboardResource("patients"),
+      fetchDashboardResource("stock"),
+      fetchDashboardResource("transactions"),
+      fetchDashboardResource("households")
+    ]);
+
+    // Map Supabase medicines to the dashboard format.
+    MEDICINE_CATALOG = medicinesData.map((medicine) => ({
+      code: medicine.medicineID,
+      id: medicine.medicineID,
+      name: medicine.medicineName,
+      fullTitle: `${medicine.medicineName} ${medicine.dosage} ${medicine.unit}`,
+      dosage: medicine.dosage,
+      unit: medicine.unit,
+      category: medicine.category,
+      minStock: Number(medicine.minimumStock) || 0,
+      dailyBurnRate: 0,
+      status: medicine.status
+    }));
+
+    // Map Supabase patients to the dashboard format.
+    PATIENTS_DIRECTORY = patientsData.map((patient) => ({
+      id: patient.patient_id,
+      name: [
+        patient.first_name,
+        patient.middle_name,
+        patient.last_name
+      ].filter(Boolean).join(" "),
+      age: patient.age,
+      ageUnit: patient.age_unit,
+      gender: patient.gender,
+      purok: patient.purok || "--",
+      status: patient.status
+    }));
+
+    // Map Supabase batch stock to the dashboard format.
+    availableStock = stockData.map((stock) => ({
+      batchId: stock.batchID,
+      batchDetailId: stock.batchDetailID,
+      medicineId: stock.medicineID,
+      name: stock.medicineName,
+      dosage: stock.dosage,
+      unit: stock.unit,
+      category: stock.category,
+      availableQty: Number(stock.remainingQty) || 0,
+      earliestExpiry: stock.expirationDate
+    }));
+
+    // Map Supabase transactions and their item details.
+    transactions = transactionsData.map((transaction) => {
+      const patient = PATIENTS_DIRECTORY.find(
+        (p) => p.id === transaction.partyCode
+      );
+
+      const patientInfo = transaction.patientInfo || (
+        transaction.transactionType === "Medicine Dispensing" && patient
+          ? {
+              id: patient.id,
+              name: patient.name,
+              age: patient.age,
+              gender: patient.gender,
+              purok: patient.purok
+            }
+          : null
+      );
+
+      return {
+        id: transaction.transactionID,
+        type: transaction.transactionType,
+        date: transaction.transactionDate,
+        time: formatTransactionTime(transaction.transactionTime),
+        partyName: transaction.partyName || "--",
+        partyCode: transaction.partyCode || "--",
+        batchId: transaction.batchID || "--",
+        patientInfo,
+        staffName: transaction.staffName || "--",
+        staffFullName: transaction.staffName || "--",
+        items: (transaction.items || []).map((item) => ({
+          batchId: item.batchID,
+          batchDetailId: item.batchDetailID,
+          medicineId: item.medicineID,
+          medicineName: item.medicineName,
+          dosage: item.dosage,
+          unit: item.unit,
+          qty: Number(item.quantity) || 0,
+          expiration: item.expirationDate
+        }))
+      };
+    });
+
+    updateDashboardKpis();
+
+    // Display the actual household count from Supabase.
+    document.getElementById("kpiTotalHouseholds").textContent =
+      householdsData.length;
+
+    renderRecentTransactions();
+
+    console.log("TungkopCare dashboard data loaded successfully.", {
+      medicines: MEDICINE_CATALOG.length,
+      patients: PATIENTS_DIRECTORY.length,
+      stockRecords: availableStock.length,
+      transactions: transactions.length
+    });
+
+  } catch (error) {
+    console.error("Dashboard data loading error:", error);
+    showError(`Unable to load dashboard data: ${error.message}`);
+  }
+}
 
 /* ==================== HELPERS ==================== */
 
@@ -1832,5 +1702,6 @@ initSidebarIconStates();
 initSidebarCollapse();
 initFloatingSelectBoxes();
 initPageLeaveAnimation();
-updateDashboardKpis();
+
 renderRecentTransactions();
+loadDashboardData();

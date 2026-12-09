@@ -1570,3 +1570,26 @@ body {
     transition: none;
   }
 }
+
+/* ==================== FIX RECENT TRANSACTIONS ROW SPACING ==================== */
+
+.table-card .table-responsive {
+  display: block;
+  overflow-y: auto;
+  overflow-x: auto;
+}
+
+.txn-table {
+  height: auto;
+  margin-bottom: 0;
+}
+
+.txn-table tbody td {
+  padding-top: 0.65rem;
+  padding-bottom: 0.65rem;
+  vertical-align: middle;
+}
+
+.txn-table tbody tr {
+  height: auto;
+}
