@@ -1449,103 +1449,105 @@ document.getElementById("addDispenseItemForm").addEventListener("submit", (event
   closeSubModalAndReopenParent("addDispenseItemModal");
 });
 
-document.getElementById("recordDispenseForm").addEventListener("submit", (event) => {
-  event.preventDefault();
 
-  const patientId = dispensePatientSelect.value;
-  const dateDispensed = document.getElementById("dispenseDateInput").value;
-  const dispensedBy = dispenseByInput.value.trim();
+document.getElementById("recordDispenseForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-  if (!patientId) {
-    showError("Please select a patient.");
-    dispensePatientSearchInput.focus();
-    return;
-  }
+    const patientId = dispensePatientSelect.value;
+    const dateDispensed = document.getElementById("dispenseDateInput").value;
+    const dispensedBy = dispenseByInput.value.trim();
 
-  if (!dispensedBy) {
-    showError("Please enter who dispensed the medicine.");
-    dispenseByInput.focus();
-    return;
-  }
-
-  if (!dateDispensed || draftDispenseItems.length === 0) {
-    showError("Please enter the date and add at least one medicine.");
-    return;
-  }
-
-  const patientObj = PATIENTS_DIRECTORY.find((p) => p.id === patientId) || {
-    id: patientId,
-    name: patientId,
-    age: "--",
-    gender: "--",
-    purok: "--"
-  };
-
-  const allAllocations = getDraftDispenseBatchAllocations();
-  const dispensedLineItems = [];
-
-  draftDispenseItems.forEach((item, idx) => {
-    const allocations = allAllocations[idx] || [];
-    let needed = item.qty;
-
-    allocations.forEach((alloc) => {
-      if (needed <= 0) return;
-
-      const stockBatch = availableStock.find(
-        (b) => b.medicineId === item.medicineId && b.batchDetailId === alloc.batchDetailId
-      );
-
-      if (!stockBatch || stockBatch.availableQty <= 0) return;
-
-      const takeQty = Math.min(stockBatch.availableQty, needed);
-      stockBatch.availableQty -= takeQty;
-      needed -= takeQty;
-
-      dispensedLineItems.push({
-        batchId: stockBatch.batchId,
-        batchDetailId: stockBatch.batchDetailId,
-        medicineId: item.medicineId,
-        medicineName: item.medicineName,
-        dosage: item.dosage,
-        unit: item.unit,
-        qty: takeQty,
-        expiration: stockBatch.earliestExpiry
-      });
-    });
-
-    if (needed > 0) {
-      showError(`Insufficient batch stock for ${item.fullTitle}.`);
-      return;
+    if (!patientId) {
+        showError("Please select a patient.");
+        dispensePatientSearchInput.focus();
+        return;
     }
-  });
 
-  if (dispensedLineItems.length === 0) return;
+    if (!dispensedBy) {
+        showError("Please enter who dispensed the medicine.");
+        dispenseByInput.focus();
+        return;
+    }
 
-  txnCounter += 1;
-  const newTxnId = `TXN-${String(txnCounter).padStart(5, "0")}`;
+    if (!dateDispensed || draftDispenseItems.length === 0) {
+        showError("Please enter the date and add at least one medicine.");
+        return;
+    }
 
-  transactions.unshift({
-    id: newTxnId,
-    type: "Medicine Dispensing",
-    date: dateDispensed,
-    time: formatNowTime(),
-    partyName: patientObj.name,
-    partyCode: patientObj.id,
-    batchId: dispensedLineItems[0]?.batchId || "--",
-    patientInfo: { ...patientObj },
-    staffName: dispensedBy,
-    staffFullName: dispensedBy,
-    items: dispensedLineItems
-  });
+    // Prepare items for the Supabase API.
+    const items = draftDispenseItems.map((item) => ({
+        medicineID: item.medicineId,
+        quantity: Number(item.qty)
+    }));
 
-  bootstrap.Modal.getInstance(
-    document.getElementById("recordDispenseModal")
-  ).hide();
+    if (items.some((item) =>
+        !item.medicineID ||
+        !Number.isInteger(item.quantity) ||
+        item.quantity <= 0
+    )) {
+        showError("Please check the medicine items and quantities.");
+        return;
+    }
 
-  draftDispenseItems = [];
+    const submitButton = event.submitter;
 
-  renderTransactions();
-  showSuccess(`Medicine dispensed via FEFO (${newTxnId}).`);
+    if (submitButton) {
+        submitButton.disabled = true;
+    }
+
+    try {
+        const response = await fetch(TRANSACTIONS_API, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                action: "dispense",
+                patientID: patientId,
+                dispensedDate: dateDispensed,
+                dispensedBy: dispensedBy,
+                items: items
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.error || "Failed to record medicine dispensing."
+            );
+        }
+
+        // Reload the actual records from Supabase.
+        await loadTransactionReferenceData();
+        await loadTransactionsFromSupabase();
+
+        // Close the modal after successful saving.
+        bootstrap.Modal.getInstance(
+            document.getElementById("recordDispenseModal")
+        ).hide();
+
+        draftDispenseItems = [];
+        renderDraftDispenseItems();
+
+        showSuccess(
+            result.data?.message ||
+            "Medicine dispensing successfully recorded!"
+        );
+
+    } catch (error) {
+        console.error("Medicine dispensing error:", error);
+
+        showError(
+            error.message ||
+            "Something went wrong while recording the dispensing."
+        );
+
+    } finally {
+        if (submitButton) {
+            submitButton.disabled = false;
+        }
+    }
 });
 
 /* ==================== SEARCH AND FILTER ==================== */
