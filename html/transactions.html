@@ -134,9 +134,9 @@
           <div class="col-6 col-md-6 col-lg-2-5">
             <select id="dateFilter" class="form-select custom-select">
               <option value="">All Dates</option>
-              <option value="2024-10-24">Today (Oct 24, 2024)</option>
-              <option value="2024-10-23">Yesterday (Oct 23, 2024)</option>
-              <option value="2024-10-22">Oct 22, 2024</option>
+              <option value="today">Today</option>
+              <option value="yesterday">Yesterday</option>
+              <option value="older">Older Transactions</option>
             </select>
           </div>
         </div>
@@ -195,7 +195,7 @@
           </div>
 
           <div class="table-responsive border rounded-3">
-            <table class="table items-ledger-table align-middle mb-0">
+            <table class="table ledger-table align-middle mb-0">
               <thead>
                 <tr>
                   <th>BATCH ID</th>
@@ -252,7 +252,18 @@
                   <option value="DNC Drug Store">DNC Drug Store</option>
                   <option value="Cebu Surgical">Cebu Surgical</option>
                   <option value="West point">West point</option>
+                  <option value="Other">Other</option>
                 </select>
+                <div id="customSupplierWrapper" class="mt-2 d-none">
+                  <input
+                    type="text"
+                    id="customSupplierInput"
+                    class="form-control custom-input"
+                    placeholder="Enter supplier / source name"
+                    maxlength="150"
+                    autocomplete="off"
+                  />
+                </div>
               </div>
               <div class="col-md-4">
                 <label class="form-label field-label">Date Received <span class="text-danger">*</span></label>
@@ -264,9 +275,12 @@
               </div>
             </div>
 
-            <div class="fw-bold small text-uppercase text-dark mb-2 d-flex align-items-center gap-2">
-              <img src="../images/dispense_medicine.svg" alt="" class="ui-icon-sm ui-icon-teal" />
-              <span>RECEIVED MEDICINE ITEMS</span>
+            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+              <div class="fw-bold small text-uppercase text-dark d-flex align-items-center gap-2">
+                <img src="../images/dispense_medicine.svg" alt="" class="ui-icon-sm ui-icon-teal" />
+                <span>RECEIVED MEDICINE ITEMS</span>
+              </div>
+              <span class="id-pill" id="stockBatchIdBadge">New Batch</span>
             </div>
 
             <div class="items-builder-box rounded-3 border p-3 mb-2">
