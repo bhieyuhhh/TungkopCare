@@ -1,4 +1,3 @@
-
 /* =========================================
    SIDEBAR FUNCTIONS
 ========================================= */
@@ -400,7 +399,157 @@ function populatePurokSelects() {
 
     sel.value = currentValue;
   });
+
+  enhanceSelectDropdowns();
 }
+
+
+/* =========================================
+   CUSTOM SELECT DROPDOWN UI (FROM BHCMIS)
+========================================= */
+
+function closeAllDropdownMenus() {
+  document.querySelectorAll(".pm-dropdown-menu").forEach((menu) => {
+    menu.classList.add("d-none");
+  });
+
+  document.querySelectorAll(".pm-dropdown-trigger").forEach((button) => {
+    button.setAttribute("aria-expanded", "false");
+  });
+}
+
+function positionDropdownMenu(trigger, menu) {
+  if (!trigger || !menu) return;
+
+  const rect = trigger.getBoundingClientRect();
+  const maxAllowedHeight = 220;
+  const gap = 4;
+  const margin = 12;
+
+  menu.style.left = `${Math.max(margin, rect.left)}px`;
+  menu.style.width = `${rect.width}px`;
+  menu.style.maxHeight = `${maxAllowedHeight}px`;
+
+  const spaceBelow = window.innerHeight - rect.bottom - gap - margin;
+  const spaceAbove = rect.top - gap - margin;
+  const desiredHeight = Math.min(maxAllowedHeight, menu.scrollHeight || maxAllowedHeight);
+
+  if (spaceBelow < desiredHeight && spaceAbove > spaceBelow) {
+    menu.style.top = "auto";
+    menu.style.bottom = `${window.innerHeight - rect.top + gap}px`;
+    menu.style.maxHeight = `${Math.min(maxAllowedHeight, Math.max(120, spaceAbove))}px`;
+  } else {
+    menu.style.top = `${rect.bottom + gap}px`;
+    menu.style.bottom = "auto";
+    menu.style.maxHeight = `${Math.min(maxAllowedHeight, Math.max(120, spaceBelow))}px`;
+  }
+}
+
+function syncSelectDropdowns(select) {
+  if (!select) return;
+
+  const wrapper = select.closest(".pm-dropdown-wrap");
+  if (!wrapper) return;
+
+  const trigger = wrapper.querySelector(".pm-dropdown-trigger");
+  const menu = wrapper.querySelector(".pm-dropdown-menu");
+  const selectedOption = select.options[select.selectedIndex];
+
+  if (trigger) {
+    trigger.textContent = selectedOption ? selectedOption.textContent : "";
+  }
+
+  if (menu) {
+    menu.innerHTML = "";
+
+    Array.from(select.options).forEach((option) => {
+      if (option.disabled) return;
+
+      const item = document.createElement("div");
+      item.className =
+        `pm-dropdown-item ${option.value === select.value ? "is-selected" : ""}`;
+      item.dataset.value = option.value;
+      item.textContent = option.textContent;
+
+      item.addEventListener("click", (event) => {
+        event.stopPropagation();
+        select.value = option.value;
+        syncSelectDropdowns(select);
+        closeAllDropdownMenus();
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+
+      menu.appendChild(item);
+    });
+  }
+}
+
+function enhanceSelectDropdowns() {
+  document.querySelectorAll("select.custom-select").forEach((select) => {
+    if (select.dataset.pmEnhanced === "true") {
+      syncSelectDropdowns(select);
+      return;
+    }
+
+    select.dataset.pmEnhanced = "true";
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "pm-dropdown-wrap";
+    select.parentNode.insertBefore(wrapper, select);
+    wrapper.appendChild(select);
+    select.classList.add("d-none");
+
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "pm-dropdown-trigger";
+    trigger.setAttribute("aria-expanded", "false");
+
+    const menu = document.createElement("div");
+    menu.className = "pm-dropdown-menu d-none";
+
+    trigger.addEventListener("click", (event) => {
+      event.stopPropagation();
+
+      const willOpen = menu.classList.contains("d-none");
+      closeAllDropdownMenus();
+
+      if (willOpen) {
+        menu.classList.remove("d-none");
+        trigger.setAttribute("aria-expanded", "true");
+        positionDropdownMenu(trigger, menu);
+      }
+    });
+
+    wrapper.appendChild(trigger);
+    wrapper.appendChild(menu);
+    syncSelectDropdowns(select);
+  });
+}
+
+document.addEventListener("click", () => {
+  closeAllDropdownMenus();
+});
+
+window.addEventListener("resize", () => {
+  document.querySelectorAll(".pm-dropdown-wrap").forEach((wrapper) => {
+    const trigger = wrapper.querySelector(".pm-dropdown-trigger");
+    const menu = wrapper.querySelector(".pm-dropdown-menu");
+    if (menu && !menu.classList.contains("d-none") && trigger) {
+      positionDropdownMenu(trigger, menu);
+    }
+  });
+});
+
+document.addEventListener(
+  "scroll",
+  (event) => {
+    if (event.target && event.target.classList && event.target.classList.contains("pm-dropdown-menu")) {
+      return;
+    }
+    closeAllDropdownMenus();
+  },
+  true
+);
 
 
 /* =========================================
@@ -976,11 +1125,7 @@ function setImmunizationEditMode(editing) {
 function loadImmunizationCardForPatient(patient) {
   const imm = patient.immunizationCard || {};
 
-  const fullName = [
-    patient.firstName,
-    patient.middleName,
-    patient.lastName
-  ]
+  const fullName = [    patient.firstName,    patient.middleName,    patient.lastName  ]
     .filter(Boolean)
     .join(" ");
 
@@ -1055,6 +1200,9 @@ document
   .getElementById("addPatientModal")
   .addEventListener("show.bs.modal", () => {
     document.getElementById("addPatientForm").reset();
+
+    document.querySelectorAll("#addPatientForm select.custom-select")
+      .forEach(syncSelectDropdowns);
 
     document.getElementById("nextPatientIdBadge").textContent =
       "Generated upon registration";
@@ -1415,6 +1563,7 @@ async function initializePage() {
   initSidebarIconStates();
   initSidebarCollapse();
   initPageLeaveAnimation();
+  enhanceSelectDropdowns();
 
   await Promise.all([
     loadPuroks(),

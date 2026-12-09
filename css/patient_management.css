@@ -482,6 +482,7 @@ body {
   outline: none;
 }
 
+/* ==================== CUSTOM DROPDOWN UI (FROM BHCMIS) ==================== */
 .pm-dropdown-wrap {
   position: relative;
 }
@@ -517,17 +518,15 @@ body {
 }
 
 .pm-dropdown-menu {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  right: 0;
-  max-height: 185px;
+  position: fixed;
+  max-height: 220px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   background-color: #FFFFFF;
   border: 1px solid #CBD5E1;
   border-radius: 10px;
-  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
-  z-index: 1065;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+  z-index: 2050;
   scrollbar-width: thin;
   scrollbar-color: rgba(15, 118, 110, 0.35) #F1F5F9;
 }
