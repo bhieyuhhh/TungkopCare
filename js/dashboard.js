@@ -362,6 +362,21 @@ function safeText(value) {
   return String(value ?? "");
 }
 
+function formatPatientAge(patient) {
+  if (!patient || patient.age === "--" || patient.age === null || patient.age === undefined || patient.age === "") {
+    return "--";
+  }
+
+  const numericAge = Number(patient.age);
+  const displayAge = Number.isNaN(numericAge) ? patient.age : numericAge;
+
+  if (patient.ageUnit === "months") {
+    return `${displayAge} ${numericAge === 1 ? "mo" : "mos"}`;
+  }
+
+  return `${displayAge} ${numericAge === 1 ? "yr" : "yrs"}`;
+}
+
 function getNextTxnId() {
   return `TXN-${String(txnCounter + 1).padStart(5, "0")}`;
 }
@@ -1299,7 +1314,7 @@ function renderDispensePatientDropdown(forceShow = false) {
       item.className = `patient-picker-item ${p.id === selectedId ? "is-selected" : ""}`;
       item.innerHTML = `
         <div class="fw-semibold small text-dark">${p.name} <span class="text-teal">(${p.id})</span></div>
-        <div class="small text-muted">${p.purok} &bull; ${p.age} yrs, ${p.gender}</div>
+        <div class="small text-muted">${p.purok} &bull; ${formatPatientAge(p)}, ${p.gender}</div>
       `;
       item.addEventListener("mousedown", (e) => {
         e.preventDefault();
