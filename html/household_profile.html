@@ -446,29 +446,29 @@
                   </div>
                 </div>
 
-                <div class="table-responsive hp-grid-scroll">
+                <div class="hp-grid-scroll">
                   <table class="hp-matrix-table" id="p1MembersTable">
                     <thead>
                       <tr class="hp-th-main">
                         <th class="col-6-name">
                           <div class="hp-th-title">6. Name of household member</div>
                           <div class="hp-th-sub fw-bold">Last Name, First Name, Middle Name</div>
-                          <div class="hp-th-note">Please provide the names of the members of the household starting from the household head followed by spouse, son/daughter (eldest to youngest), and other members of the household</div>
+                          <div class="hp-th-note">Members starting from HH head, spouse, son/daughter (eldest to youngest), others</div>
                         </th>
                         <th class="col-7-rel">
-                          <div class="hp-th-title">7. Relationship of Member to HH Head</div>
-                          <div class="hp-th-note">M - Male<br>F - Female<br>1 - Head<br>2 - Spouse<br>3 - Son<br>4 - Daughter<br>5 - Other, specify relation</div>
+                          <div class="hp-th-title">7. Relationship to HH Head</div>
+                          <div class="hp-th-note">1-Head, 2-Spouse, 3-Son, 4-Daughter, 5-Other</div>
                         </th>
                         <th class="col-8-sex">
                           <div class="hp-th-title">8. Sex</div>
+                          <div class="hp-th-note">M / F</div>
                         </th>
                         <th class="col-9-age">
-                          <div class="hp-th-title">9. Age (A), Height (Ht), in cm, Weight (Wt) in kg, BMI</div>
+                          <div class="hp-th-title">9. Age (A), Ht (cm), Wt (kg)</div>
                           <div class="hp-th-sub-split">
                             <span>A</span>
                             <span>Ht</span>
                             <span>Wt</span>
-                            <span>BMI</span>
                           </div>
                         </th>
                         <th class="col-10-bday">
@@ -477,10 +477,10 @@
                         </th>
                         <th class="col-11-bplace">
                           <div class="hp-th-title">11. Birth place</div>
-                          <div class="hp-th-note">(Town, Province)</div>
+                          <div class="hp-th-note">(Town, Prov.)</div>
                         </th>
                         <th class="col-12-class">
-                          <div class="hp-th-title">12. Classification by Age/ Health/ Risk Group</div>
+                          <div class="hp-th-title">12. Classification by Age/Health/Risk</div>
                           <div class="hp-th-sub-split">
                             <span>1<sup>st</sup>Qtr</span>
                             <span>2<sup>nd</sup>Qtr</span>
@@ -498,15 +498,14 @@
                           <div class="hp-vert-label">15. Education</div>
                         </th>
                         <th class="col-16-nip">
-                          <div class="hp-vert-label">16. NIP Vaccination Status</div>
-                          <div class="hp-th-note mt-1">For &lt;1 year old</div>
+                          <div class="hp-vert-label">16. NIP Status</div>
                         </th>
                         <th class="col-17-covid">
-                          <div class="hp-vert-label">17. COVID 19 Vaccination</div>
+                          <div class="hp-vert-label">17. COVID-19 Vax</div>
                         </th>
                         <th class="col-18-rem">
                           <div class="hp-th-title">18. Remarks</div>
-                          <div class="hp-th-note">(e.g. Transfer out, transfer in, deceased, etc.)</div>
+                          <div class="hp-th-note">(Transfer in/out, deceased, etc.)</div>
                         </th>
                       </tr>
                     </thead>
@@ -723,7 +722,7 @@
                   </div>
                 </div>
 
-                <div class="table-responsive hp-grid-scroll">
+                <div class="hp-grid-scroll">
                   <table class="hp-matrix-table hp-p2-table" id="p2MembersTable">
                     <thead>
                       <tr class="hp-th-main">
@@ -733,37 +732,31 @@
                         </th>
                         <th class="p2-col-b" rowspan="2">
                           <div class="hp-th-title">B. PhilHealth ID Number</div>
-                          <div class="hp-th-note">(put N/A if not applicable)</div>
+                          <div class="hp-th-note">(N/A if not applicable)</div>
                         </th>
                         <th class="p2-col-c" rowspan="2">
                           <div class="hp-th-title">C. Membership Type</div>
                         </th>
                         <th class="p2-col-d" rowspan="2">
-                          <div class="hp-th-title">D. Nutritional Status for 0-59 months</div>
+                          <div class="hp-th-title">D. Nutrition (0-59 mos)</div>
                         </th>
                         <th class="p2-col-e" rowspan="2">
                           <div class="hp-th-title">E. Reproduction Health</div>
-                          <div class="hp-th-note">If answer to E1 below is YES, PROCEED to E2 and E3.<br>If answer to E1 below is NO, SKIP B and C, put N/A.</div>
+                          <div class="hp-th-note">If E1 is YES, fill E2 &amp; E3; if NO, put N/A.</div>
                           <div class="hp-th-sub-split mt-1">
-                            <span>E1-Sexually Active? Y/N</span>
-                            <span>E2. Last Menstrual Period (mm/dd/yyyy)</span>
-                            <span>E3. Family planning method used</span>
+                            <span>E1. Sexually Active? (Y/N)</span>
+                            <span>E2. Last Menstrual Period</span>
+                            <span>E3. Family planning method</span>
                           </div>
                         </th>
                         <th class="p2-col-ncd"><div class="hp-vert-label">Cancer</div></th>
-                        <th class="p2-col-ncd"><div class="hp-vert-label">Mental Health Condition</div></th>
+                        <th class="p2-col-ncd"><div class="hp-vert-label">Mental Health</div></th>
                         <th class="p2-col-ncd"><div class="hp-vert-label">Hypertension</div></th>
                         <th class="p2-col-ncd"><div class="hp-vert-label">Diabetes Mellitus</div></th>
                         <th class="p2-col-ncd"><div class="hp-vert-label">TB-DOTS</div></th>
-                        <th class="p2-col-ncd"><div class="hp-vert-label">Smoker (Vape / Trad.)</div></th>
-                        <th class="p2-col-ncd"><div class="hp-vert-label">Alcoholic (Y / N)</div></th>
-                        <th class="p2-col-ncd"><div class="hp-vert-label">Exercise (Y / N)</div></th>
                         <th class="p2-col-rem" rowspan="2"><div class="hp-th-title">Remarks</div></th>
                       </tr>
                       <tr class="hp-th-yn-subrow">
-                        <th class="p2-col-ncd">Y/N</th>
-                        <th class="p2-col-ncd">Y/N</th>
-                        <th class="p2-col-ncd">Y/N</th>
                         <th class="p2-col-ncd">Y/N</th>
                         <th class="p2-col-ncd">Y/N</th>
                         <th class="p2-col-ncd">Y/N</th>

@@ -194,7 +194,6 @@ function createBlankMemberRows(count) {
     age: "",
     height: "",
     weight: "",
-    bmi: "",
     birthday: "",
     birthplace: "",
     classQ1: "",
@@ -224,331 +223,9 @@ function createBlankP2Rows(count) {
     hypertension: "",
     diabetes: "",
     tbDots: "",
-    smoker: "",
-    alcoholic: "",
-    exercise: "",
     remarks: ""
   }));
 }
-
-const DUMMY_HOUSEHOLD_PROFILES = [
-  {
-    recordId: "HHP-00001",
-    householdNumber: "HH-0101",
-    respondentName: "Juan Santos Dela Cruz",
-    barangay: "Poblacion",
-    purok: "ACACIA: Katambak",
-    memberCount: 3,
-    savedAt: "2026-10-24\n9:15 AM",
-    data: {
-      p1Barangay: "Poblacion",
-      p1PurokSitio: "ACACIA: Katambak",
-      respFirstName: "Juan",
-      respMiddleName: "Santos",
-      respLastName: "Dela Cruz",
-      householdNumber: "HH-0101",
-      familyMonthlyIncome: "C (Php15,781-31,560)",
-      philhealthIdNo: "12-045891234-8",
-      philhealthCategory: "Direct Contributor",
-      p2InterviewBy: "Maria Flores Santos, BHW",
-      p2ReviewedBy: "Elena Rivera, RHM",
-      p2EncodedBy: "Maria Flores Santos",
-      p2DateEncoded: "10-24-2026",
-      p2SitioPurok: "ACACIA: Katambak",
-      p2Barangay: "Poblacion",
-      p2HouseholdNumber: "HH-0101",
-      p2RenterMonths: "",
-      p2IpTribe: "",
-      p2RespLastName: "Dela Cruz",
-      p2RespFirstName: "Juan",
-      p2RespMiddleName: "Santos",
-      p2RespRelHead: "1 - Head",
-      p2VisitQ1: "01-14-2026",
-      p2VisitQ2: "04-18-2026",
-      p2VisitQ3: "07-22-2026",
-      p2VisitQ4: "10-24-2026",
-      p2WaterSource: "Level III",
-      p2ToiletType: "A",
-      p2WasteSeg: "A",
-      digits: { q1m1: "0", q1m2: "1", q1d1: "1", q1d2: "4", q1y1: "2", q1y2: "6" },
-      quarterChecks: { q4check: true },
-      checkboxes: {
-        "nhtsStatus::Non-NHTS": true,
-        "indigenousStatus::Non-IP": true,
-        "philhealthRegistered::Yes": true,
-        "p2Renter::NO": true,
-        "p2SocioOption::Non-NHTS": true,
-        "p2IpOption::Non-IP": true,
-        "p2BlindDrainage::NO": true,
-        "p2HazardousArea::NO": true
-      },
-      p1Rows: (() => {
-        const rows = createBlankMemberRows(MEMBER_ROW_COUNT);
-        rows[0] = {
-          memberName: "Dela Cruz, Juan Santos",
-          relationship: "1",
-          sex: "M",
-          age: "42",
-          height: "168",
-          weight: "67",
-          bmi: "23.7",
-          birthday: "05-12-84",
-          birthplace: "Cebu City, Cebu",
-          classQ1: "AB",
-          classQ2: "AB",
-          classQ3: "AB",
-          classQ4: "AB",
-          religion: "1",
-          civilStatus: "M",
-          education: "CG",
-          nipStatus: "N/A",
-          covidStatus: "B1",
-          remarks: "Active"
-        };
-        rows[1] = {
-          memberName: "Dela Cruz, Elena Reyes",
-          relationship: "2",
-          sex: "F",
-          age: "39",
-          height: "157",
-          weight: "55",
-          bmi: "22.3",
-          birthday: "09-03-87",
-          birthplace: "Minglanilla, Cebu",
-          classQ1: "WRA",
-          classQ2: "WRA",
-          classQ3: "WRA",
-          classQ4: "WRA",
-          religion: "1",
-          civilStatus: "M",
-          education: "CG",
-          nipStatus: "N/A",
-          covidStatus: "F",
-          remarks: "Active"
-        };
-        rows[2] = {
-          memberName: "Dela Cruz, Marco Reyes",
-          relationship: "3",
-          sex: "M",
-          age: "11",
-          height: "143",
-          weight: "34",
-          bmi: "16.6",
-          birthday: "02-19-15",
-          birthplace: "Cebu City, Cebu",
-          classQ1: "A",
-          classQ2: "A",
-          classQ3: "A",
-          classQ4: "A",
-          religion: "1",
-          civilStatus: "S",
-          education: "EL",
-          nipStatus: "FIC",
-          covidStatus: "F",
-          remarks: "Active"
-        };
-        return rows;
-      })(),
-      p2Rows: (() => {
-        const rows = createBlankP2Rows(MEMBER_ROW_COUNT);
-        rows[0] = {
-          memberName: "Dela Cruz, Juan Santos",
-          philhealthId: "12-045891234-8",
-          membershipType: "V",
-          nutritionStatus: "N/A",
-          e1Active: "Y",
-          e2Lmp: "N/A",
-          e3FpMethod: "N",
-          cancer: "N",
-          mentalHealth: "N",
-          hypertension: "N",
-          diabetes: "N",
-          tbDots: "N",
-          smoker: "N",
-          alcoholic: "N",
-          exercise: "Y",
-          remarks: "No comorbidities"
-        };
-        rows[1] = {
-          memberName: "Dela Cruz, Elena Reyes",
-          philhealthId: "12-045891235-7",
-          membershipType: "D",
-          nutritionStatus: "N/A",
-          e1Active: "Y",
-          e2Lmp: "10/08/2026",
-          e3FpMethod: "P",
-          cancer: "N",
-          mentalHealth: "N",
-          hypertension: "N",
-          diabetes: "N",
-          tbDots: "N",
-          smoker: "N",
-          alcoholic: "N",
-          exercise: "Y",
-          remarks: "On oral pills"
-        };
-        rows[2] = {
-          memberName: "Dela Cruz, Marco Reyes",
-          philhealthId: "12-045891236-6",
-          membershipType: "D",
-          nutritionStatus: "N/A",
-          e1Active: "N",
-          e2Lmp: "N/A",
-          e3FpMethod: "N/A",
-          cancer: "N",
-          mentalHealth: "N",
-          hypertension: "N",
-          diabetes: "N",
-          tbDots: "N",
-          smoker: "N",
-          alcoholic: "N",
-          exercise: "Y",
-          remarks: "School-aged"
-        };
-        return rows;
-      })()
-    }
-  },
-  {
-    recordId: "HHP-00002",
-    householdNumber: "HH-0102",
-    respondentName: "Rosa Lopez Morales",
-    barangay: "Poblacion",
-    purok: "SOUTH: Tulingan",
-    memberCount: 2,
-    savedAt: "2026-10-23\n2:40 PM",
-    data: {
-      p1Barangay: "Poblacion",
-      p1PurokSitio: "SOUTH: Tulingan",
-      respFirstName: "Rosa",
-      respMiddleName: "Lopez",
-      respLastName: "Morales",
-      householdNumber: "HH-0102",
-      familyMonthlyIncome: "B (Php7,890-15,780)",
-      philhealthIdNo: "19-082736451-2",
-      philhealthCategory: "Senior Citizen",
-      p2InterviewBy: "Carlos Garcia, BHW",
-      p2ReviewedBy: "Elena Rivera, RHM",
-      p2EncodedBy: "Maria Flores Santos",
-      p2DateEncoded: "10-23-2026",
-      p2SitioPurok: "SOUTH: Tulingan",
-      p2Barangay: "Poblacion",
-      p2HouseholdNumber: "HH-0102",
-      p2RenterMonths: "",
-      p2IpTribe: "",
-      p2RespLastName: "Morales",
-      p2RespFirstName: "Rosa",
-      p2RespMiddleName: "Lopez",
-      p2RespRelHead: "1 - Head",
-      p2VisitQ1: "01-20-2026",
-      p2VisitQ2: "04-25-2026",
-      p2VisitQ3: "07-29-2026",
-      p2VisitQ4: "10-23-2026",
-      p2WaterSource: "Level II",
-      p2ToiletType: "D",
-      p2WasteSeg: "A",
-      digits: { q4m1: "1", q4m2: "0", q4d1: "2", q4d2: "3", q4y1: "2", q4y2: "6" },
-      quarterChecks: { q4check: true },
-      checkboxes: {
-        "nhtsStatus::NHTS": true,
-        "indigenousStatus::Non-IP": true,
-        "philhealthRegistered::Yes": true,
-        "p2Renter::NO": true,
-        "p2SocioOption::NHTS Non 4Ps": true,
-        "p2IpOption::Non-IP": true,
-        "p2BlindDrainage::NO": true,
-        "p2HazardousArea::YES": true,
-        "p2HazardType::Flood": true
-      },
-      p1Rows: (() => {
-        const rows = createBlankMemberRows(MEMBER_ROW_COUNT);
-        rows[0] = {
-          memberName: "Morales, Rosa Lopez",
-          relationship: "1",
-          sex: "F",
-          age: "54",
-          height: "155",
-          weight: "58",
-          bmi: "24.1",
-          birthday: "08-21-72",
-          birthplace: "Talisay, Cebu",
-          classQ1: "AB",
-          classQ2: "AB",
-          classQ3: "AB",
-          classQ4: "AB",
-          religion: "1",
-          civilStatus: "W",
-          education: "SHSG",
-          nipStatus: "N/A",
-          covidStatus: "B1",
-          remarks: "Maintenance check"
-        };
-        rows[1] = {
-          memberName: "Morales, Carlo Lopez",
-          relationship: "3",
-          sex: "M",
-          age: "24",
-          height: "171",
-          weight: "64",
-          bmi: "21.9",
-          birthday: "03-15-02",
-          birthplace: "Cebu City, Cebu",
-          classQ1: "AB",
-          classQ2: "AB",
-          classQ3: "AB",
-          classQ4: "AB",
-          religion: "1",
-          civilStatus: "S",
-          education: "CG",
-          nipStatus: "N/A",
-          covidStatus: "F",
-          remarks: "Active"
-        };
-        return rows;
-      })(),
-      p2Rows: (() => {
-        const rows = createBlankP2Rows(MEMBER_ROW_COUNT);
-        rows[0] = {
-          memberName: "Morales, Rosa Lopez",
-          philhealthId: "19-082736451-2",
-          membershipType: "SS",
-          nutritionStatus: "N/A",
-          e1Active: "N",
-          e2Lmp: "N/A",
-          e3FpMethod: "N/A",
-          cancer: "N",
-          mentalHealth: "N",
-          hypertension: "Y",
-          diabetes: "N",
-          tbDots: "N",
-          smoker: "N",
-          alcoholic: "N",
-          exercise: "N",
-          remarks: "BP monitored"
-        };
-        rows[1] = {
-          memberName: "Morales, Carlo Lopez",
-          philhealthId: "N/A",
-          membershipType: "NR",
-          nutritionStatus: "N/A",
-          e1Active: "Y",
-          e2Lmp: "N/A",
-          e3FpMethod: "C",
-          cancer: "N",
-          mentalHealth: "N",
-          hypertension: "N",
-          diabetes: "N",
-          tbDots: "N",
-          smoker: "N",
-          alcoholic: "N",
-          exercise: "Y",
-          remarks: "Active"
-        };
-        return rows;
-      })()
-    }
-  }
-];
 
 let savedProfiles = [];
 let editingRecordId = null;
@@ -676,7 +353,6 @@ function buildMemberRows() {
           <input type="text" data-p1-row="${idx}" data-field="age" aria-label="Row ${i} Age" />
           <input type="text" data-p1-row="${idx}" data-field="height" aria-label="Row ${i} Height" />
           <input type="text" data-p1-row="${idx}" data-field="weight" aria-label="Row ${i} Weight" />
-          <input type="text" data-p1-row="${idx}" data-field="bmi" aria-label="Row ${i} BMI" />
         </div>
       </td>
       <td><input type="text" class="hp-grid-input centered" data-p1-row="${idx}" data-field="birthday" placeholder="mm-dd-yy" /></td>
@@ -721,9 +397,6 @@ function buildMemberRows() {
       <td><input type="text" class="hp-grid-input centered" data-p2-row="${idx}" data-field="hypertension" /></td>
       <td><input type="text" class="hp-grid-input centered" data-p2-row="${idx}" data-field="diabetes" /></td>
       <td><input type="text" class="hp-grid-input centered" data-p2-row="${idx}" data-field="tbDots" /></td>
-      <td><input type="text" class="hp-grid-input centered" data-p2-row="${idx}" data-field="smoker" /></td>
-      <td><input type="text" class="hp-grid-input centered" data-p2-row="${idx}" data-field="alcoholic" /></td>
-      <td><input type="text" class="hp-grid-input centered" data-p2-row="${idx}" data-field="exercise" /></td>
       <td><input type="text" class="hp-grid-input" data-p2-row="${idx}" data-field="remarks" /></td>
     `;
     p2Body.appendChild(tr2);
@@ -1334,7 +1007,6 @@ householdFormEl?.addEventListener("submit", async (e) => {
       throw new Error(result.message || "Failed to save household profile.");
     }
 
-    // Reload records from Supabase to get the actual generated ID.
     await loadSavedProfiles();
 
     let savedRecord;
@@ -1344,7 +1016,6 @@ householdFormEl?.addEventListener("submit", async (e) => {
         (item) => item.householdProfileId === existingRecord.householdProfileId
       );
     } else {
-      // The API returns the newest records first.
       savedRecord = savedProfiles[0];
     }
 

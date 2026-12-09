@@ -180,9 +180,9 @@
     </main>
   </div>
 
-  <!-- ==================== CVD/NCD RISK ASSESSMENT FORM MODAL ==================== -->
-  <div class="modal fade bhcmis-modal" id="riskFormModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-fullscreen">
+  <!-- ==================== RIGHT-SIDE CVD/NCD RISK ASSESSMENT VIEW / EDIT FORM MODAL ==================== -->
+  <div class="modal fade bhcmis-modal right-drawer-modal" id="riskFormModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog right-drawer-dialog">
       <div class="modal-content hp-modal-shell">
         <div class="hp-modal-topbar d-flex flex-wrap justify-content-between align-items-center gap-3">
           <div class="d-flex align-items-center gap-3">
@@ -191,27 +191,34 @@
             </div>
             <div>
               <div class="d-flex align-items-center gap-2 flex-wrap">
-                <h5 class="modal-title fw-bold mb-0">CVD/NCD Risk Assessment Form</h5>
+                <h5 class="modal-title fw-bold mb-0" id="formModalTitle">View Form</h5>
                 <span class="id-pill" id="activeAssessmentPill">RA-NEW</span>
-                <span class="badge-soft-green" id="formModeBadge">Adults 20+ Only</span>
+                <span class="badge-soft-green" id="formModeBadge">View Only</span>
               </div>
-              <p class="modal-subtitle mb-0">Standalone form for adults 20 years old and above. Saved locally without linking to Patient Management.</p>
+              <p class="modal-subtitle mb-0" id="formModalSubtitle">Standalone form for adults 20 years old and above. Saved without linking to Patient Management.</p>
             </div>
           </div>
 
           <div class="d-flex align-items-center gap-2 flex-wrap">
+            <!-- View Form Buttons: Edit Form, Print, Close -->
+            <button type="button" id="editFormBtn" class="btn btn-teal-primary d-inline-flex align-items-center gap-1 d-none">
+              <span>Edit Form</span>
+            </button>
             <button type="button" id="printFormBtn" class="btn btn-light-cancel d-inline-flex align-items-center gap-1">
               <span>Print</span>
             </button>
-            <button type="button" id="resetModalFormBtn" class="btn btn-light-cancel d-inline-flex align-items-center gap-1">
+
+            <!-- Edit / New Form Buttons -->
+            <button type="button" id="resetModalFormBtn" class="btn btn-light-cancel d-inline-flex align-items-center gap-1 d-none">
               <img src="../images/x_search.svg" alt="" class="ui-icon-sm ui-icon-muted" />
               <span>Reset</span>
             </button>
-            <button type="submit" form="riskAssessmentForm" class="btn btn-teal-primary d-inline-flex align-items-center gap-2">
+            <button type="submit" id="saveFormBtn" form="riskAssessmentForm" class="btn btn-teal-primary d-inline-flex align-items-center gap-2 d-none">
               <img src="../images/save.svg" alt="" class="ui-icon ui-icon-white" />
               <span>Save Assessment</span>
             </button>
-            <button type="button" class="btn btn-light-cancel" data-bs-dismiss="modal">Close</button>
+
+            <button type="button" id="closeFormModalBtn" class="btn btn-light-cancel" data-bs-dismiss="modal">Close</button>
           </div>
         </div>
 
@@ -221,7 +228,7 @@
           <form id="riskAssessmentForm" autocomplete="off">
             <div class="ra-form-paper">
 
-              <!-- LEFT COLUMN: ID/Demographics + Family History + Obesity/BP + Bottom Signature -->
+              <!-- LEFT COLUMN -->
               <div class="ra-col-left">
                 <div class="ra-cell-block">
                   <div class="ra-field-row">
@@ -338,7 +345,7 @@
                 </div>
               </div>
 
-              <!-- CENTER COLUMN: Banner + Birth/Civil/Contact/Edu + Smoking/Alcohol/Diet/Activity/Assessed by + Risk Level -->
+              <!-- CENTER COLUMN -->
               <div class="ra-col-center">
                 <div class="ra-form-banner">
                   <div class="ra-form-title">CVD/NCD RISK ASSESSMENT FORM</div>
@@ -462,7 +469,7 @@
                 </div>
               </div>
 
-              <!-- RIGHT COLUMN: Angina Q1-Q7 + Stroke/TIA Q8 + Diabetes & Labs/Management + Findings -->
+              <!-- RIGHT COLUMN -->
               <div class="ra-col-right">
                 <div class="ra-q-header">Questionnaire to Determine Probable Angina, Heart Attack, Stroke or Transient Ischemic Attack</div>
                 <div class="ra-q-subhead">
@@ -678,63 +685,6 @@
 
             </div>
           </form>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== ASSESSMENT RECORD DETAILS MODAL ==================== -->
-  <div class="modal fade bhcmis-modal" id="riskRecordModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-      <div class="modal-content modal-card">
-        <div class="modal-header border-0 pb-2">
-          <div class="d-flex align-items-center gap-3">
-            <div class="modal-icon-box">
-              <img src="../images/risk_assessment_select.svg" alt="" class="ui-icon ui-icon-white" />
-            </div>
-            <div>
-              <div class="d-flex align-items-center gap-2 flex-wrap">
-                <h5 class="modal-title fw-bold mb-0">Risk Assessment Record</h5>
-                <span class="id-pill" id="recModalId">--</span>
-                <span class="badge-soft-green" id="recModalRiskLevel">--</span>
-              </div>
-              <p class="modal-subtitle mb-0">Standalone CVD/NCD Risk Assessment (Adults 20+).</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="modal-body">
-          <div class="patient-summary-box mb-3">
-            <div class="patient-summary-row">
-              <div class="flex-grow-1 min-w-0">
-                <div class="fw-bold fs-6 text-dark mb-1" id="recModalName">--</div>
-                <div class="patient-meta-grid">
-                  <span><strong>ID No.:</strong> <span id="recModalIdNo">--</span></span>
-                  <span><strong>Age / Sex:</strong> <span id="recModalAgeSex">--</span></span>
-                  <span><strong>Address:</strong> <span id="recModalAddress">--</span></span>
-                  <span><strong>BMI:</strong> <span id="recModalBmi">--</span></span>
-                  <span><strong>BP:</strong> <span id="recModalBp">--</span></span>
-                  <span><strong>Date &amp; Time:</strong> <span id="recModalSavedAt">--</span></span>
-                </div>
-              </div>
-              <div class="patient-summary-actions">
-                <button type="button" id="recModalEditBtn" class="btn btn-teal-primary d-inline-flex align-items-center gap-1">
-                  <span>Edit Form</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="p-3 rounded-3 border bg-white">
-            <div class="fw-bold small text-uppercase text-dark mb-1">FINDINGS &amp; MANAGEMENT</div>
-            <p class="mb-1 small text-secondary" id="recModalFindings">--</p>
-            <div class="small text-muted" id="recModalManagement">--</div>
-          </div>
-        </div>
-
-        <div class="modal-footer border-0 pt-2 d-flex justify-content-end gap-2">
-          <button type="button" id="recModalDeleteBtn" class="btn btn-archive-outline">Delete Record</button>
-          <button type="button" class="btn btn-teal-primary" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
     </div>

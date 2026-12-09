@@ -1,7 +1,1 @@
-# Supabase credentials
-/config/supabase.php
-
-# Environment files
-.env
-.env.*
-!.env.example
+*

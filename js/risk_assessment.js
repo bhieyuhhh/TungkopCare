@@ -1,4 +1,3 @@
-
 function getSidebarCollapsedState() {
   const sidebar = document.getElementById("sidebar");
   if (!sidebar) return false;
@@ -174,6 +173,8 @@ const API_URL = "../api/risk_assessments.php";
 let savedAssessments = [];
 let editingRecordId = null;
 let editingDatabaseId = null;
+let activeRecordForView = null;
+let isFormReadOnly = false;
 
 const searchInput = document.getElementById("searchInput");
 const clearSearchBtn = document.getElementById("clearSearchBtn");
@@ -245,11 +246,7 @@ function mapDatabaseRecord(row) {
 }
 
 async function sendAssessmentRequest(method, body = null, databaseId = null) {
-  let url = API_URL;
-
-  if (databaseId !== null) {
-    url += `?assessment_id=${encodeURIComponent(databaseId)}`;
-  }
+  const url = API_URL;
 
   const options = {
     method,
@@ -259,7 +256,13 @@ async function sendAssessmentRequest(method, body = null, databaseId = null) {
   };
 
   if (body !== null) {
-    options.body = JSON.stringify(body);
+    const payloadWithId =
+      databaseId !== null && !body.assessment_id
+        ? { ...body, assessment_id: databaseId }
+        : body;
+    options.body = JSON.stringify(payloadWithId);
+  } else if (databaseId !== null) {
+    options.body = JSON.stringify({ assessment_id: databaseId });
   }
 
   const response = await fetch(url, options);
@@ -307,6 +310,7 @@ function buildFamilyHistoryTable() {
 }
 
 function syncSelectDropdowns(select) {
+  if (!select) return;
   const wrapper = select.closest(".pm-dropdown-wrap");
   if (!wrapper) return;
 
@@ -411,6 +415,57 @@ document.addEventListener("click", () => {
   });
 });
 
+function setFormReadOnly(readOnly) {
+  isFormReadOnly = Boolean(readOnly);
+
+  const form = document.getElementById("riskAssessmentForm");
+  const paper = document.querySelector(".ra-form-paper");
+  const modalTitle = document.getElementById("formModalTitle");
+  const modeBadge = document.getElementById("formModeBadge");
+  const editBtn = document.getElementById("editFormBtn");
+  const resetBtn = document.getElementById("resetModalFormBtn");
+  const saveBtn = document.getElementById("saveFormBtn");
+
+  if (paper) {
+    paper.classList.toggle("is-readonly", isFormReadOnly);
+  }
+
+  if (form) {
+    form.querySelectorAll("input, textarea, select").forEach((el) => {
+      el.disabled = false;
+      if (el.type !== "checkbox") {
+        if (el.id === "raBmiValue" || el.id === "bpSysAvg" || el.id === "bpDiaAvg") {
+          el.readOnly = true;
+        } else {
+          el.readOnly = isFormReadOnly;
+        }
+      }
+    });
+  }
+
+  if (isFormReadOnly) {
+    if (modalTitle) modalTitle.textContent = "View Form";
+    if (modeBadge) modeBadge.textContent = "View Only";
+    if (editBtn) editBtn.classList.remove("d-none");
+    if (resetBtn) resetBtn.classList.add("d-none");
+    if (saveBtn) saveBtn.classList.add("d-none");
+  } else {
+    if (modalTitle) {
+      modalTitle.textContent = editingDatabaseId !== null
+        ? "Edit Risk Assessment Form"
+        : "CVD/NCD Risk Assessment Form";
+    }
+    if (modeBadge) {
+      modeBadge.textContent = editingRecordId
+        ? `Editing ${editingRecordId}`
+        : "Adults 20+ Only";
+    }
+    if (editBtn) editBtn.classList.add("d-none");
+    if (resetBtn) resetBtn.classList.remove("d-none");
+    if (saveBtn) saveBtn.classList.remove("d-none");
+  }
+}
+
 function initAutoCalculations() {
   const htInput = document.getElementById("raHeightCm");
   const wtInput = document.getElementById("raWeightKg");
@@ -418,6 +473,7 @@ function initAutoCalculations() {
 
   if (htInput && wtInput && bmiInput) {
     const updateBmi = () => {
+      if (isFormReadOnly) return;
       const ht = parseFloat(htInput.value);
       const wt = parseFloat(wtInput.value);
 
@@ -441,6 +497,7 @@ function initAutoCalculations() {
     if (!aEl || !bEl || !outEl) return;
 
     const run = () => {
+      if (isFormReadOnly) return;
       const a = parseFloat(aEl.value);
       const b = parseFloat(bEl.value);
 
@@ -467,6 +524,7 @@ function initAutoCalculations() {
 
   if (bdayInput && ageInput) {
     bdayInput.addEventListener("change", () => {
+      if (isFormReadOnly) return;
       if (!bdayInput.value) return;
 
       const birth = new Date(bdayInput.value);
@@ -564,18 +622,51 @@ function applyFormData(data) {
 function prepareNewForm() {
   editingRecordId = null;
   editingDatabaseId = null;
+  activeRecordForView = null;
 
   hideFormAlert();
 
   const activePill = document.getElementById("activeAssessmentPill");
-  const modeBadge = document.getElementById("formModeBadge");
-
   if (activePill) activePill.textContent = "RA-NEW";
-  if (modeBadge) modeBadge.textContent = "Adults 20+ Only";
 
   applyFormData({
     raDateOfAssessment: new Date().toISOString().slice(0, 10)
   });
+
+  setFormReadOnly(false);
+}
+
+function openViewFormModal(recordId) {
+  const rec = savedAssessments.find((item) => item.recordId === recordId);
+  if (!rec) return;
+
+  activeRecordForView = rec;
+  editingRecordId = rec.recordId;
+  editingDatabaseId = rec.databaseId;
+
+  hideFormAlert();
+  applyFormData(rec.data || {});
+
+  const activePill = document.getElementById("activeAssessmentPill");
+  if (activePill) {
+    activePill.textContent = rec.idNo || rec.recordId;
+  }
+
+  setFormReadOnly(true);
+
+  bootstrap.Modal
+    .getOrCreateInstance(document.getElementById("riskFormModal"))
+    .show();
+}
+
+function enableEditingCurrentRecord() {
+  if (!activeRecordForView) return;
+
+  editingRecordId = activeRecordForView.recordId;
+  editingDatabaseId = activeRecordForView.databaseId;
+
+  hideFormAlert();
+  setFormReadOnly(false);
 }
 
 async function loadSavedAssessments() {
@@ -615,124 +706,6 @@ async function loadSavedAssessments() {
       `;
     }
   }
-}
-
-async function deleteAssessmentRecord(recordId) {
-  const record = savedAssessments.find(
-    (item) => item.recordId === recordId
-  );
-
-  if (!record) return;
-
-  const confirmed = confirm(
-    `Are you sure you want to delete assessment ${record.recordId}?`
-  );
-
-  if (!confirmed) return;
-
-  try {
-    await sendAssessmentRequest(
-      "DELETE",
-      null,
-      record.databaseId
-    );
-
-    if (editingRecordId === recordId) {
-      prepareNewForm();
-    }
-
-    await loadSavedAssessments();
-  } catch (error) {
-    console.error("Error deleting assessment:", error);
-    alert(error.message || "Failed to delete the assessment.");
-  }
-}
-
-function openFormForRecord(rec) {
-  editingRecordId = rec.recordId;
-  editingDatabaseId = rec.databaseId;
-
-  hideFormAlert();
-
-  const activePill = document.getElementById("activeAssessmentPill");
-  const modeBadge = document.getElementById("formModeBadge");
-
-  if (activePill) {
-    activePill.textContent = rec.idNo || rec.recordId;
-  }
-
-  if (modeBadge) {
-    modeBadge.textContent = `Editing ${rec.recordId}`;
-  }
-
-  applyFormData(rec.data);
-
-  bootstrap.Modal
-    .getOrCreateInstance(document.getElementById("riskFormModal"))
-    .show();
-}
-
-function openAssessmentRecordModal(recordId) {
-  const rec = savedAssessments.find(
-    (item) => item.recordId === recordId
-  );
-
-  if (!rec) return;
-
-  const formattedSavedAt = formatDateTimeLines(rec.savedAt);
-
-  document.getElementById("recModalId").textContent = rec.recordId;
-  document.getElementById("recModalRiskLevel").textContent =
-    rec.riskLevel || "Unspecified";
-  document.getElementById("recModalName").textContent =
-    rec.clientName || "Unnamed Client";
-  document.getElementById("recModalIdNo").textContent =
-    rec.idNo || "--";
-  document.getElementById("recModalAgeSex").textContent =
-    `${rec.age} yrs / ${rec.sex || "--"}`;
-  document.getElementById("recModalAddress").textContent =
-    rec.address || "--";
-  document.getElementById("recModalBmi").textContent =
-    rec.bmi || "--";
-  document.getElementById("recModalBp").textContent =
-    rec.bpSummary || "--";
-
-  document.getElementById("recModalSavedAt").textContent =
-    formattedSavedAt.timePart
-      ? `${formattedSavedAt.datePart} • ${formattedSavedAt.timePart}`
-      : formattedSavedAt.datePart;
-
-  document.getElementById("recModalFindings").textContent =
-    rec.findings || "No findings recorded.";
-
-  document.getElementById("recModalManagement").textContent =
-    rec.managementSummary
-      ? `Management: ${rec.managementSummary}`
-      : "Management: --";
-
-  document.getElementById("recModalEditBtn").onclick = () => {
-    const detailInst = bootstrap.Modal.getInstance(
-      document.getElementById("riskRecordModal")
-    );
-
-    if (detailInst) detailInst.hide();
-
-    openFormForRecord(rec);
-  };
-
-  document.getElementById("recModalDeleteBtn").onclick = () => {
-    const detailInst = bootstrap.Modal.getInstance(
-      document.getElementById("riskRecordModal")
-    );
-
-    if (detailInst) detailInst.hide();
-
-    deleteAssessmentRecord(rec.recordId);
-  };
-
-  bootstrap.Modal
-    .getOrCreateInstance(document.getElementById("riskRecordModal"))
-    .show();
 }
 
 function updateSummaryCards() {
@@ -830,34 +803,45 @@ function renderAssessmentsTable() {
     `;
 
     tr.addEventListener("click", () => {
-      openAssessmentRecordModal(rec.recordId);
+      openViewFormModal(rec.recordId);
     });
 
     tbody.appendChild(tr);
   });
 }
 
-// Open a new risk assessment form.
+// Open a new editable risk assessment form.
 const openRiskFormBtn = document.getElementById("openRiskFormBtn");
-
 if (openRiskFormBtn) {
   openRiskFormBtn.addEventListener("click", () => {
     prepareNewForm();
   });
 }
 
+// Switch from View Form to editable form.
+const editFormBtn = document.getElementById("editFormBtn");
+if (editFormBtn) {
+  editFormBtn.addEventListener("click", () => {
+    enableEditingCurrentRecord();
+  });
+}
+
 // Reset the risk assessment form.
 const resetModalFormBtn = document.getElementById("resetModalFormBtn");
-
 if (resetModalFormBtn) {
   resetModalFormBtn.addEventListener("click", () => {
-    prepareNewForm();
+    if (isFormReadOnly) return;
+    if (activeRecordForView && editingDatabaseId !== null) {
+      applyFormData(activeRecordForView.data || {});
+      hideFormAlert();
+    } else {
+      prepareNewForm();
+    }
   });
 }
 
 // Print the risk assessment form.
 const printFormBtn = document.getElementById("printFormBtn");
-
 if (printFormBtn) {
   printFormBtn.addEventListener("click", () => {
     window.print();
@@ -866,10 +850,11 @@ if (printFormBtn) {
 
 // Submit the risk assessment form to Supabase.
 const riskAssessmentForm = document.getElementById("riskAssessmentForm");
-
 if (riskAssessmentForm) {
   riskAssessmentForm.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (isFormReadOnly) return;
+
     hideFormAlert();
 
     const submitBtn = e.submitter;
@@ -1001,6 +986,7 @@ if (searchInput) {
 // Filter by risk level.
 if (riskLevelFilter) {
   riskLevelFilter.addEventListener("change", () => {
+    syncSelectDropdowns(riskLevelFilter);
     renderAssessmentsTable();
   });
 }
