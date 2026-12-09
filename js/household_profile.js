@@ -154,7 +154,7 @@ const PUROKS = [
 ];
 
 const MEMBER_ROW_COUNT = 10;
-const STORAGE_KEY = "tungkopcare_household_profiles_v1";
+const HOUSEHOLD_API_URL = "../api/household_profiles.php";
 
 function formatDateTimeLines(dateInput) {
   if (!dateInput) {
@@ -951,27 +951,69 @@ function prepareNewForm() {
   setFormReadOnly(false);
 }
 
-function loadSavedProfiles() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const parsed = raw ? JSON.parse(raw) : null;
-    if (!Array.isArray(parsed) || parsed.length === 0) {
-      savedProfiles = DUMMY_HOUSEHOLD_PROFILES.slice();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedProfiles));
-    } else {
-      savedProfiles = parsed;
-    }
-  } catch {
-    savedProfiles = DUMMY_HOUSEHOLD_PROFILES.slice();
-  }
-  renderSavedProfilesTable();
+function formatHouseholdId(id) {
+  return `HHP-${String(id).padStart(5, "0")}`;
 }
 
-function persistSavedProfiles() {
+function mapHouseholdProfile(row) {
+  const profileData = row.profile_data || {};
+
+  return {
+    householdProfileId: Number(row.household_profile_id),
+    recordId: formatHouseholdId(row.household_profile_id),
+    householdNumber: row.household_number || profileData.householdNumber || profileData.p2HouseholdNumber || "",
+    respondentName: row.respondent_name || "",
+    barangay: row.barangay || "",
+    purok: row.purok || "",
+    memberCount: Number(row.member_count) || 0,
+    savedAt: row.created_at || "",
+    data: profileData
+  };
+}
+
+async function loadSavedProfiles() {
+  const tbody = document.getElementById("savedProfilesTableBody");
+
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(savedProfiles));
-  } catch (_) {}
-  renderSavedProfilesTable();
+    if (tbody) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="5" class="text-center py-4 text-muted">
+            Loading household profiles...
+          </td>
+        </tr>
+      `;
+    }
+
+    const response = await fetch(HOUSEHOLD_API_URL);
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Failed to retrieve household profiles.");
+    }
+
+    savedProfiles = Array.isArray(result.data)
+      ? result.data.map(mapHouseholdProfile)
+      : [];
+
+    renderSavedProfilesTable();
+
+  } catch (error) {
+    console.error("Household profile loading error:", error);
+
+    savedProfiles = [];
+    renderSavedProfilesTable();
+
+    if (tbody) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="5" class="text-center py-4 text-danger">
+            Failed to load household profiles. Please refresh the page.
+          </td>
+        </tr>
+      `;
+    }
+  }
 }
 
 function countFilledMembers(data) {
@@ -980,12 +1022,39 @@ function countFilledMembers(data) {
   return Math.max(p1Count, p2Count);
 }
 
-function deleteHouseholdRecord(recordId) {
-  savedProfiles = savedProfiles.filter((item) => item.recordId !== recordId);
-  if (editingRecordId === recordId) {
-    prepareNewForm();
+async function deleteHouseholdRecord(recordId) {
+  const rec = savedProfiles.find((item) => item.recordId === recordId);
+  if (!rec) return;
+
+  try {
+    const response = await fetch(HOUSEHOLD_API_URL, {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        household_profile_id: rec.householdProfileId
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Failed to delete household profile.");
+    }
+
+    if (editingRecordId === recordId) {
+      prepareNewForm();
+    }
+
+    await loadSavedProfiles();
+
+    alert("Household profile deleted successfully.");
+
+  } catch (error) {
+    console.error("Household profile deletion error:", error);
+    alert(error.message || "Unable to delete household profile.");
   }
-  persistSavedProfiles();
 }
 
 function openFormForRecord(rec, readOnly = false) {
@@ -1101,40 +1170,59 @@ function renderSavedProfilesTable() {
   const purok = purokFilter ? purokFilter.value : "";
 
   const filtered = savedProfiles.filter((rec) => {
-    const fullAddress = [rec.purok, rec.barangay].filter(Boolean).join(", ");
+    const fullAddress = [rec.purok, rec.barangay]
+      .filter(Boolean)
+      .join(", ");
+
     const matchesText =
       !q ||
       (rec.recordId || "").toLowerCase().includes(q) ||
-      (rec.householdNumber || "").toLowerCase().includes(q) ||
       (rec.respondentName || "").toLowerCase().includes(q) ||
       fullAddress.toLowerCase().includes(q);
+
     const matchesPurok = !purok || rec.purok === purok;
+
     return matchesText && matchesPurok;
   });
 
   const countBadge = document.getElementById("savedCountBadge");
+
   if (countBadge) {
-    countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? "Saved Profile" : "Saved Profiles"}`;
+    countBadge.textContent =
+      `${filtered.length} ${filtered.length === 1 ? "Saved Profile" : "Saved Profiles"}`;
   }
 
   tbody.innerHTML = "";
+
   if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">No saved household profiles yet. Click "Household Profile Form" to fill out and save one.</td></tr>`;
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="5" class="text-center py-4 text-muted">
+          No saved household profiles yet. Click "Household Profile Form" to fill out and save one.
+        </td>
+      </tr>
+    `;
     return;
   }
 
   filtered.forEach((rec) => {
-    const addressText = [rec.purok, rec.barangay].filter(Boolean).join(", ") || "--";
+    const addressText =
+      [rec.purok, rec.barangay].filter(Boolean).join(", ") || "--";
+
     const { datePart, timePart } = formatDateTimeLines(rec.savedAt);
+
     const dateTimeHtml = timePart
-      ? `<div class="dt-cell"><span class="dt-date">${datePart}</span><span class="dt-time">${timePart}</span></div>`
+      ? `<div class="dt-cell">
+           <span class="dt-date">${datePart}</span>
+           <span class="dt-time">${timePart}</span>
+         </div>`
       : datePart;
 
     const tr = document.createElement("tr");
     tr.className = "clickable-row";
+
     tr.innerHTML = `
       <td class="patient-id">${rec.recordId}</td>
-      <td>${rec.householdNumber || "--"}</td>
       <td class="patient-firstname">${rec.respondentName || "--"}</td>
       <td>${addressText}</td>
       <td>${rec.memberCount}</td>
@@ -1168,8 +1256,9 @@ householdFormEl?.addEventListener("keydown", (e) => {
   }
 }, true);
 
-householdFormEl?.addEventListener("submit", (e) => {
+householdFormEl?.addEventListener("submit", async (e) => {
   e.preventDefault();
+
   const data = collectFormData();
 
   const respName = [
@@ -1178,47 +1267,125 @@ householdFormEl?.addEventListener("submit", (e) => {
     data.respLastName || data.p2RespLastName
   ].filter(Boolean).join(" ");
 
-  const hhNo = (data.householdNumber || data.p2HouseholdNumber || "").trim();
-  const barangay = (data.p1Barangay || data.p2Barangay || "").trim();
-  const purok = (data.p1PurokSitio || data.p2SitioPurok || "").trim();
+  const hhNo = (
+    data.householdNumber ||
+    data.p2HouseholdNumber ||
+    ""
+  ).trim();
+
+  const barangay = (
+    data.p1Barangay ||
+    data.p2Barangay ||
+    ""
+  ).trim();
+
+  const purok = (
+    data.p1PurokSitio ||
+    data.p2SitioPurok ||
+    ""
+  ).trim();
+
   const memberCount = countFilledMembers(data);
-  const recordId = editingRecordId || `HHP-${String(savedProfiles.length + 1).padStart(5, "0")}`;
-  const { datePart, timePart } = formatDateTimeLines(new Date());
-  const savedAt = `${datePart}\n${timePart}`;
 
-  const recordPayload = {
-    recordId,
-    householdNumber: hhNo,
-    respondentName: respName,
-    barangay,
-    purok,
-    memberCount,
-    savedAt,
-    data
-  };
-
-  const existingIndex = savedProfiles.findIndex((item) => item.recordId === recordId);
-  if (existingIndex >= 0) {
-    savedProfiles[existingIndex] = recordPayload;
-  } else {
-    savedProfiles.unshift(recordPayload);
+  if (!respName.trim()) {
+    alert("Please enter the household respondent's name.");
+    return;
   }
 
-  persistSavedProfiles();
-  editingRecordId = recordId;
+  if (!barangay || !purok) {
+    alert("Please complete the Barangay and Purok fields.");
+    return;
+  }
 
-  const pill = document.getElementById("activeHouseholdPill");
-  const badge = document.getElementById("formModeBadge");
-  if (pill) pill.textContent = recordPayload.householdNumber || recordId;
-  if (badge) badge.textContent = `Viewing ${recordId}`;
+  const existingRecord = editingRecordId
+    ? savedProfiles.find((item) => item.recordId === editingRecordId)
+    : null;
 
-  setFormReadOnly(true);
+  const recordPayload = {
+    household_number: hhNo,
+    respondent_name: respName,
+    barangay: barangay,
+    purok: purok,
+    member_count: memberCount,
+    profile_data: data
+  };
 
-  const editBtn = document.getElementById("formModalEditBtn");
-  if (editBtn) {
-    editBtn.onclick = () => {
-      openFormForRecord(recordPayload, false);
-    };
+  try {
+    const isEditing = Boolean(existingRecord);
+
+    const response = await fetch(HOUSEHOLD_API_URL, {
+      method: isEditing ? "PATCH" : "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(
+        isEditing
+          ? {
+              household_profile_id: existingRecord.householdProfileId,
+              ...recordPayload
+            }
+          : recordPayload
+      )
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Failed to save household profile.");
+    }
+
+    // Reload records from Supabase to get the actual generated ID.
+    await loadSavedProfiles();
+
+    let savedRecord;
+
+    if (isEditing) {
+      savedRecord = savedProfiles.find(
+        (item) => item.householdProfileId === existingRecord.householdProfileId
+      );
+    } else {
+      // The API returns the newest records first.
+      savedRecord = savedProfiles[0];
+    }
+
+    if (!savedRecord) {
+      throw new Error(
+        "The profile was saved, but its generated ID could not be retrieved. Please refresh the page."
+      );
+    }
+
+    editingRecordId = savedRecord.recordId;
+
+    const pill = document.getElementById("activeHouseholdPill");
+    const badge = document.getElementById("formModeBadge");
+
+    if (pill) {
+      pill.textContent = savedRecord.householdNumber || savedRecord.recordId;
+    }
+
+    if (badge) {
+      badge.textContent = `Viewing ${savedRecord.recordId}`;
+    }
+
+    setFormReadOnly(true);
+
+    const editBtn = document.getElementById("formModalEditBtn");
+
+    if (editBtn) {
+      editBtn.onclick = () => {
+        openFormForRecord(savedRecord, false);
+      };
+    }
+
+    alert(
+      isEditing
+        ? "Household profile updated successfully."
+        : `Household profile saved successfully! Household ID: ${savedRecord.recordId}`
+    );
+
+  } catch (error) {
+    console.error("Household profile save error:", error);
+    alert(error.message || "Unable to save household profile.");
   }
 });
 
