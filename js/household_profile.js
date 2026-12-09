@@ -135,23 +135,7 @@ function initPageLeaveAnimation() {
   });
 }
 
-const PUROKS = [
-  "ACACIA: Katambak",
-  "ACACIA: Lipti",
-  "ACACIA: Tala-tala",
-  "BANTAYAN: Blue Marlin",
-  "BANTAYAN: Bangus",
-  "BANTAYAN: Lapu-lapu",
-  "HESPERANIAN: Solid 1",
-  "HESPERANIAN: Solid 2",
-  "MIDORI",
-  "NAZARETH: Tangigue",
-  "NAZARETH: Tamban",
-  "SOUTH: Tulingan",
-  "SOUTH: Bolinao",
-  "TULILIK: Mamsa",
-  "TULILIK: Maya-maya"
-];
+const PUROKS = [  "ACACIA: Bangus",  "ACACIA: Katambak",  "ACACIA: Lipti",  "BANTAYAN: Blue Marlin",  "HESPERNIAN: Solid I",  "HESPERNIAN: Solid II",  "KRY-ASS: Bangus",  "KRY-ASS: Halwan",  "KSKC: Bolinao I",  "KSKC: Bolinao II",  "KSKC: Dolphin",  "LA BIENVENIDA",  "MIDORI",  "NAZARETH: Tangigue",  "PRIMITIVA: Malapati",  "PRIMITIVA: Tuna",  "SOUTH: Dolphin",  "SOUTH: Tulingan",  "TULILIK: Mamsa",];
 
 const MEMBER_ROW_COUNT = 10;
 const HOUSEHOLD_API_URL = "../api/household_profiles.php";
@@ -248,6 +232,28 @@ function populatePurokSelects() {
   });
 }
 
+function positionDropdownMenu(trigger, menu) {
+  if (!trigger || !menu) return;
+  const rect = trigger.getBoundingClientRect();
+  const menuWidth = rect.width;
+  const left = Math.min(
+    Math.max(8, rect.left),
+    Math.max(8, window.innerWidth - menuWidth - 8)
+  );
+  const top = rect.bottom + 6;
+
+  menu.style.left = `${left}px`;
+  menu.style.top = `${top}px`;
+  menu.style.width = `${menuWidth}px`;
+}
+
+function closeAllDropdownMenus() {
+  document.querySelectorAll(".pm-dropdown-menu").forEach((m) => m.classList.add("d-none"));
+  document
+    .querySelectorAll(".pm-dropdown-trigger")
+    .forEach((b) => b.setAttribute("aria-expanded", "false"));
+}
+
 function syncSelectDropdowns(select) {
   if (!select) return;
   const wrapper = select.closest(".pm-dropdown-wrap");
@@ -271,8 +277,7 @@ function syncSelectDropdowns(select) {
         e.stopPropagation();
         select.value = opt.value;
         syncSelectDropdowns(select);
-        menu.classList.add("d-none");
-        if (trigger) trigger.setAttribute("aria-expanded", "false");
+        closeAllDropdownMenus();
         select.dispatchEvent(new Event("change", { bubbles: true }));
       });
       menu.appendChild(item);
@@ -305,13 +310,11 @@ function enhanceSelectDropdowns() {
     trigger.addEventListener("click", (e) => {
       e.stopPropagation();
       const willOpen = menu.classList.contains("d-none");
-      document.querySelectorAll(".pm-dropdown-menu").forEach((m) => m.classList.add("d-none"));
-      document
-        .querySelectorAll(".pm-dropdown-trigger")
-        .forEach((b) => b.setAttribute("aria-expanded", "false"));
+      closeAllDropdownMenus();
       if (willOpen) {
         menu.classList.remove("d-none");
         trigger.setAttribute("aria-expanded", "true");
+        positionDropdownMenu(trigger, menu);
       }
     });
 
@@ -321,11 +324,15 @@ function enhanceSelectDropdowns() {
   });
 }
 
-document.addEventListener("click", () => {
-  document.querySelectorAll(".pm-dropdown-menu").forEach((m) => m.classList.add("d-none"));
-  document
-    .querySelectorAll(".pm-dropdown-trigger")
-    .forEach((b) => b.setAttribute("aria-expanded", "false"));
+document.addEventListener("click", closeAllDropdownMenus);
+window.addEventListener("resize", () => {
+  document.querySelectorAll(".pm-dropdown-wrap").forEach((wrap) => {
+    const trigger = wrap.querySelector(".pm-dropdown-trigger");
+    const menu = wrap.querySelector(".pm-dropdown-menu");
+    if (trigger && menu && !menu.classList.contains("d-none")) {
+      positionDropdownMenu(trigger, menu);
+    }
+  });
 });
 
 function buildMemberRows() {
@@ -518,15 +525,7 @@ function collectFormData() {
 }
 
 function applyFormData(data = {}) {
-  const textFields = [
-    "p1Barangay", "p1PurokSitio", "respFirstName", "respMiddleName", "respLastName",
-    "householdNumber", "familyMonthlyIncome", "philhealthIdNo", "philhealthCategory",
-    "p2InterviewBy", "p2ReviewedBy", "p2EncodedBy", "p2DateEncoded",
-    "p2SitioPurok", "p2Barangay", "p2HouseholdNumber", "p2RenterMonths", "p2IpTribe",
-    "p2RespLastName", "p2RespFirstName", "p2RespMiddleName", "p2RespRelHead",
-    "p2VisitQ1", "p2VisitQ2", "p2VisitQ3", "p2VisitQ4",
-    "p2WaterSource", "p2ToiletType", "p2WasteSeg"
-  ];
+  const textFields = [    "p1Barangay", "p1PurokSitio", "respFirstName", "respMiddleName", "respLastName",    "householdNumber", "familyMonthlyIncome", "philhealthIdNo", "philhealthCategory",    "p2InterviewBy", "p2ReviewedBy", "p2EncodedBy", "p2DateEncoded",    "p2SitioPurok", "p2Barangay", "p2HouseholdNumber", "p2RenterMonths", "p2IpTribe",    "p2RespLastName", "p2RespFirstName", "p2RespMiddleName", "p2RespRelHead",    "p2VisitQ1", "p2VisitQ2", "p2VisitQ3", "p2VisitQ4",    "p2WaterSource", "p2ToiletType", "p2WasteSeg"  ];
 
   textFields.forEach((id) => {
     const el = document.getElementById(id);

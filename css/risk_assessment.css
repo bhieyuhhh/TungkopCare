@@ -17,6 +17,14 @@ body {
   overflow-x: clip;
 }
 
+@media (min-width: 992px) {
+  html,
+  body {
+    height: 100vh;
+    overflow: hidden;
+  }
+}
+
 body {
   font-family: 'Inter', sans-serif;
   color: var(--text-dark);
@@ -32,6 +40,13 @@ body {
   position: relative;
   min-height: 100vh;
   overflow-x: clip;
+}
+
+@media (min-width: 992px) {
+  .app-wrapper {
+    height: 100vh;
+    overflow: hidden;
+  }
 }
 
 /* ==================== SIDEBAR ==================== */
@@ -259,8 +274,18 @@ body {
 /* ==================== MAIN CONTENT, BUTTONS & KPI CARDS ==================== */
 .main-content {
   min-width: 0;
-  padding: 1.75rem 2.25rem 2.25rem;
+  padding: 1.5rem 2.25rem 1.5rem;
   overflow-x: clip;
+}
+
+@media (min-width: 992px) {
+  .main-content {
+    height: 100vh;
+    max-height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
 }
 
 .page-title {
@@ -319,8 +344,8 @@ body {
 
 .kpi-card {
   border-radius: 14px;
-  padding: 1.15rem 1.35rem;
-  min-height: 108px;
+  padding: 1.05rem 1.35rem;
+  min-height: 98px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -374,24 +399,48 @@ body {
   background-color: #10B981;
 }
 
-/* ==================== TABLE CARD & SEARCH/DROPDOWN ==================== */
+/* ==================== TABLE CARD (PATIENT MANAGEMENT STRUCTURE) ==================== */
 .table-card {
   background-color: #FFFFFF;
   border-radius: 14px;
   box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
-  overflow: visible;
+  overflow: hidden;
   border: 1px solid rgba(226, 232, 240, 0.85);
+}
+
+@media (min-width: 992px) {
+  .table-card {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .table-card > .table-responsive {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: auto;
+  }
+
+  .patient-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
 }
 
 .table-card-accent {
   height: 6px;
+  flex-shrink: 0;
   background: linear-gradient(90deg, #14B8A6 0%, #06B6D4 50%, #10B981 100%);
   border-radius: 14px 14px 0 0;
 }
 
 .filter-bar {
-  padding: 1.25rem 1.5rem;
+  padding: 1.15rem 1.5rem;
   border-bottom: 1px solid #F1F5F9;
+  flex-shrink: 0;
 }
 
 .search-input-group {
@@ -475,13 +524,14 @@ body {
   outline: none;
 }
 
+/* No scrollbar on risk levels dropdown */
 .pm-dropdown-menu {
   position: absolute;
   top: calc(100% + 4px);
   left: 0;
   right: 0;
-  max-height: 185px;
-  overflow-y: auto;
+  max-height: none;
+  overflow: visible;
   background-color: #FFFFFF;
   border: 1px solid #CBD5E1;
   border-radius: 10px;
@@ -668,7 +718,6 @@ body {
   font-size: 0.78rem;
 }
 
-/* View Form: non-clickable without greying out */
 .ra-form-paper.is-readonly,
 .ra-form-paper.is-readonly * {
   pointer-events: none !important;
@@ -1018,6 +1067,56 @@ body {
   font-size: 0.73rem;
 }
 
+/* ==================== CUSTOM SCROLLBARS ==================== */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #94A3B8 transparent;
+}
+
+.table-responsive {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(15, 118, 110, 0.35) #F1F5F9;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #CBD5E1;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #0D9488;
+}
+
+.table-responsive::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.table-responsive::-webkit-scrollbar-track {
+  background: #F8FAFC;
+  border-radius: 999px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+  background-color: #5EEAD4;
+  border-radius: 999px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb:hover {
+  background-color: #0F766E;
+}
+
 /* ==================== RESPONSIVE & PAGE ANIMATIONS ==================== */
 @media (max-width: 991.98px) {
   .app-wrapper {
@@ -1121,10 +1220,10 @@ body {
   }
 }
 
-/* ==================== PRINT STYLES: FIT ENTIRE FORM ON 1 LANDSCAPE BOND PAPER ==================== */
+/* ==================== PRINT STYLES: FILL SHORT BOND PAPER (8.5in x 11in LANDSCAPE) ==================== */
 @page {
-  size: landscape;
-  margin: 5mm;
+  size: 8.5in 11in landscape;
+  margin: 3mm;
 }
 
 @media print {
@@ -1146,29 +1245,30 @@ body {
   html,
   body {
     width: 100% !important;
-    height: auto !important;
+    height: 100% !important;
+    min-height: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
     background: #FFFFFF !important;
     background-image: none !important;
-    overflow: visible !important;
+    overflow: hidden !important;
   }
 
   #riskFormModal,
   #riskFormModal.modal,
   #riskFormModal.fade,
   #riskFormModal.show {
-    display: block !important;
+    display: flex !important;
     position: static !important;
     inset: auto !important;
     z-index: auto !important;
     width: 100% !important;
-    height: auto !important;
+    height: 100% !important;
     max-width: none !important;
     max-height: none !important;
     margin: 0 !important;
     padding: 0 !important;
-    overflow: visible !important;
+    overflow: hidden !important;
     opacity: 1 !important;
     transform: none !important;
   }
@@ -1178,10 +1278,12 @@ body {
   .hp-modal-shell,
   .hp-modal-body,
   #riskAssessmentForm {
-    display: block !important;
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
     position: static !important;
     width: 100% !important;
-    height: auto !important;
+    height: 100% !important;
     max-width: none !important;
     max-height: none !important;
     margin: 0 !important;
@@ -1189,182 +1291,222 @@ body {
     border: none !important;
     border-radius: 0 !important;
     background: #FFFFFF !important;
-    overflow: visible !important;
+    overflow: hidden !important;
     transform: none !important;
   }
 
   .ra-form-paper {
     display: grid !important;
+    flex: 1 1 auto !important;
     grid-template-columns: 22% 26% 52% !important;
+    grid-template-rows: 100% !important;
+    align-items: stretch !important;
     width: 100% !important;
+    height: 100% !important;
+    min-height: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
-    border: 1px solid #334155 !important;
-    font-size: 0.56rem !important;
-    line-height: 1.12 !important;
+    border: 1.2px solid #334155 !important;
+    font-size: 0.67rem !important;
+    line-height: 1.22 !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
 
+  .ra-col-left,
+  .ra-col-center,
+  .ra-col-right {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+    min-height: 100% !important;
+  }
+
   .ra-cell-block {
-    padding: 0.16rem 0.28rem !important;
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    padding: 0.26rem 0.38rem !important;
   }
 
   .ra-footer-cell {
-    padding: 0.2rem 0.3rem !important;
+    flex: 0 0 auto !important;
+    margin-top: auto !important;
+    padding: 0.28rem 0.38rem !important;
   }
 
   .ra-form-banner {
-    padding: 0.2rem 0.3rem !important;
+    flex: 0 0 auto !important;
+    padding: 0.28rem 0.4rem !important;
   }
 
   .ra-form-title {
-    font-size: 0.72rem !important;
-    line-height: 1.12 !important;
+    font-size: 0.86rem !important;
+    line-height: 1.18 !important;
   }
 
   .ra-form-subtitle {
-    font-size: 0.54rem !important;
+    font-size: 0.64rem !important;
   }
 
   .ra-q-header {
-    padding: 0.16rem 0.28rem !important;
-    font-size: 0.56rem !important;
+    flex: 0 0 auto !important;
+    padding: 0.24rem 0.38rem !important;
+    font-size: 0.67rem !important;
   }
 
   .ra-q-subhead {
-    padding: 0.12rem 0.28rem !important;
-    gap: 0.45rem !important;
-    font-size: 0.54rem !important;
+    flex: 0 0 auto !important;
+    padding: 0.18rem 0.38rem !important;
+    gap: 0.55rem !important;
+    font-size: 0.64rem !important;
   }
 
   .ra-q-item {
-    padding: 0.11rem 0.28rem !important;
-    font-size: 0.51rem !important;
-    line-height: 1.08 !important;
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    padding: 0.18rem 0.38rem !important;
+    font-size: 0.62rem !important;
+    line-height: 1.18 !important;
   }
 
   .ra-q-yn {
-    margin-top: 1px !important;
-    gap: 0.4rem !important;
+    margin-top: 2px !important;
+    gap: 0.5rem !important;
   }
 
   .ra-skip-note {
-    font-size: 0.48rem !important;
+    font-size: 0.56rem !important;
   }
 
   .ra-alert-banner {
-    padding: 0.12rem 0.28rem !important;
-    font-size: 0.5rem !important;
-    line-height: 1.08 !important;
+    flex: 0 0 auto !important;
+    padding: 0.18rem 0.38rem !important;
+    font-size: 0.6rem !important;
+    line-height: 1.16 !important;
   }
 
   .ra-sec-title {
-    font-size: 0.57rem !important;
-    margin-bottom: 0.08rem !important;
+    font-size: 0.68rem !important;
+    margin-bottom: 0.12rem !important;
   }
 
   .ra-small-note,
   .ra-fiber-row,
   .ra-sym-row {
-    font-size: 0.5rem !important;
-    line-height: 1.08 !important;
-    margin-bottom: 0.06rem !important;
+    font-size: 0.6rem !important;
+    line-height: 1.16 !important;
+    margin-bottom: 0.08rem !important;
   }
 
   .ra-field-row {
-    padding: 0.06rem 0 !important;
-    gap: 0.22rem !important;
-    font-size: 0.54rem !important;
+    padding: 0.11rem 0 !important;
+    gap: 0.28rem !important;
+    font-size: 0.65rem !important;
   }
 
   .ra-line-input {
-    font-size: 0.54rem !important;
-    line-height: 1.1 !important;
+    font-size: 0.65rem !important;
+    line-height: 1.18 !important;
     padding: 0 2px !important;
   }
 
   .ra-split-row {
-    margin: 0 -0.28rem !important;
+    margin: 0 -0.38rem !important;
   }
 
   .ra-split-cell {
-    padding: 0.1rem 0.26rem !important;
-    font-size: 0.53rem !important;
+    padding: 0.16rem 0.34rem !important;
+    font-size: 0.64rem !important;
   }
 
   .ra-age-box {
-    width: 60px !important;
+    width: 72px !important;
   }
 
   .ra-sex-box {
-    width: 72px !important;
+    width: 84px !important;
   }
 
   .ra-chk,
   .ra-sq-check {
-    font-size: 0.52rem !important;
-    gap: 2px !important;
+    font-size: 0.63rem !important;
+    gap: 2.5px !important;
   }
 
   .ra-chk input[type="checkbox"],
   .ra-sq-check {
-    width: 9.5px !important;
-    height: 9.5px !important;
+    width: 11px !important;
+    height: 11px !important;
   }
 
   .ra-mini-table,
   .ra-bp-table {
-    font-size: 0.51rem !important;
-    margin-top: 0.08rem !important;
+    font-size: 0.62rem !important;
+    margin-top: 0.12rem !important;
   }
 
   .ra-mini-table th,
   .ra-mini-table td,
   .ra-bp-table th,
   .ra-bp-table td {
-    padding: 0.06rem 0.16rem !important;
-    line-height: 1.08 !important;
+    padding: 0.11rem 0.22rem !important;
+    line-height: 1.16 !important;
   }
 
   .ra-bmi-grid {
-    grid-template-columns: 1fr 84px !important;
-    gap: 0.22rem !important;
-    margin-top: 0.08rem !important;
+    grid-template-columns: 1fr 98px !important;
+    gap: 0.28rem !important;
+    margin-top: 0.12rem !important;
   }
 
   .ra-bmi-result-box {
-    padding: 0.1rem !important;
+    padding: 0.16rem !important;
   }
 
   .ra-bmi-input {
-    font-size: 0.58rem !important;
+    font-size: 0.7rem !important;
   }
 
   .ra-bmi-ref,
   .ra-formula-note {
-    font-size: 0.45rem !important;
-    line-height: 1.05 !important;
+    font-size: 0.54rem !important;
+    line-height: 1.12 !important;
   }
 
   .ra-bp-input {
-    font-size: 0.52rem !important;
+    font-size: 0.63rem !important;
+  }
+
+  .ra-labs-split {
+    flex: 1 1 auto !important;
+    align-items: stretch !important;
   }
 
   .ra-labs-col-left,
   .ra-labs-col-right {
-    padding: 0.16rem 0.28rem !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    padding: 0.24rem 0.38rem !important;
   }
 
   .ra-lab-block {
-    padding-bottom: 0.1rem !important;
-    margin-bottom: 0.1rem !important;
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    padding-bottom: 0.14rem !important;
+    margin-bottom: 0.14rem !important;
   }
 
   .ra-mgmt-row {
-    padding: 0.14rem 0.28rem !important;
-    gap: 0.35rem !important;
-    font-size: 0.53rem !important;
+    padding: 0.2rem 0.38rem !important;
+    gap: 0.5rem !important;
+    font-size: 0.64rem !important;
   }
 }
