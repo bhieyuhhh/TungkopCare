@@ -52,6 +52,7 @@ async function loadTransactionReferenceData() {
                 patient.last_name
             ].filter(Boolean).join(" "),
             age: patient.age ?? "--",
+            ageUnit: patient.age_unit || "years",
             gender: patient.gender || "--",
             purok: patient.purok || "--"
         }));
@@ -292,6 +293,21 @@ function formatNowTime() {
 
 function safeText(value) {
   return String(value ?? "");
+}
+
+function formatPatientAge(patient) {
+  if (!patient || patient.age === "--" || patient.age === null || patient.age === undefined || patient.age === "") {
+    return "--";
+  }
+
+  const numericAge = Number(patient.age);
+  const displayAge = Number.isNaN(numericAge) ? patient.age : numericAge;
+
+  if (patient.ageUnit === "months") {
+    return `${displayAge} ${numericAge === 1 ? "mo" : "mos"}`;
+  }
+
+  return `${displayAge} ${numericAge === 1 ? "yr" : "yrs"}`;
 }
 
 function getNextTxnId() {
@@ -1011,7 +1027,7 @@ function renderDispensePatientDropdown(forceShow = false) {
           <span class="text-teal">(${patient.id})</span>
         </div>
         <div class="small text-muted">
-          ${patient.purok} &bull; ${patient.age} yrs, ${patient.gender}
+          ${patient.purok} &bull; ${formatPatientAge(patient)}, ${patient.gender}
         </div>
       `;
 
