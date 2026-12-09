@@ -1,2 +1,12 @@
+<<<<<<< HEAD
 
 config/supabase.php
+=======
+﻿# Supabase credentials
+/config/supabase.php
+
+# Environment files
+.env
+.env.*
+!.env.example
+>>>>>>> 66be2d3 (fix risk assess)
