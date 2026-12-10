@@ -711,7 +711,21 @@ function openDepletionPredictionsModal() {
   }
 
   container.innerHTML = items.map(({ med, pred }) => {
-    const stockoutMessage = pred.runoutDateLabel;
+    const minStock = Number(med.minStock) || 0;
+    const unitLower = escapeHTML(String(med.unit || "").toLowerCase());
+    const remainingDaysLabel =
+      pred.daysLeft === null
+        ? pred.badgeText
+        : pred.daysLeft <= 0
+          ? "Out of stock"
+          : `~${pred.daysLeft} ${pred.daysLeft === 1 ? "day" : "days"} left`;
+
+    const runoutFooterHtml =
+      pred.daysLeft !== null && pred.daysLeft > 0
+        ? `Estimated runout around <strong class="text-danger">${escapeHTML(pred.runoutDateLabel)}</strong> based on dispensing history.`
+        : pred.daysLeft === 0
+          ? `<strong class="text-danger">Out of usable stock.</strong> Immediate replenishment required.`
+          : `Insufficient dispensing history to estimate a runout date.`;
 
     return `
       <div class="prediction-item-card prediction-item-rose mb-3">
@@ -721,30 +735,34 @@ function openDepletionPredictionsModal() {
               ${escapeHTML(med.name)} ${escapeHTML(med.dosage)}
             </div>
 
-            <div class="small text-muted mt-1">
-              ${escapeHTML(med.category)}
+            <div class="small text-teal fw-medium">
+              ${escapeHTML(med.id)} &bull; ${escapeHTML(med.category)}
             </div>
           </div>
 
-          <span class="badge bg-danger">
-            Low Stock
+          <span class="prediction-days-pill days-pill-rose">
+            ${escapeHTML(remainingDaysLabel)}
           </span>
         </div>
 
-        <div class="prediction-metrics-box mt-3">
+        <div class="prediction-metrics-box metrics-box-rose">
           <div>
-            <div class="metric-mini-label">AVAILABLE STOCK</div>
-            <div class="fw-bold text-dark">
-              ${pred.usableQty.toLocaleString()} ${escapeHTML(med.unit)}
+            <div class="metric-mini-label">USABLE STOCK</div>
+            <div class="metric-mini-val-rose">
+              ${pred.usableQty.toLocaleString()} ${unitLower}
             </div>
           </div>
 
           <div>
-            <div class="metric-mini-label">ESTIMATED STOCKOUT DATE</div>
-            <div class="fw-bold text-dark">
-              ${escapeHTML(stockoutMessage)}
+            <div class="metric-mini-label">VS MIN. STOCK</div>
+            <div class="metric-mini-val-rose">
+              ${minStock.toLocaleString()} ${unitLower}
             </div>
           </div>
+        </div>
+
+        <div class="small text-muted">
+          ${runoutFooterHtml}
         </div>
       </div>
     `;

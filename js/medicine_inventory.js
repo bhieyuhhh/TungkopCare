@@ -1131,7 +1131,7 @@ async function loadMedicineBatches(med) {
         }
 
         // Determine FEFO priority based on expiration date.
-        function getFefoPriority(expirationDate) {
+        function getFefoPriorityMeta(expirationDate) {
             const today = new Date();
             const expiry = new Date(expirationDate + "T00:00:00");
 
@@ -1142,26 +1142,41 @@ async function loadMedicineBatches(med) {
             );
 
             if (daysRemaining < 0) {
-                return "Expired";
+                return {
+                    label: "Do not dispense",
+                    badgeClass: "fefo-expired"
+                };
             }
 
             if (daysRemaining <= 21) {
-                return "Urgent";
+                return {
+                    label: "Urgent",
+                    badgeClass: "fefo-urgent"
+                };
             }
 
             if (daysRemaining <= 45) {
-                return "Near Expiry";
+                return {
+                    label: "Push next",
+                    badgeClass: "fefo-soon"
+                };
             }
 
             if (daysRemaining <= 90) {
-                return "Watchlist";
+                return {
+                    label: "Monitor",
+                    badgeClass: "fefo-watch"
+                };
             }
 
-            return "Normal";
+            return {
+                label: "Standard",
+                badgeClass: "fefo-normal"
+            };
         }
 
         tableBody.innerHTML = batches.map(batch => {
-            const priority = getFefoPriority(batch.expirationDate);
+            const priority = getFefoPriorityMeta(batch.expirationDate);
 
             return `
                 <tr>
@@ -1172,9 +1187,13 @@ async function loadMedicineBatches(med) {
                         ${batch.supplierName || "-"}
                     </td>
 
-                    <td>${priority}</td>
-
                     <td>
+                        <span class="fefo-badge ${priority.badgeClass}">
+                            ${priority.label}
+                        </span>
+                    </td>
+
+                    <td class="text-center fw-semibold">
                         ${Number(batch.remainingQty || 0).toLocaleString()}
                     </td>
 
