@@ -104,106 +104,6 @@ function initSidebarCollapse() {
   });
 }
 
-/* ==================== EASY-TO-REMOVE SAMPLE DATA (CLEAR OR DELETE WHEN USING LIVE API) ==================== */
-
-const SAMPLE_MEDICINES = [
-  {
-    id: "MED-00101",
-    name: "Amoxicillin Trihydrate",
-    dosage: "500mg",
-    unit: "Capsule",
-    category: "Antibiotics",
-    minStock: 250,
-    stockQty: 1000,
-    dailyBurnRate: 25,
-    earliestExpiry: "2027-02-15",
-    status: "Active",
-    dateArchived: null,
-    batches: [
-      {
-        batchID: "BTH-00001",
-        dateReceived: "2026-06-10",
-        supplierName: "DOH Central Depot",
-        dosage: "500mg",
-        remainingQuantity: 1000,
-        expirationDate: "2027-02-15",
-        receivedBy: "Clara Reyes"
-      }
-    ]
-  },
-  {
-    id: "MED-00102",
-    name: "Metformin Hydrochloride",
-    dosage: "500mg",
-    unit: "Tablet",
-    category: "Non-Communicable Disease Medicines",
-    minStock: 200,
-    stockQty: 60,
-    dailyBurnRate: 18,
-    earliestExpiry: "2026-12-26",
-    status: "Low Stock",
-    dateArchived: null,
-    batches: [
-      {
-        batchID: "BTH-00002",
-        dateReceived: "2026-03-05",
-        supplierName: "Metro Health Distribution",
-        dosage: "500mg",
-        remainingQuantity: 60,
-        expirationDate: "2026-12-26",
-        receivedBy: "Elena Santos"
-      }
-    ]
-  },
-  {
-    id: "MED-00103",
-    name: "Oral Rehydration Salts (ORS)",
-    dosage: "20.5g",
-    unit: "Sachet",
-    category: "Child Health Medicines",
-    minStock: 200,
-    stockQty: 95,
-    dailyBurnRate: 12,
-    earliestExpiry: "2027-01-08",
-    status: "Low Stock",
-    dateArchived: null,
-    batches: [
-      {
-        batchID: "BTH-00003",
-        dateReceived: "2026-04-22",
-        supplierName: "DOH Central Depot",
-        dosage: "20.5g",
-        remainingQuantity: 95,
-        expirationDate: "2027-01-08",
-        receivedBy: "Clara Reyes"
-      },
-      {
-        batchID: "BTH-00000",
-        dateReceived: "2025-08-10",
-        supplierName: "DOH Central Depot",
-        dosage: "20.5g",
-        remainingQuantity: 40,
-        expirationDate: "2026-10-15",
-        receivedBy: "Rosa Cruz"
-      }
-    ]
-  },
-  {
-    id: "MED-00088",
-    name: "Cotrimoxazole",
-    dosage: "400/80mg",
-    unit: "Tablet",
-    category: "Antibiotics",
-    minStock: 150,
-    stockQty: 0,
-    dailyBurnRate: 0,
-    earliestExpiry: "--",
-    status: "Archived",
-    dateArchived: "2026-08-19",
-    batches: []
-  }
-];
-
 /* ==================== STATE & DOM REFERENCES ==================== */
 
 let medicines = [];
@@ -681,6 +581,13 @@ async function loadMedicines() {
 
           med.batches = batches.map((batch) => ({
             ...batch,
+            receivedQuantity: Number(
+              batch.receivedQty ??
+              batch.receivedQuantity ??
+              batch.receivedqty ??
+              batch.remainingQty ??
+              0
+            ),
             remainingQuantity: Number(batch.remainingQty) || 0,
             expirationDate: batch.expirationDate
           }));
@@ -962,7 +869,7 @@ function renderBatchTableRows(med, batches, metaByBatchId = {}) {
 
     batchesBody.innerHTML = `
       <tr>
-        <td colspan="6" class="text-center py-4 text-muted">
+        <td colspan="7" class="text-center py-4 text-muted">
           No active batch records found for this medicine.
         </td>
       </tr>
@@ -1031,7 +938,9 @@ function renderBatchTableRows(med, batches, metaByBatchId = {}) {
       batchMeta.receivedBy ||
       "--";
     const expiryDate = pickBatchField(batch, "expirationDate", "expirationdate") || "--";
-    const qty = Number(pickBatchField(batch, "remainingQuantity", "remainingquantity") || 0);
+    const qty = Number(pickBatchField(batch, "remainingQuantity", "remainingquantity", "remainingQty") || 0);
+    const receivedQtyRaw = pickBatchField(batch, "receivedQty", "receivedQuantity", "receivedqty");
+    const receivedQty = receivedQtyRaw !== "" ? Number(receivedQtyRaw) : qty;
     const priority = getFefoPriority(expiryDate);
     const isExpired = priority.level === "expired";
 
@@ -1053,6 +962,11 @@ function renderBatchTableRows(med, batches, metaByBatchId = {}) {
     const priorityCell = document.createElement("td");
     priorityCell.innerHTML = `<span class="fefo-badge ${priority.badgeClass}">${priority.label}</span>`;
     row.appendChild(priorityCell);
+
+    const receivedQtyCell = document.createElement("td");
+    receivedQtyCell.classList.add("text-end", "fw-medium");
+    receivedQtyCell.textContent = Number.isFinite(receivedQty) ? receivedQty.toLocaleString() : "0";
+    row.appendChild(receivedQtyCell);
 
     const qtyCell = document.createElement("td");
     qtyCell.classList.add("text-end", "fw-semibold");
@@ -1086,7 +1000,7 @@ async function loadMedicineBatches(med) {
 
     tableBody.innerHTML = `
         <tr>
-            <td colspan="6" style="text-align:center;">
+            <td colspan="7" style="text-align:center;">
                 Loading batch records...
             </td>
         </tr>
@@ -1110,6 +1024,13 @@ async function loadMedicineBatches(med) {
         // Store actual batch records for depletion predictions.
         med.batches = batches.map(batch => ({
             ...batch,
+            receivedQuantity: Number(
+                batch.receivedQty ??
+                batch.receivedQuantity ??
+                batch.receivedqty ??
+                batch.remainingQty ??
+                0
+            ),
             remainingQuantity: Number(batch.remainingQty) || 0,
             expirationDate: batch.expirationDate
         }));
@@ -1122,7 +1043,7 @@ async function loadMedicineBatches(med) {
         if (batches.length === 0) {
             tableBody.innerHTML = `
                 <tr>
-                    <td colspan="6" style="text-align:center;">
+                    <td colspan="7" style="text-align:center;">
                         No active batch records found for this medicine.
                     </td>
                 </tr>
@@ -1130,53 +1051,15 @@ async function loadMedicineBatches(med) {
             return;
         }
 
-        // Determine FEFO priority based on expiration date.
-        function getFefoPriorityMeta(expirationDate) {
-            const today = new Date();
-            const expiry = new Date(expirationDate + "T00:00:00");
-
-            today.setHours(0, 0, 0, 0);
-
-            const daysRemaining = Math.ceil(
-                (expiry - today) / (1000 * 60 * 60 * 24)
-            );
-
-            if (daysRemaining < 0) {
-                return {
-                    label: "Do not dispense",
-                    badgeClass: "fefo-expired"
-                };
-            }
-
-            if (daysRemaining <= 21) {
-                return {
-                    label: "Urgent",
-                    badgeClass: "fefo-urgent"
-                };
-            }
-
-            if (daysRemaining <= 45) {
-                return {
-                    label: "Push next",
-                    badgeClass: "fefo-soon"
-                };
-            }
-
-            if (daysRemaining <= 90) {
-                return {
-                    label: "Monitor",
-                    badgeClass: "fefo-watch"
-                };
-            }
-
-            return {
-                label: "Standard",
-                badgeClass: "fefo-normal"
-            };
-        }
-
         tableBody.innerHTML = batches.map(batch => {
-            const priority = getFefoPriorityMeta(batch.expirationDate);
+            const priority = getFefoPriority(batch.expirationDate);
+            const remainingQty = Number(batch.remainingQty ?? batch.remainingQuantity ?? 0);
+            const receivedQty = Number(
+                batch.receivedQty ??
+                batch.receivedQuantity ??
+                batch.receivedqty ??
+                remainingQty
+            );
 
             return `
                 <tr>
@@ -1187,14 +1070,14 @@ async function loadMedicineBatches(med) {
                         ${batch.supplierName || "-"}
                     </td>
 
-                    <td>
-                        <span class="fefo-badge ${priority.badgeClass}">
-                            ${priority.label}
-                        </span>
+                    <td><span class="fefo-badge ${priority.badgeClass}">${priority.label}</span></td>
+
+                    <td class="text-end">
+                        ${receivedQty.toLocaleString()}
                     </td>
 
-                    <td class="text-center fw-semibold">
-                        ${Number(batch.remainingQty || 0).toLocaleString()}
+                    <td class="text-end">
+                        ${remainingQty.toLocaleString()}
                     </td>
 
                     <td>${batch.expirationDate || "-"}</td>
@@ -1211,7 +1094,7 @@ async function loadMedicineBatches(med) {
 
         tableBody.innerHTML = `
             <tr>
-                <td colspan="6" style="text-align:center; color:red;">
+                <td colspan="7" style="text-align:center; color:red;">
                     Failed to load batch records.
                 </td>
             </tr>
