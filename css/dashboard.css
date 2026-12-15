@@ -1572,25 +1572,29 @@ body {
   }
 }
 
-/* ==================== FIX RECENT TRANSACTIONS ROW SPACING ==================== */
-
 .table-card .table-responsive {
-  display: block;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  overflow-y: hidden;
   overflow-x: auto;
 }
 
 .txn-table {
-  height: auto;
+  flex: 1 1 auto;
+  height: 100%;
   margin-bottom: 0;
 }
 
+.txn-table thead {
+  flex-shrink: 0;
+}
+
 .txn-table tbody td {
-  padding-top: 0.65rem;
-  padding-bottom: 0.65rem;
+  padding-top: 0.45rem;
+  padding-bottom: 0.45rem;
   vertical-align: middle;
 }
 
 .txn-table tbody tr {
-  height: auto;
+  height: 20%;
 }

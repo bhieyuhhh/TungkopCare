@@ -175,6 +175,7 @@ let editingRecordId = null;
 let editingDatabaseId = null;
 let activeRecordForView = null;
 let isFormReadOnly = false;
+let isEditingFromViewForm = false;
 
 const searchInput = document.getElementById("searchInput");
 const clearSearchBtn = document.getElementById("clearSearchBtn");
@@ -426,6 +427,7 @@ function setFormReadOnly(readOnly) {
   const printBtn = document.getElementById("printFormBtn");
   const resetBtn = document.getElementById("resetModalFormBtn");
   const saveBtn = document.getElementById("saveFormBtn");
+  const closeBtn = document.querySelector('#riskFormModal [data-bs-dismiss="modal"], #closeFormModalBtn, #riskFormModal .btn-close');
 
   if (paper) {
     paper.classList.toggle("is-readonly", isFormReadOnly);
@@ -445,12 +447,14 @@ function setFormReadOnly(readOnly) {
   }
 
   if (isFormReadOnly) {
+    isEditingFromViewForm = false;
     if (modalTitle) modalTitle.textContent = "View Form";
     if (modeBadge) modeBadge.textContent = "View Only";
     if (editBtn) editBtn.classList.remove("d-none");
     if (printBtn) printBtn.classList.remove("d-none");
     if (resetBtn) resetBtn.classList.add("d-none");
     if (saveBtn) saveBtn.classList.add("d-none");
+    if (closeBtn) closeBtn.setAttribute("data-bs-dismiss", "modal");
   } else {
     if (modalTitle) {
       modalTitle.textContent = editingDatabaseId !== null
@@ -466,6 +470,13 @@ function setFormReadOnly(readOnly) {
     if (printBtn) printBtn.classList.add("d-none");
     if (resetBtn) resetBtn.classList.remove("d-none");
     if (saveBtn) saveBtn.classList.remove("d-none");
+    if (closeBtn) {
+      if (isEditingFromViewForm && activeRecordForView) {
+        closeBtn.removeAttribute("data-bs-dismiss");
+      } else {
+        closeBtn.setAttribute("data-bs-dismiss", "modal");
+      }
+    }
   }
 }
 
@@ -626,6 +637,7 @@ function prepareNewForm() {
   editingRecordId = null;
   editingDatabaseId = null;
   activeRecordForView = null;
+  isEditingFromViewForm = false;
 
   hideFormAlert();
 
@@ -646,6 +658,7 @@ function openViewFormModal(recordId) {
   activeRecordForView = rec;
   editingRecordId = rec.recordId;
   editingDatabaseId = rec.databaseId;
+  isEditingFromViewForm = false;
 
   hideFormAlert();
   applyFormData(rec.data || {});
@@ -667,9 +680,28 @@ function enableEditingCurrentRecord() {
 
   editingRecordId = activeRecordForView.recordId;
   editingDatabaseId = activeRecordForView.databaseId;
+  isEditingFromViewForm = true;
 
   hideFormAlert();
   setFormReadOnly(false);
+}
+
+function returnToViewFormFromEdit() {
+  if (!activeRecordForView) return;
+
+  editingRecordId = activeRecordForView.recordId;
+  editingDatabaseId = activeRecordForView.databaseId;
+  isEditingFromViewForm = false;
+
+  hideFormAlert();
+  applyFormData(activeRecordForView.data || {});
+
+  const activePill = document.getElementById("activeAssessmentPill");
+  if (activePill) {
+    activePill.textContent = activeRecordForView.idNo || activeRecordForView.recordId;
+  }
+
+  setFormReadOnly(true);
 }
 
 async function loadSavedAssessments() {
@@ -838,6 +870,24 @@ if (printFormBtn) {
   });
 }
 
+// Intercept Close in Edit Form (opened from View Form) to return to View Form instead of closing modal.
+const riskFormModalEl = document.getElementById("riskFormModal");
+if (riskFormModalEl) {
+  riskFormModalEl.addEventListener("click", (e) => {
+    const closeTrigger = e.target.closest('[data-bs-dismiss="modal"], #closeFormModalBtn, .btn-close');
+    if (!closeTrigger) return;
+    if (!isFormReadOnly && isEditingFromViewForm && activeRecordForView) {
+      e.preventDefault();
+      e.stopPropagation();
+      returnToViewFormFromEdit();
+    }
+  }, true);
+
+  riskFormModalEl.addEventListener("hidden.bs.modal", () => {
+    isEditingFromViewForm = false;
+  });
+}
+
 // Reset the risk assessment form.
 const resetModalFormBtn = document.getElementById("resetModalFormBtn");
 if (resetModalFormBtn) {
@@ -923,11 +973,14 @@ if (riskAssessmentForm) {
         submitBtn.disabled = true;
       }
 
-      if (editingDatabaseId !== null) {
+      const wasEditingExisting = editingDatabaseId !== null;
+      const savedDbId = editingDatabaseId;
+
+      if (wasEditingExisting) {
         await sendAssessmentRequest(
           "PATCH",
           databasePayload,
-          editingDatabaseId
+          savedDbId
         );
       } else {
         await sendAssessmentRequest(
@@ -938,11 +991,46 @@ if (riskAssessmentForm) {
 
       await loadSavedAssessments();
 
-      bootstrap.Modal
-        .getOrCreateInstance(document.getElementById("riskFormModal"))
-        .hide();
+      if (wasEditingExisting) {
+        const updatedRecord =
+          savedAssessments.find((item) => item.databaseId === savedDbId) || {
+            ...(activeRecordForView || {}),
+            databaseId: savedDbId,
+            recordId: editingRecordId || formatAssessmentId(savedDbId),
+            idNo: databasePayload.id_no,
+            clientName: databasePayload.client_name,
+            age: databasePayload.age,
+            sex: databasePayload.sex,
+            address: databasePayload.address,
+            riskLevel: databasePayload.risk_level,
+            bmi: databasePayload.bmi ?? "--",
+            bpSummary: databasePayload.bp_summary,
+            findings: databasePayload.findings,
+            managementSummary: databasePayload.management_summary,
+            data
+          };
 
-      prepareNewForm();
+        activeRecordForView = updatedRecord;
+        editingRecordId = updatedRecord.recordId;
+        editingDatabaseId = updatedRecord.databaseId;
+        isEditingFromViewForm = false;
+
+        hideFormAlert();
+        applyFormData(updatedRecord.data || {});
+
+        const activePill = document.getElementById("activeAssessmentPill");
+        if (activePill) {
+          activePill.textContent = updatedRecord.idNo || updatedRecord.recordId;
+        }
+
+        setFormReadOnly(true);
+      } else {
+        bootstrap.Modal
+          .getOrCreateInstance(document.getElementById("riskFormModal"))
+          .hide();
+
+        prepareNewForm();
+      }
 
     } catch (error) {
       console.error("Error saving risk assessment:", error);

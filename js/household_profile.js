@@ -213,6 +213,8 @@ function createBlankP2Rows(count) {
 
 let savedProfiles = [];
 let editingRecordId = null;
+let returnToRecordModalOnClose = false;
+let returnToReadOnlyFormAfterSave = false;
 
 const searchInput = document.getElementById("searchInput");
 const clearSearchBtn = document.getElementById("clearSearchBtn");
@@ -599,6 +601,7 @@ function setFormReadOnly(readOnly) {
   const printBtn = document.getElementById("printFormBtn");
   const resetBtn = document.getElementById("resetModalFormBtn");
   const saveBtn = document.getElementById("saveProfileBtn");
+  const closeBtn = document.getElementById("closeFormModalBtn");
 
   if (editBtn) {
     editBtn.classList.toggle("d-none", !readOnly);
@@ -616,10 +619,19 @@ function setFormReadOnly(readOnly) {
     saveBtn.classList.toggle("d-none", Boolean(readOnly));
     saveBtn.classList.toggle("d-inline-flex", !readOnly);
   }
+  if (closeBtn) {
+    if (!readOnly && editingRecordId) {
+      closeBtn.removeAttribute("data-bs-dismiss");
+    } else {
+      closeBtn.setAttribute("data-bs-dismiss", "modal");
+    }
+  }
 }
 
 function prepareNewForm() {
   editingRecordId = null;
+  returnToRecordModalOnClose = false;
+  returnToReadOnlyFormAfterSave = false;
   const pill = document.getElementById("activeHouseholdPill");
   const badge = document.getElementById("formModeBadge");
   if (pill) pill.textContent = "HH-NEW";
@@ -734,8 +746,12 @@ async function deleteHouseholdRecord(recordId) {
   }
 }
 
-function openFormForRecord(rec, readOnly = false) {
+function openFormForRecord(rec, readOnly = false, fromRecordModal = false) {
   editingRecordId = rec.recordId;
+  if (fromRecordModal) {
+    returnToRecordModalOnClose = readOnly;
+    returnToReadOnlyFormAfterSave = !readOnly;
+  }
   const pill = document.getElementById("activeHouseholdPill");
   const badge = document.getElementById("formModeBadge");
   if (pill) pill.textContent = rec.householdNumber || rec.recordId;
@@ -746,7 +762,8 @@ function openFormForRecord(rec, readOnly = false) {
   const editBtn = document.getElementById("formModalEditBtn");
   if (editBtn) {
     editBtn.onclick = () => {
-      openFormForRecord(rec, false);
+      returnToReadOnlyFormAfterSave = true;
+      openFormForRecord(rec, false, false);
     };
   }
 
@@ -812,7 +829,7 @@ function openHouseholdRecordModal(recordId) {
   document.getElementById("recModalViewFormBtn").onclick = () => {
     const detailInst = bootstrap.Modal.getInstance(recordModalEl);
     if (detailInst) detailInst.hide();
-    openFormForRecord(rec, true);
+    openFormForRecord(rec, true, true);
   };
 
   document.getElementById("recModalDeleteBtn").onclick = () => {
@@ -925,6 +942,32 @@ document.getElementById("resetModalFormBtn")?.addEventListener("click", () => {
 document.getElementById("printFormBtn")?.addEventListener("click", () => {
   if (!isFormReadOnly()) return;
   window.print();
+});
+
+document.getElementById("closeFormModalBtn")?.addEventListener("click", (e) => {
+  if (!isFormReadOnly() && editingRecordId) {
+    const currentRec = savedProfiles.find((item) => item.recordId === editingRecordId);
+    if (currentRec) {
+      e.preventDefault();
+      e.stopPropagation();
+      returnToRecordModalOnClose = false;
+      returnToReadOnlyFormAfterSave = false;
+      openFormForRecord(currentRec, true, false);
+    }
+  }
+});
+
+const householdFormModalEl = document.getElementById("householdFormModal");
+householdFormModalEl?.addEventListener("hidden.bs.modal", () => {
+  const shouldReopenRecord = returnToRecordModalOnClose && editingRecordId;
+  const targetRecordId = editingRecordId;
+
+  returnToRecordModalOnClose = false;
+  returnToReadOnlyFormAfterSave = false;
+
+  if (shouldReopenRecord && window.bootstrap) {
+    openHouseholdRecordModal(targetRecordId);
+  }
 });
 
 const householdFormEl = document.getElementById("householdProfileForm");
@@ -1047,11 +1090,17 @@ householdFormEl?.addEventListener("submit", async (e) => {
 
     setFormReadOnly(true);
 
+    if (returnToReadOnlyFormAfterSave) {
+      returnToRecordModalOnClose = true;
+      returnToReadOnlyFormAfterSave = false;
+    }
+
     const editBtn = document.getElementById("formModalEditBtn");
 
     if (editBtn) {
       editBtn.onclick = () => {
-        openFormForRecord(savedRecord, false);
+        returnToReadOnlyFormAfterSave = true;
+        openFormForRecord(savedRecord, false, false);
       };
     }
 
