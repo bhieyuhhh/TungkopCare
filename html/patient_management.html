@@ -235,9 +235,22 @@
                   <option value="" selected disabled>Select Purok</option>
                 </select>
               </div>
-              <div class="col-md-6">
-                <label class="form-label field-label">CONTACT NUMBER <span class="text-danger">*</span></label>
-                <input type="text" id="regContact" class="form-control custom-input" inputmode="numeric" maxlength="11" pattern="09[0-9]{9}" placeholder="09XXXXXXXXX" required />
+              
+      <div class="col-md-6">
+        <label class="form-label field-label">CONTACT NUMBER <span class="text-danger">*</span></label>
+        <input
+          type="tel"
+          id="regContact"
+          class="form-control custom-input"
+          placeholder="09XXXXXXXXX"
+          inputmode="numeric"
+          maxlength="11"
+          pattern="09[0-9]{9}"
+          title="Contact number must start with 09 and contain exactly 11 digits."
+          required
+        />
+      </div>
+
               </div>
             </div>
           </div>

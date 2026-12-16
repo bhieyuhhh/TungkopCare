@@ -196,6 +196,7 @@ function initPageLeaveAnimation() {
 
 const PATIENTS_API = "../api/patients.php";
 const REFERENCE_API = "../api/reference_data.php";
+const TRANSACTIONS_API = "../api/transactions.php";
 
 async function referenceApiRequest(type) {
   const response = await fetch(
@@ -249,6 +250,262 @@ async function patientApiRequest(method = "GET", data = null) {
 
   return result.data;
 }
+
+
+/* =========================================
+   PATIENT DISPENSATION HISTORY API
+========================================= */
+
+async function fetchPatientDispensationHistory(patientId) {
+  const response = await fetch(
+    `${TRANSACTIONS_API}?resource=transactions`
+  );
+
+  let result;
+
+  try {
+    result = await response.json();
+  } catch (_) {
+    throw new Error("Invalid response from the transactions API.");
+  }
+
+  if (!response.ok || !result.success) {
+    throw new Error(
+      result.error ||
+      result.message ||
+      "Unable to load dispensing history."
+    );
+  }
+
+  const transactions = Array.isArray(result.data)
+    ? result.data
+    : [];
+
+  // Only get medicine dispensing transactions
+  // belonging to the selected patient.
+  const patientTransactions = transactions.filter((transaction) => {
+    const transactionType = String(
+      transaction.transactionType || ""
+    ).trim().toLowerCase();
+
+    const transactionPatientID =
+      transaction.patientInfo?.id ||
+      transaction.patientID ||
+      transaction.partyCode ||
+      "";
+
+    return (
+      transactionType === "medicine dispensing" &&
+      String(transactionPatientID) === String(patientId)
+    );
+  });
+
+  // Each medicine item becomes one ledger row.
+  const logs = patientTransactions.flatMap((transaction) => {
+    const items = Array.isArray(transaction.items)
+      ? transaction.items
+      : [];
+
+    return items.map((item) => {
+      const medicineName = [
+        item.medicineName,
+        item.dosage,
+        item.unit
+      ]
+        .filter(Boolean)
+        .join(" ");
+
+      const date = transaction.transactionDate || "--";
+
+      const time = transaction.transactionTime
+        ? String(transaction.transactionTime).split(".")[0]
+        : "";
+
+      return {
+        batchNo: item.batchID || transaction.batchID || "--",
+        dateTime: time ? `${date}\n${time}` : date,
+        medicine: medicineName || item.medicineID || "--",
+        qty: item.quantity ?? "--",
+        expiration: item.expirationDate || "--",
+        dispensedBy: transaction.staffName || "--"
+      };
+    });
+  });
+
+  return logs;
+}
+
+
+/* =========================================
+   RENDER PATIENT DISPENSATION HISTORY
+========================================= */
+
+function renderPatientDispensationHistory(logs) {
+  const ledgerBody = document.getElementById(
+    "dispensationLedgerBody"
+  );
+
+  const countElement = document.getElementById(
+    "detailDispensationCount"
+  );
+
+  const total = logs.length;
+
+  countElement.innerHTML = `
+    <img
+      src="../images/dispense_medicine.svg"
+      alt=""
+      class="ui-icon-sm ui-icon-teal"
+    />
+    <span>
+      ${total}
+      ${
+        total === 1
+          ? "Total Dispensation Log"
+          : "Total Dispensation Logs"
+      }
+    </span>
+  `;
+
+  ledgerBody.innerHTML = "";
+
+  if (total === 0) {
+    ledgerBody.innerHTML = `
+      <tr>
+        <td colspan="6" class="text-center py-4 text-muted">
+          No dispensation logs recorded for this patient yet.
+        </td>
+      </tr>
+    `;
+
+    return;
+  }
+
+  logs.forEach((log) => {
+    const tr = document.createElement("tr");
+
+    const batchCell = document.createElement("td");
+    batchCell.className = "patient-id";
+    batchCell.textContent = log.batchNo;
+
+    const dateCell = document.createElement("td");
+
+    const dateLines = String(log.dateTime).split("\n");
+
+    if (dateLines[1]) {
+      const wrapper = document.createElement("div");
+      wrapper.className = "d-flex flex-column";
+
+      const dateText = document.createElement("span");
+      dateText.className = "fw-medium text-dark";
+      dateText.textContent = dateLines[0];
+
+      const timeText = document.createElement("span");
+      timeText.className = "small text-muted";
+      timeText.textContent = dateLines[1];
+
+      wrapper.append(dateText, timeText);
+      dateCell.appendChild(wrapper);
+    } else {
+      dateCell.textContent = dateLines[0];
+    }
+
+    const medicineCell = document.createElement("td");
+    medicineCell.className = "patient-firstname";
+    medicineCell.textContent = log.medicine;
+
+    const quantityCell = document.createElement("td");
+    quantityCell.textContent = String(log.qty);
+
+    const expirationCell = document.createElement("td");
+    expirationCell.textContent = log.expiration;
+
+    const staffCell = document.createElement("td");
+    staffCell.textContent = log.dispensedBy;
+
+    tr.append(
+      batchCell,
+      dateCell,
+      medicineCell,
+      quantityCell,
+      expirationCell,
+      staffCell
+    );
+
+    ledgerBody.appendChild(tr);
+  });
+}
+
+
+/* =========================================
+   LOAD SELECTED PATIENT DISPENSATION HISTORY
+========================================= */
+
+async function loadPatientDispensationHistory(patientId) {
+  const ledgerBody = document.getElementById(
+    "dispensationLedgerBody"
+  );
+
+  const countElement = document.getElementById(
+    "detailDispensationCount"
+  );
+
+  ledgerBody.innerHTML = `
+    <tr>
+      <td colspan="6" class="text-center py-4 text-muted">
+        Loading dispensation history...
+      </td>
+    </tr>
+  `;
+
+  countElement.innerHTML = `
+    <img
+      src="../images/dispense_medicine.svg"
+      alt=""
+      class="ui-icon-sm ui-icon-teal"
+    />
+    <span>Loading dispensation history...</span>
+  `;
+
+  try {
+    const logs = await fetchPatientDispensationHistory(patientId);
+
+    // Prevent an older request from updating another patient's modal.
+    if (String(selectedPatientId) !== String(patientId)) {
+      return;
+    }
+
+    renderPatientDispensationHistory(logs);
+
+  } catch (error) {
+    console.error(
+      "Unable to load patient dispensation history:",
+      error
+    );
+
+    if (String(selectedPatientId) !== String(patientId)) {
+      return;
+    }
+
+    countElement.innerHTML = `
+      <img
+        src="../images/dispense_medicine.svg"
+        alt=""
+        class="ui-icon-sm ui-icon-teal"
+      />
+      <span>Unable to load dispensation history</span>
+    `;
+
+    ledgerBody.innerHTML = `
+      <tr>
+        <td colspan="6" class="text-center py-4 text-danger">
+          Unable to load dispensation history. Please try again.
+        </td>
+      </tr>
+    `;
+  }
+}
+
 
 // Convert Supabase database fields into the format used by this page.
 function mapPatientFromDatabase(row) {
@@ -890,9 +1147,10 @@ async function restorePatient(patientId) {
    PATIENT DETAILS MODAL
 ========================================= */
 
-function openPatientDetailsModal(patientId) {
+
+async function openPatientDetailsModal(patientId) {
   const patient = patients.find(
-    (p) => p.patientId === patientId
+    (p) => String(p.patientId) === String(patientId)
   );
 
   if (!patient) return;
@@ -941,68 +1199,6 @@ function openPatientDetailsModal(patientId) {
     ${isArchived ? "Archived" : "Active"}
   `;
 
-  const logs = Array.isArray(patient.dispensations)
-    ? patient.dispensations
-    : [];
-
-  document.getElementById("detailDispensationCount").innerHTML = `
-    <img
-      src="../images/dispense_medicine.svg"
-      alt=""
-      class="ui-icon-sm ui-icon-teal"
-    />
-    <span>
-      ${logs.length}
-      ${
-        logs.length === 1
-          ? "Total Dispensation Log"
-          : "Total Dispensation Logs"
-      }
-    </span>
-  `;
-
-  const ledgerBody = document.getElementById(
-    "dispensationLedgerBody"
-  );
-
-  ledgerBody.innerHTML = "";
-
-  if (logs.length === 0) {
-    ledgerBody.innerHTML = `
-      <tr>
-        <td colspan="6" class="text-center py-4 text-muted">
-          No dispensation logs recorded for this patient yet.
-        </td>
-      </tr>
-    `;
-  } else {
-    logs.forEach((log) => {
-      const dtLines = String(
-        log.dateTime || "--"
-      ).split("\n");
-
-      const dtHtml = dtLines[1]
-        ? `<div class="d-flex flex-column">
-             <span class="fw-medium text-dark">${dtLines[0]}</span>
-             <span class="small text-muted">${dtLines[1]}</span>
-           </div>`
-        : dtLines[0];
-
-      const tr = document.createElement("tr");
-
-      tr.innerHTML = `
-        <td class="patient-id">${log.batchNo || "--"}</td>
-        <td>${dtHtml}</td>
-        <td class="patient-firstname">${log.medicine || "--"}</td>
-        <td>${log.qty ?? "--"}</td>
-        <td>${log.expiration || "--"}</td>
-        <td>${log.dispensedBy || "--"}</td>
-      `;
-
-      ledgerBody.appendChild(tr);
-    });
-  }
-
   document
     .getElementById("editPatientInfoForm")
     .classList.add("d-none");
@@ -1011,10 +1207,16 @@ function openPatientDetailsModal(patientId) {
     .getElementById("archivePatientBtn")
     .classList.toggle("d-none", isArchived);
 
+  // Open the patient details modal first.
   bootstrap.Modal.getOrCreateInstance(
     document.getElementById("patientDetailsModal")
   ).show();
+
+  // Automatically fetch the actual dispensing transactions
+  // associated with this patient's ID.
+  await loadPatientDispensationHistory(patient.patientId);
 }
+
 
 
 /* =========================================
@@ -1219,6 +1421,24 @@ function loadImmunizationCardForPatient(patient) {
    REGISTER PATIENT
 ========================================= */
 
+// Validate registration contact number: exactly 11 digits.
+const regContactInput = document.getElementById("regContact");
+
+regContactInput.addEventListener("input", () => {
+  // Remove anything that is not a digit.
+  regContactInput.value = regContactInput.value
+    .replace(/\D/g, "")
+    .slice(0, 11);
+
+  const isValid = /^\d{11}$/.test(regContactInput.value);
+
+  regContactInput.setCustomValidity(
+    isValid
+      ? ""
+      : "Contact number must contain exactly 11 digits."
+  );
+});
+
 document
   .getElementById("addPatientModal")
   .addEventListener("show.bs.modal", () => {
@@ -1238,15 +1458,22 @@ document
   .addEventListener("submit", async (e) => {
     e.preventDefault();
 
-    const birthDate =
-      document.getElementById("regBirthDate").value;
+// Validate contact number before submitting.
+const contactNumber = regContactInput.value.trim();
 
-    if (!calculateAgeFromBirthDate(birthDate)) {
-      alert(
-        "Please enter a valid birth date that is not in the future."
-      );
-      return;
-    }
+if (!/^\d{11}$/.test(contactNumber)) {
+  regContactInput.setCustomValidity(
+    "Contact number must contain exactly 11 digits."
+  );
+
+  regContactInput.reportValidity();
+  return;
+}
+
+regContactInput.setCustomValidity("");
+
+const birthDate =
+  document.getElementById("regBirthDate").value;
 
     const newPatient = {
       first_name: document
@@ -1266,8 +1493,7 @@ document
       purok: document
         .getElementById("regPurok").value,
 
-      contact: document
-        .getElementById("regContact").value.trim()
+      contact: contactNumber
     };
 
     try {

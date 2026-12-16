@@ -80,6 +80,7 @@ function calculatePatientAge($birthDate) {
     }
 }
 
+
 // Validate required patient information
 function validatePatient($data, $isUpdate = false) {
     $required = [
@@ -87,7 +88,8 @@ function validatePatient($data, $isUpdate = false) {
         'last_name',
         'birth_date',
         'gender',
-        'purok'
+        'purok',
+        'contact'
     ];
 
     if (!$isUpdate) {
@@ -95,6 +97,15 @@ function validatePatient($data, $isUpdate = false) {
             if (empty(trim((string)($data[$field] ?? '')))) {
                 return "Missing required field: {$field}";
             }
+        }
+    }
+
+    // Validate contact number when provided or required.
+    if (!$isUpdate || array_key_exists('contact', $data)) {
+        $contact = trim((string)($data['contact'] ?? ''));
+
+        if (!preg_match('/^[0-9]{11}$/', $contact)) {
+            return 'Contact number must contain exactly 11 digits.';
         }
     }
 
