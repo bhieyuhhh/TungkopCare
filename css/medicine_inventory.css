@@ -757,11 +757,12 @@ body {
 .fefo-badge {
   display: inline-flex;
   align-items: center;
-  padding: 0.2rem 0.6rem;
+  padding: 0.16rem 0.48rem;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 0.67rem;
   font-weight: 600;
   border: 1px solid transparent;
+  white-space: nowrap;
 }
 
 .fefo-urgent {
@@ -805,27 +806,35 @@ body {
 .fefo-modal-legend-bar {
   background-color: #FFFBEB;
   border-bottom: 1px solid #FDE68A;
-  padding: 0.6rem 1.35rem;
+  padding: 0.5rem 1.05rem;
+  gap: 0.45rem;
+  flex-wrap: nowrap;
+  overflow: hidden;
 }
 
 .fefo-legend-title {
-  font-size: 0.7rem;
+  font-size: 0.65rem;
   font-weight: 700;
   color: #475569;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .fefo-legend-item {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .fefo-legend-desc {
-  font-size: 0.71rem;
+  font-size: 0.66rem;
   color: #64748B;
   font-weight: 500;
+  white-space: nowrap;
 }
 
 /* ==================== 11 PASTEL CATEGORY COLORS ==================== */
