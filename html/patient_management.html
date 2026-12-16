@@ -237,7 +237,7 @@
               </div>
               <div class="col-md-6">
                 <label class="form-label field-label">CONTACT NUMBER <span class="text-danger">*</span></label>
-                <input type="text" id="regContact" class="form-control custom-input" placeholder="09XX-XXX-XXXX" required />
+                <input type="text" id="regContact" class="form-control custom-input" inputmode="numeric" maxlength="11" pattern="09[0-9]{9}" placeholder="09XXXXXXXXX" required />
               </div>
             </div>
           </div>
@@ -428,7 +428,7 @@
                 </div>
                 <div class="col-md-12">
                   <label class="form-label field-label">CONTACT NUMBER <span class="text-danger">*</span></label>
-                  <input type="text" id="editContact" class="form-control custom-input" required />
+                  <input type="text" id="editContact" class="form-control custom-input" inputmode="numeric" maxlength="11" pattern="09[0-9]{9}" placeholder="09XXXXXXXXX" required />
                 </div>
               </div>
               <div class="d-flex justify-content-end gap-2 mt-3">

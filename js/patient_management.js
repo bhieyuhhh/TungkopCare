@@ -322,6 +322,29 @@ function updateAgeField(birthDateId, ageFieldId) {
   ageField.value = calculated ? calculated.age : "";
 }
 
+// Keep only digits up to 11 characters for Philippine mobile numbers.
+function sanitizePhilippineContact(value) {
+  return String(value ?? "")
+    .replace(/\D/g, "")
+    .slice(0, 11);
+}
+
+// Validate 11-digit Philippine mobile number starting with 09.
+function isValidPhilippineContact(value) {
+  return /^09\d{9}$/.test(String(value ?? "").trim());
+}
+
+function bindContactInputValidation(inputId) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+
+  input.addEventListener("input", () => {
+    const cleaned = sanitizePhilippineContact(input.value);
+    if (input.value !== cleaned) {
+      input.value = cleaned;
+    }
+  });
+}
 
 /* =========================================
    DYNAMIC REFERENCE DATA
