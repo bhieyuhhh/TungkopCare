@@ -585,14 +585,21 @@ body {
 }
 
 /* ==================== FEFO PRIORITY BADGES & LEGEND ==================== */
+@media (min-width: 992px) {
+  #nearExpiryPredictionsModal .modal-dialog {
+    max-width: 900px;
+  }
+}
+
 .fefo-badge {
   display: inline-flex;
   align-items: center;
-  padding: 0.2rem 0.6rem;
+  padding: 0.15rem 0.45rem;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 0.65rem;
   font-weight: 600;
   border: 1px solid transparent;
+  white-space: nowrap;
 }
 
 .fefo-urgent {
@@ -602,15 +609,15 @@ body {
 }
 
 .fefo-soon {
-  background-color: #FFFBEB;
-  color: #B45309;
-  border-color: #FDE68A;
+  background-color: #FFEDD5;
+  color: #C2410C;
+  border-color: #FDBA74;
 }
 
 .fefo-watch {
-  background-color: #FEFCE8;
+  background-color: #FEF9C3;
   color: #A16207;
-  border-color: #FEF08A;
+  border-color: #FDE047;
 }
 
 .fefo-normal {
@@ -625,30 +632,45 @@ body {
   border-color: #E2E8F0;
 }
 
+.fefo-modal-legend-wrap {
+  padding: 0.75rem 1.35rem 0;
+  background-color: transparent;
+}
+
 .fefo-modal-legend-bar {
   background-color: #FFFBEB;
-  border-bottom: 1px solid #FDE68A;
-  padding: 0.6rem 1.35rem;
+  border: 1px solid #FDE68A;
+  border-radius: 12px;
+  padding: 0.55rem 0.85rem;
+  gap: 0.4rem;
+  flex-wrap: nowrap;
+  overflow: hidden;
 }
 
 .fefo-legend-title {
-  font-size: 0.7rem;
+  font-size: 0.63rem;
   font-weight: 700;
   color: #475569;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .fefo-legend-item {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .fefo-legend-desc {
-  font-size: 0.71rem;
+  font-size: 0.64rem;
   color: #64748B;
   font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* ==================== RED & YELLOW/AMBER PREDICTION POP-UPS ==================== */
