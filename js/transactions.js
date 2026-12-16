@@ -1,5 +1,20 @@
 // ==================== SUPABASE TRANSACTIONS API ====================
 
+function formatTransactionTime(timeValue) {
+    if (!timeValue) return "--";
+
+    const parts = String(timeValue).split(":");
+    if (parts.length < 2) return timeValue;
+
+    const date = new Date();
+    date.setHours(Number(parts[0]), Number(parts[1]), Number(parts[2] || 0));
+
+    return date.toLocaleTimeString("en-US", {
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
 const TRANSACTIONS_API = "../api/transactions.php";
 
 // LOAD MEDICINES, PATIENTS, AND AVAILABLE STOCK
@@ -101,7 +116,7 @@ async function loadTransactionsFromSupabase() {
                 id: txn.transactionID,
                 type: txn.transactionType,
                 date: txn.transactionDate,
-                time: txn.transactionTime,
+                time: formatTransactionTime(txn.transactionTime),
                 partyName: txn.partyName,
                 partyCode: txn.partyCode,
                 batchId: txn.batchID,
