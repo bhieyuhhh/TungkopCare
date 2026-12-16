@@ -197,6 +197,7 @@ function getAvailableStock()
 // RECORD STOCK RECEIVED
 // ======================================================
 
+
 function recordStockReceived($request)
 {
     $supplier = trim($request["supplierName"] ?? "");
@@ -220,15 +221,25 @@ function recordStockReceived($request)
         throw new Exception("Add at least one medicine.");
     }
 
+    // Use Philippine local date for expiration validation.
+    $timezone = new DateTimeZone("Asia/Manila");
+
+    $today = new DateTimeImmutable("today", $timezone);
+    $cutoffDate = $today->modify("+30 days");
+
     $formattedItems = [];
 
     foreach ($items as $item) {
         $medicineID = trim($item["medicineID"] ?? "");
+
         $quantity = filter_var(
             $item["quantity"] ?? null,
             FILTER_VALIDATE_INT
         );
-        $expirationDate = $item["expirationDate"] ?? "";
+
+        $expirationDate = trim(
+            $item["expirationDate"] ?? ""
+        );
 
         if ($medicineID === "") {
             throw new Exception("A medicine ID is missing.");
@@ -240,6 +251,30 @@ function recordStockReceived($request)
 
         if ($expirationDate === "") {
             throw new Exception("An expiration date is missing.");
+        }
+
+        // Validate the exact YYYY-MM-DD date format.
+        $expiration = DateTimeImmutable::createFromFormat(
+            "!Y-m-d",
+            $expirationDate,
+            $timezone
+        );
+
+        if (
+            !$expiration ||
+            $expiration->format("Y-m-d") !== $expirationDate
+        ) {
+            throw new Exception(
+                "Invalid expiration date for medicine: {$medicineID}."
+            );
+        }
+
+        // Reject expired and near-expiry medicines.
+        if ($expiration <= $cutoffDate) {
+            throw new Exception(
+                "Cannot receive medicine {$medicineID}. " .
+                "Its expiration date is expired or within the next 30 days."
+            );
         }
 
         $formattedItems[] = [
