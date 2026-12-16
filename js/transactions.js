@@ -91,29 +91,36 @@ async function loadTransactionsFromSupabase() {
             throw new Error(result.error || "Failed to load transactions.");
         }
 
-        transactions = (result.data || []).map((txn) => ({
-            id: txn.transactionID,
-            type: txn.transactionType,
-            date: txn.transactionDate,
-            time: txn.transactionTime,
-            partyName: txn.partyName,
-            partyCode: txn.partyCode,
-            batchId: txn.batchID,
-            patientInfo: txn.patientInfo,
-            staffName: txn.staffName,
-            staffFullName: txn.staffName,
+        function getTxnNumericId(txnId) {
+            const match = String(txnId ?? "").match(/(\d+)/);
+            return match ? Number(match[1]) : 0;
+        }
 
-            items: (txn.items || []).map((item) => ({
-                batchId: item.batchID,
-                batchDetailId: item.batchDetailID,
-                medicineId: item.medicineID,
-                medicineName: item.medicineName,
-                dosage: item.dosage,
-                unit: item.unit,
-                qty: item.quantity,
-                expiration: item.expirationDate
+        transactions = (result.data || [])
+            .map((txn) => ({
+                id: txn.transactionID,
+                type: txn.transactionType,
+                date: txn.transactionDate,
+                time: txn.transactionTime,
+                partyName: txn.partyName,
+                partyCode: txn.partyCode,
+                batchId: txn.batchID,
+                patientInfo: txn.patientInfo,
+                staffName: txn.staffName,
+                staffFullName: txn.staffName,
+
+                items: (txn.items || []).map((item) => ({
+                    batchId: item.batchID,
+                    batchDetailId: item.batchDetailID,
+                    medicineId: item.medicineID,
+                    medicineName: item.medicineName,
+                    dosage: item.dosage,
+                    unit: item.unit,
+                    qty: item.quantity,
+                    expiration: item.expirationDate
+                }))
             }))
-        }));
+            .sort((a, b) => getTxnNumericId(b.id) - getTxnNumericId(a.id));
 
         renderTransactions();
 
@@ -419,7 +426,13 @@ function renderTransactions() {
   const selectedType = typeFilter.value;
   const selectedDate = dateFilter.value;
 
-  const filtered = transactions.filter((transaction) => {
+  const filtered = [...transactions]
+    .sort((a, b) => {
+      const numA = Number(String(a.id ?? "").replace(/\D+/g, "")) || 0;
+      const numB = Number(String(b.id ?? "").replace(/\D+/g, "")) || 0;
+      return numB - numA;
+    })
+    .filter((transaction) => {
     const itemMatch = (transaction.items || []).some((item) =>
       safeText(item.batchDetailId).toLowerCase().includes(query) ||
       safeText(item.batchId).toLowerCase().includes(query) ||
