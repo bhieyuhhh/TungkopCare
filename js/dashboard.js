@@ -320,6 +320,16 @@ function formatTransactionTime(timeValue) {
 
     console.log("SAMPLE TRANSACTION:", transactions[0]);
 
+    txnCounter = transactions.reduce((max, t) => {
+      const num = parseInt(String(t.id || "").replace(/\D/g, ""), 10);
+      return Number.isFinite(num) && num > max ? num : max;
+    }, 0);
+
+    batchCounter = availableStock.reduce((max, s) => {
+      const num = parseInt(String(s.batchId || "").replace(/\D/g, ""), 10);
+      return Number.isFinite(num) && num > max ? num : max;
+    }, 0);
+
     updateDashboardKpis();
 
     // Display the actual household count from Supabase.
