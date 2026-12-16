@@ -830,6 +830,35 @@ body {
   box-shadow: 0 0 0 3px rgba(153, 246, 228, 0.55), 0 4px 10px rgba(15, 23, 42, 0.06);
 }
 
+.restore-medicine-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 9px;
+  background-color: #ffffff;
+  border: 1px solid #99F6E4;
+  border-radius: 8px;
+  color: var(--brand-teal);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.restore-medicine-btn img {
+  width: 12px;
+  height: 12px;
+}
+
+.restore-medicine-btn:hover {
+  background-color: #FFFFFF;
+  color: var(--brand-teal);
+  border-color: #99F6E4;
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 3px rgba(153, 246, 228, 0.55), 0 4px 10px rgba(15, 23, 42, 0.06);
+}
+
 .btn-archive-outline {
   height: 40px;
   background-color: #FFFFFF;

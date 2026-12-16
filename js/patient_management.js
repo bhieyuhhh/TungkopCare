@@ -591,15 +591,30 @@ function isValidPhilippineContact(value) {
   return /^09\d{9}$/.test(String(value ?? "").trim());
 }
 
-function bindContactInputValidation(inputId) {
-  const input = document.getElementById(inputId);
-  if (!input) return;
+function capitalizeFirstLetters(value) {
+  return String(value ?? "").replace(
+    /(^|[\s\-'])([a-zA-Z\u00C0-\u024F])/g,
+    (_, prefix, char) => `${prefix}${char.toUpperCase()}`
+  );
+}
 
-  input.addEventListener("input", () => {
-    const cleaned = sanitizePhilippineContact(input.value);
-    if (input.value !== cleaned) {
-      input.value = cleaned;
-    }
+function bindNameAutoCapitalize(inputIds) {
+  inputIds.forEach((id) => {
+    const input = document.getElementById(id);
+    if (!input) return;
+
+    input.addEventListener("input", () => {
+      const start = input.selectionStart;
+      const end = input.selectionEnd;
+      const formatted = capitalizeFirstLetters(input.value);
+
+      if (input.value !== formatted) {
+        input.value = formatted;
+        if (typeof start === "number" && typeof end === "number") {
+          input.setSelectionRange(start, end);
+        }
+      }
+    });
   });
 }
 
@@ -1080,6 +1095,9 @@ function renderArchivedTable() {
 
   archivedList.forEach((p) => {
     const tr = document.createElement("tr");
+    const fullName = [p.firstName, p.middleName, p.lastName]
+      .filter(Boolean)
+      .join(" ") || p.patientId;
 
     tr.innerHTML = `
       <td class="patient-id">${p.patientId}</td>
@@ -1093,21 +1111,21 @@ function renderArchivedTable() {
       <td class="text-end">
         <button
           type="button"
-          class="btn btn-restore-outline"
+          class="restore-medicine-btn"
           data-restore-id="${p.patientId}"
+          title="Restore Patient"
         >
+          <img src="../images/restore.svg" alt="" />
           Restore
         </button>
       </td>
     `;
 
-    tr.querySelector("[data-restore-id]").addEventListener(
-      "click",
-      (e) => {
-        e.stopPropagation();
-        restorePatient(p.patientId);
-      }
-    );
+    const restoreBtn = tr.querySelector("[data-restore-id]");
+    restoreBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      restorePatient(p.patientId, fullName, restoreBtn);
+    });
 
     tbody.appendChild(tr);
   });
@@ -1118,12 +1136,29 @@ function renderArchivedTable() {
    RESTORE PATIENT
 ========================================= */
 
-async function restorePatient(patientId) {
+async function restorePatient(patientId, patientLabel = "", restoreBtn = null) {
+  if (!patientId) return;
+
+  const displayName = patientLabel ? `${patientLabel} (${patientId})` : patientId;
+  const confirmed = confirm(
+    `Restore ${displayName} back to active patient records?`
+  );
+  if (!confirmed) return;
+
+  if (restoreBtn) {
+    restoreBtn.disabled = true;
+  }
+
   try {
     await patientApiRequest("PATCH", {
       patient_id: patientId,
       action: "restore"
     });
+
+    const archivedModal = bootstrap.Modal.getInstance(
+      document.getElementById("archivedPatientsModal")
+    );
+    if (archivedModal) archivedModal.hide();
 
     await loadPatients();
 
@@ -1131,14 +1166,17 @@ async function restorePatient(patientId) {
       openPatientDetailsModal(patientId);
     }
 
-    alert("Patient restored successfully.");
-
+    alert("Patient successfully restored to active records.");
   } catch (error) {
     console.error("Restore error:", error);
 
     alert(
       error.message || "Unable to restore patient."
     );
+
+    if (restoreBtn) {
+      restoreBtn.disabled = false;
+    }
   }
 }
 
@@ -1813,6 +1851,14 @@ async function initializePage() {
   initSidebarCollapse();
   initPageLeaveAnimation();
   enhanceSelectDropdowns();
+  bindNameAutoCapitalize([
+    "regFirstName",
+    "regMiddleName",
+    "regLastName",
+    "editFirstName",
+    "editMiddleName",
+    "editLastName"
+  ]);
 
   await Promise.all([
     loadPuroks(),
