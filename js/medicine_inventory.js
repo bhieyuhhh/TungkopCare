@@ -720,9 +720,21 @@ function updateKpiSummary() {
     }
   }
 
-  const lowStockMedicines = activeMedicines.filter(
-    (m) => m.batches.length > 0 && m.stockQty <= m.minStock
-  );
+  const lowStockMedicines = activeMedicines.filter((m) => {
+    const hasBatchRecords = Array.isArray(m.batches) && m.batches.length > 0;
+    const usableStock = hasBatchRecords
+      ? getUsableBatches(m.batches).reduce(
+          (sum, b) =>
+            sum +
+            Number(
+              b.remainingQuantity ?? b.remainingQty ?? b.remainingquantity ?? 0
+            ),
+          0
+        )
+      : Number(m.stockQty) || 0;
+
+    return usableStock <= (Number(m.minStock) || 0);
+  });
 
   const depletionRisks = getDepletionRiskItems();
   const nearExpiryItems = getNearExpiryItems();
@@ -1123,7 +1135,6 @@ function openDepletionPredictionsModal() {
   } else {
     container.innerHTML = risks
       .map(({ med, pred }) => {
-
         const usableStock = getUsableBatches(med.batches || [])
           .reduce((sum, batch) => {
             return sum + Number(
@@ -1134,27 +1145,32 @@ function openDepletionPredictionsModal() {
             );
           }, 0);
 
-        const deficitLabel =
-          pred.deficit < 0
-            ? `${Math.abs(pred.deficit).toLocaleString()} ${med.unit.toLowerCase()}`
-            : "At or above minimum";
+        const minStock = Number(med.minStock) || 0;
+        const unitLower = String(med.unit || "").toLowerCase();
+        const remainingDaysLabel =
+          pred.daysLeft === null || pred.daysLeft === undefined
+            ? pred.badgeText
+            : pred.daysLeft <= 0 || usableStock <= 0
+              ? "Out of stock"
+              : `~${pred.daysLeft} ${pred.daysLeft === 1 ? "day" : "days"} left`;
 
-        const hasRate = pred.dailyRate > 0;
-
-        const runoutMessage = hasRate
-          ? `Estimated runout around <strong class="text-danger">${pred.runoutDateLabel}</strong> based on dispensing history.`
-          : `<strong class="text-muted">Runout date unavailable.</strong> Insufficient dispensing history.`;
+        const runoutMessage =
+          usableStock <= 0 || pred.daysLeft === 0
+            ? `<strong class="text-danger">Out of usable stock.</strong> Immediate replenishment required.`
+            : pred.dailyRate > 0 && pred.daysLeft > 0
+              ? `Estimated runout around <strong class="text-danger">${pred.runoutDateLabel}</strong> based on dispensing history.`
+              : `Insufficient dispensing history to estimate a runout date.`;
 
         return `
           <div class="prediction-item-card prediction-item-rose">
             <div class="d-flex justify-content-between align-items-start gap-2">
               <div>
                 <div class="fw-bold text-dark">${med.name} ${med.dosage}</div>
-                <div class="small text-teal fw-medium">${med.id} • ${med.category}</div>
+                <div class="small text-teal fw-medium">${med.id} &bull; ${med.category}</div>
               </div>
 
               <span class="prediction-days-pill days-pill-rose">
-                ${pred.badgeText}
+                ${remainingDaysLabel}
               </span>
             </div>
 
@@ -1162,15 +1178,16 @@ function openDepletionPredictionsModal() {
               <div>
                 <div class="metric-mini-label">USABLE STOCK</div>
                 <div class="metric-mini-val-rose">
-                  ${usableStock.toLocaleString()} ${med.unit.toLowerCase()}
+                  ${usableStock.toLocaleString()} ${unitLower}
                 </div>
               </div>
 
               <div>
                 <div class="metric-mini-label">VS MIN. STOCK</div>
-                <div class="metric-mini-val-rose">${deficitLabel}</div>
+                <div class="metric-mini-val-rose">
+                  ${minStock.toLocaleString()} ${unitLower}
+                </div>
               </div>
-
             </div>
 
             <div class="small text-muted">
@@ -1182,7 +1199,7 @@ function openDepletionPredictionsModal() {
       .join("");
   }
 
-  new bootstrap.Modal(
+  bootstrap.Modal.getOrCreateInstance(
     document.getElementById("depletionPredictionsModal")
   ).show();
 }
